@@ -1,24 +1,144 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nishant Dahal</title>
-  <meta name="google-adsense-account" content="ca-pub-3803025185556307">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3803025185556307" crossorigin="anonymous"></script>
-  <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #101a13; color: #f5eedd; font-family: system-ui, sans-serif; text-align: center; padding: 24px; }
-    main { max-width: 560px; }
-    h1 { margin: 0 0 8px; font-size: 2rem; }
-    p { margin: 0 0 18px; color: #9db3a4; line-height: 1.6; }
-    a { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #ff9a3c; color: #2a1400; font-weight: 800; text-decoration: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlayHive — Free Browser Games</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 58,19 58,45 32,60 6,45 6,19' fill='%23e85d24' stroke='%231e1b18' stroke-width='4'/%3E%3Cpolygon points='25,21 47,32 25,43' fill='%23fff6ec'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/portal.css">
+<!-- Google AdSense / H5 Games Ads (live) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3803025185556307" crossorigin="anonymous"></script>
+<script>
+  window.adsbygoogle = window.adsbygoogle || [];
+  var adBreak = adConfig = function(o) { adsbygoogle.push(o); };
+</script>
 </head>
 <body>
-  <main>
-    <h1>Nishant Dahal</h1>
-    <p>Games and experiments live here. Start with Emberfall, a wave-survival game about keeping a tiny flame alive in a hungry forest.</p>
-    <a href="/emberfall-game/">Play Emberfall</a>
+<div class="container">
+  <header class="site-header">
+    <a class="site-logo" href="index.html">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <polygon points="32,4 58,19 58,45 32,60 6,45 6,19" fill="#e85d24" stroke="#1e1b18" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="32,10 52,22 52,42 32,54 12,42 12,22" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+          <polygon points="25,21 46,32 25,43" fill="#fff6ec" stroke="#1e1b18" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span>
+        <span class="logo-text">PLAY<span>HIVE</span></span>
+        <span class="logo-sub">Instant browser games</span>
+      </span>
+    </a>
+
+    <label class="search-box" aria-label="Search games">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="searchInput" type="search" placeholder="Search games or genres...">
+    </label>
+
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#catalog">All Games</a>
+      <a href="#guide">Controls</a>
+    </nav>
+  </header>
+
+  <main class="stage-grid">
+    <div class="player-col">
+      <div class="player-frame" id="playerFrame">
+        <iframe id="gameFrame" title="Game stage" allow="fullscreen; autoplay"></iframe>
+      </div>
+
+      <div class="gamebar">
+        <div class="gamebar-badge" id="gbBadge"></div>
+        <div class="gamebar-meta">
+          <div class="gamebar-title" id="gbTitle">Emberfall</div>
+          <div class="gamebar-sub" id="gbSub">Nishant Dahal · Wave Survival · Solo &amp; Co-op</div>
+        </div>
+        <div class="gamebar-actions">
+          <button class="pill-btn" id="likeBtn" type="button" title="Like">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3m7-2V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/></svg>
+            Like
+          </button>
+          <button class="pill-btn" id="dislikeBtn" type="button" title="Dislike">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3m-7 2v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/></svg>
+          </button>
+          <button class="icon-sq" id="reloadBtn" type="button" title="Reload game" aria-label="Reload game">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button class="icon-sq" id="fsBtn" type="button" title="Fullscreen" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="ad-container ad-bottom" data-ad-slot="bottom" aria-label="Advertisement">
+        <span class="ad-placeholder-label">Advertisement (728×90)</span>
+      </div>
+    </div>
+
+    <aside class="right-rail">
+      <div class="ad-container ad-right" data-ad-slot="right" aria-label="Advertisement">
+        <span class="ad-placeholder-label">Advertisement (300×250)</span>
+      </div>
+      <div class="rail-card">
+        <h3>SWITCH GAME</h3>
+        <div class="quick-list" id="quickList"></div>
+      </div>
+    </aside>
   </main>
+
+  <section class="section" id="catalog">
+    <div class="section-head">
+      <h2>Playable Games</h2>
+      <select class="sort-select" id="sortSelect" aria-label="Sort games">
+        <option value="featured">Featured</option>
+        <option value="plays">Most played</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+
+    <div class="chips" role="group" aria-label="Filter by genre">
+      <button class="chip on" data-cat="all" type="button">All</button>
+      <button class="chip" data-cat="action" type="button">Action</button>
+      <button class="chip" data-cat="coop" type="button">Co-op</button>
+      <button class="chip" data-cat="puzzle" type="button">Puzzle</button>
+      <button class="chip" data-cat="racing" type="button">Racing</button>
+      <button class="chip" data-cat="strategy" type="button">Strategy</button>
+    </div>
+
+    <div class="games-grid" id="gamesGrid"></div>
+  </section>
+
+  <section class="section" id="guide">
+    <div class="section-head">
+      <h2>How to Play</h2>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-box">
+        <h4>About</h4>
+        <p id="guideAbout"></p>
+      </div>
+      <div class="guide-box">
+        <h4>Controls</h4>
+        <p id="guideControls"></p>
+      </div>
+      <div class="guide-box">
+        <h4>Quick Tip</h4>
+        <p id="guideTips"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>PlayHive · Free HTML5 games, no downloads. Progress is saved locally in your browser.</span>
+    <nav>
+      <a href="#catalog">Games</a>
+      <a href="#guide">Controls</a>
+    </nav>
+  </footer>
+</div>
+
+<script src="assets/portal.js"></script>
 </body>
 </html>

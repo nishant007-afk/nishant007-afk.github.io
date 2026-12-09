@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Apex Drift — Time Trial Racing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #181c20;
+    --panel: #21262c;
+    --line: #343c46;
+    --ink: #f4f1ea;
+    --muted: #98a2ad;
+    --red: #ff4757;
+    --amber: #ffa502;
+    --green: #2ed573;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'Chakra Petch', system-ui, sans-serif; user-select: none; }
+  .wrap { position: relative; width: 100vw; height: 100dvh; display: flex; align-items: center; justify-content: center; background: #13171a; }
+  canvas { width: 100%; height: 100%; max-width: 1120px; max-height: 700px; aspect-ratio: 16 / 10; display: block; background: #263f2e; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.55); }
+
+  .hud { position: absolute; top: 14px; left: 16px; right: 16px; max-width: 1088px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; }
+  .pill-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    background: rgba(20, 24, 28, .88); border: 1.5px solid var(--line); border-radius: 10px;
+    padding: 6px 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; pointer-events: auto;
+    box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  }
+  .pill b { color: var(--amber); font-size: 14px; }
+  .btn-sm {
+    background: rgba(20, 24, 28, .9); border: 1.5px solid var(--line); color: var(--ink); border-radius: 9px;
+    padding: 6px 11px; font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer; pointer-events: auto;
+  }
+  .btn-sm:hover { border-color: var(--red); }
+
+  .tach-hud {
+    position: absolute; bottom: 16px; left: 18px; z-index: 10; pointer-events: none;
+    background: rgba(20, 24, 28, .88); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 8px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+  }
+  .tach-gauge { position: relative; width: 62px; height: 62px; display: grid; place-items: center; }
+  .tach-gauge svg { width: 62px; height: 62px; transform: rotate(135deg); }
+  .tach-val { position: absolute; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 15px; color: var(--ink); text-align: center; line-height: 1; }
+  .tach-val small { display: block; font-size: 8px; color: var(--muted); margin-top: 2px; }
+  .drift-badge {
+    font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 3px 8px; border-radius: 6px;
+    background: #171b20; border: 1px solid var(--line); color: var(--muted);
+  }
+  .drift-badge.hot { border-color: var(--amber); color: var(--amber); background: rgba(255, 165, 2, .12); }
+
+  .overlay {
+    position: absolute; inset: 0; background: rgba(16, 20, 24, .84); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20;
+  }
+  .overlay.open { display: flex; }
+  .card {
+    background: var(--panel); border: 1.5px solid var(--line); border-radius: 16px; padding: 22px 26px;
+    width: min(510px, 100%); box-shadow: 0 24px 60px rgba(0,0,0,.6); text-align: center;
+  }
+  .logo-badge {
+    width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 12px; background: #171b20;
+    border: 1.5px solid var(--red); display: grid; place-items: center;
+  }
+  .logo-badge svg { width: 28px; height: 28px; }
+  .card h1 { font-size: 28px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 4px; }
+  .card h1 span { color: var(--red); }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+  .track-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .track-btn {
+    background: #171b20; border: 1.5px solid var(--line); border-radius: 11px; padding: 10px 8px;
+    color: var(--ink); cursor: pointer; text-align: left; font-family: inherit;
+  }
+  .track-btn.active { border-color: var(--red); background: #261c20; }
+  .track-btn b { display: block; font-size: 13px; margin-bottom: 2px; }
+  .track-btn small { display: block; font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .primary-btn {
+    background: var(--red); color: #fff; border: none; border-radius: 10px; padding: 11px 28px;
+    font-family: inherit; font-weight: 700; font-size: 15px; letter-spacing: .05em; text-transform: uppercase; cursor: pointer;
+  }
+  .primary-btn:hover { filter: brightness(1.08); }
+  .controls-hint { margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+  .touch-ui {
+    position: absolute; bottom: 14px; left: 16px; right: 16px; display: none; justify-content: space-between; z-index: 15; pointer-events: none;
+  }
+  .touch-group { display: flex; gap: 10px; pointer-events: auto; }
+  .tpad {
+    width: 58px; height: 58px; border-radius: 14px; background: rgba(20, 24, 28, .72);
+    border: 1.5px solid rgba(255,255,255,.22); color: #fff; font-weight: 700; font-size: 16px;
+    display: grid; place-items: center; touch-action: none;
+  }
+  @media (pointer: coarse) { .touch-ui { display: flex; } .tach-hud { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1120" height="700" aria-label="Apex Drift track"></canvas>
+
+  <div class="hud">
+    <div class="pill-group">
+      <div class="pill">LAP <b id="lapVal">1/3</b></div>
+      <div class="pill">TIME <b id="timeVal">00.00</b></div>
+      <div class="pill">BEST <b id="bestVal">--.--</b></div>
+    </div>
+    <div class="pill-group">
+      <button class="btn-sm" id="restartBtn">Restart (R)</button>
+      <button class="btn-sm" id="menuBtn">Tracks</button>
+      <button class="btn-sm" id="muteBtn">SFX: On</button>
+    </div>
+  </div>
+
+  <div class="tach-hud">
+    <div class="tach-gauge">
+      <svg viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="#343c46" stroke-width="6" stroke-dasharray="122 170" stroke-linecap="round"/>
+        <circle id="tachArc" cx="32" cy="32" r="26" fill="none" stroke="#ff4757" stroke-width="6" stroke-dasharray="0 170" stroke-linecap="round"/>
+      </svg>
+      <div class="tach-val"><span id="spdVal">0</span><small>KM/H</small></div>
+    </div>
+    <div>
+      <div class="drift-badge" id="driftBadge">GRIP</div>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace;" id="lapSplit">LAP 00.00</div>
+    </div>
+  </div>
+
+  <div class="touch-ui">
+    <div class="touch-group">
+      <button class="tpad" id="tLeft">◀</button>
+      <button class="tpad" id="tRight">▶</button>
+    </div>
+    <div class="touch-group">
+      <button class="tpad" id="tDrift">DRIFT</button>
+      <button class="tpad" id="tGas">GAS</button>
+    </div>
+  </div>
+
+  <div class="overlay open" id="menuOverlay">
+    <div class="card">
+      <div class="logo-badge" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M5 24C8 12 16 8 27 9" stroke="#f4f1ea" stroke-width="4" stroke-linecap="round"/>
+          <path d="M5 24C8 12 16 8 27 9" stroke="#ff4757" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round"/>
+          <rect x="13" y="10" width="10" height="5" rx="1.5" transform="rotate(-18 13 10)" fill="#ffa502"/>
+        </svg>
+      </div>
+      <h1>APEX <span>DRIFT</span></h1>
+      <p class="sub" id="menuSub">3-lap time trial. Hit every checkpoint, hold Space to kick the tail out, and beat your ghost.</p>
+      <div class="track-list" id="trackList"></div>
+      <button class="primary-btn" id="startBtn">Start Session</button>
+      <div class="controls-hint">WASD / Arrows: Drive · Space: Handbrake Drift · R: Restart</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const W = 1120, H = 700;
+  const $ = id => document.getElementById(id);
+
+  const TRACKS = [
+    {
+      name: 'Sunstone Oval',
+      width: 112,
+      gold: 38.0,
+      boosts: [2, 10],
+      pts: [
+        [240, 175], [560, 130], [880, 175], [970, 350],
+        [880, 525], [640, 565], [540, 470], [420, 565],
+        [220, 525], [145, 350]
+      ]
+    },
+    {
+      name: 'Coastal Hairpins',
+      width: 102,
+      gold: 48.0,
+      boosts: [0, 7],
+      pts: [
+        [180, 160], [520, 130], [920, 155], [960, 285],
+        [720, 330], [940, 445], [880, 580], [520, 560],
+        [430, 390], [230, 545], [135, 390]
+      ]
+    },
+    {
+      name: 'Switchback Ridge',
+      width: 96,
+      gold: 52.0,
+      boosts: [4, 11],
+      pts: [
+        [190, 165], [470, 135], [610, 270], [830, 145],
+        [980, 230], [930, 420], [740, 385], [710, 560],
+        [470, 575], [375, 420], [185, 540], [135, 340]
+      ]
+    }
+  ];
+
+  const SAVE_KEY = 'apexDriftSaveV1';
+  let save = { bestTotal: {}, bestLap: {} };
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (raw && raw.bestTotal) save = raw;
+  } catch(e) {}
+  function persist() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {}
+  }
+
+  let trackIdx = 0, samples = [], skids = [], particles = [];
+  let keys = {}, touch = { left: false, right: false, gas: false, drift: false };
+  let running = false, countdown = 0, lap = 1;
+  const TOTAL_LAPS = 3;
+  let nextCp = 1, sessionTime = 0, lapTime = 0;
+  let currentLapFrames = [], ghostFrames = [], bestGhost = {};
+  let muted = false, audioCtx = null;
+
+  const car = { x: 0, y: 0, vx: 0, vy: 0, angle: 0, driftAmt: 0, boostTimer: 0 };
+
+  function playBeep(freq, dur, vol = 0.06) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch(e) {}
+  }
+
+  function catmullRom(p0, p1, p2, p3, t) {
+    const t2 = t * t, t3 = t2 * t;
+    return [
+      0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+      0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+    ];
+  }
+
+  function buildTrack(idx) {
+    const t = TRACKS[idx], pts = t.pts, raw = [], steps = 18;
+    for (let i = 0; i < pts.length; i++) {
+      const p0 = pts[(i - 1 + pts.length) % pts.length], p1 = pts[i];
+      const p2 = pts[(i + 1) % pts.length], p3 = pts[(i + 2) % pts.length];
+      for (let s = 0; s < steps; s++) {
+        const [x, y] = catmullRom(p0, p1, p2, p3, s / steps);
+        raw.push({ x, y });
+      }
+    }
+    samples = raw.map((p, i) => {
+      const nxt = raw[(i + 1) % raw.length];
+      const dx = nxt.x - p.x, dy = nxt.y - p.y;
+      const len = Math.hypot(dx, dy) || 1;
+      return { x: p.x, y: p.y, tx: dx / len, ty: dy / len, nx: -dy / len, ny: dx / len };
+    });
+  }
+
+  function startSession() {
+    buildTrack(trackIdx);
+    const start = samples[0];
+    car.x = start.x; car.y = start.y; car.vx = 0; car.vy = 0;
+    car.angle = Math.atan2(start.ty, start.tx);
+    car.driftAmt = 0; car.boostTimer = 0;
+    skids = []; particles = [];
+    lap = 1; nextCp = 1; sessionTime = 0; lapTime = 0;
+    currentLapFrames = [];
+    ghostFrames = bestGhost[trackIdx] || [];
+    countdown = 2.4;
+    running = true;
+    $('menuOverlay').classList.remove('open');
+    updateHUD();
+  }
+
+  function nearestSample(x, y) {
+    let bestI = 0, bestD = Infinity;
+    for (let i = 0; i < samples.length; i++) {
+      const dx = x - samples[i].x, dy = y - samples[i].y;
+      const d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; bestI = i; }
+    }
+    return { idx: bestI, dist: Math.sqrt(bestD) };
+  }
+
+  function update(dt) {
+    if (!running) return;
+    if (countdown > 0) {
+      const prev = Math.ceil(countdown);
+      countdown = Math.max(0, countdown - dt);
+      const cur = Math.ceil(countdown);
+      if (cur !== prev) playBeep(cur === 0 ? 780 : 440, cur === 0 ? 0.22 : 0.1, 0.08);
+      return;
+    }
+
+    sessionTime += dt;
+    lapTime += dt;
+
+    const up = keys['ArrowUp'] || keys['KeyW'] || touch.gas;
+    const down = keys['ArrowDown'] || keys['KeyS'];
+    const left = keys['ArrowLeft'] || keys['KeyA'] || touch.left;
+    const right = keys['ArrowRight'] || keys['KeyD'] || touch.right;
+    const handbrake = keys['Space'] || touch.drift;
+
+    const fx = Math.cos(car.angle), fy = Math.sin(car.angle);
+    const nearest = nearestSample(car.x, car.y);
+    const halfW = TRACKS[trackIdx].width * 0.5;
+    const onTrack = nearest.dist <= halfW + 6;
+
+    const cpCount = 6;
+    const boostIndices = TRACKS[trackIdx].boosts.map(b => Math.floor((b / TRACKS[trackIdx].pts.length) * samples.length));
+    for (const bi of boostIndices) {
+      if (Math.hypot(car.x - samples[bi].x, car.y - samples[bi].y) < 34) {
+        if (car.boostTimer <= 0.1) playBeep(660, 0.12, 0.06);
+        car.boostTimer = 0.65;
+      }
+    }
+    if (car.boostTimer > 0) car.boostTimer = Math.max(0, car.boostTimer - dt);
+
+    const accel = (car.boostTimer > 0 ? 640 : 460) * (onTrack ? 1 : 0.62);
+    if (up) { car.vx += fx * accel * dt; car.vy += fy * accel * dt; }
+    if (down) { car.vx -= fx * 280 * dt; car.vy -= fy * 280 * dt; }
+
+    const speed = Math.hypot(car.vx, car.vy);
+    const steerRate = (handbrake ? 3.8 : 2.95) * Math.min(1, speed / 95);
+    const steerDir = (right ? 1 : 0) - (left ? 1 : 0);
+    const forwardDot = car.vx * fx + car.vy * fy;
+    car.angle += steerDir * steerRate * (forwardDot >= -10 ? 1 : -1) * dt;
+
+    const nfx = Math.cos(car.angle), nfy = Math.sin(car.angle);
+    const nrx = -nfy, nry = nfx;
+    const fwd = car.vx * nfx + car.vy * nfy;
+    const lat = car.vx * nrx + car.vy * nry;
+
+    const grip = handbrake ? 2.2 : (onTrack ? 7.8 : 4.5);
+    const newLat = lat * Math.exp(-grip * dt);
+    const drag = onTrack ? 1.15 : 3.2;
+    const newFwd = fwd * Math.exp(-drag * dt);
+
+    car.vx = nfx * newFwd + nrx * newLat;
+    car.vy = nfy * newFwd + nry * newLat;
+
+    const prevX = car.x, prevY = car.y;
+    car.x = Math.max(24, Math.min(W - 24, car.x + car.vx * dt));
+    car.y = Math.max(24, Math.min(H - 24, car.y + car.vy * dt));
+
+    car.driftAmt = Math.abs(lat);
+    if ((car.driftAmt > 75 || handbrake) && speed > 130) {
+      skids.push({ x1: prevX - nfx * 10, y1: prevY - nfy * 10, x2: car.x - nfx * 10, y2: car.y - nfy * 10, alpha: 0.45 });
+      if (skids.length > 360) skids.shift();
+      if (Math.random() < 0.5) particles.push({ x: car.x - nfx * 14, y: car.y - nfy * 14, r: 4 + Math.random() * 4, life: 0.35 });
+    }
+    particles = particles.filter(p => { p.life -= dt; p.r += 10 * dt; return p.life > 0; });
+
+    if (currentLapFrames.length < 4000) currentLapFrames.push({ t: lapTime, x: car.x, y: car.y, a: car.angle });
+
+    const cpStep = Math.floor(samples.length / cpCount);
+    const cpIdx = (nextCp % cpCount) * cpStep;
+    const cpPt = samples[cpIdx];
+    if (Math.hypot(car.x - cpPt.x, car.y - cpPt.y) < halfW + 18) {
+      if (nextCp === 0) {
+        if (!save.bestLap[trackIdx] || lapTime < save.bestLap[trackIdx]) {
+          save.bestLap[trackIdx] = lapTime;
+          bestGhost[trackIdx] = currentLapFrames.slice();
+          ghostFrames = bestGhost[trackIdx];
+        }
+        currentLapFrames = [];
+        lapTime = 0;
+        playBeep(740, 0.15, 0.08);
+        if (lap >= TOTAL_LAPS) { finishSession(); return; }
+        lap++;
+        nextCp = 1;
+      } else {
+        nextCp = (nextCp + 1) % cpCount;
+        playBeep(520, 0.06, 0.04);
+      }
+    }
+
+    updateHUD();
+  }
+
+  function finishSession() {
+    running = false;
+    const prevBest = save.bestTotal[trackIdx];
+    const isPB = !prevBest || sessionTime < prevBest;
+    if (isPB) save.bestTotal[trackIdx] = sessionTime;
+    persist();
+    try {
+      if (window.parent && window.parent !== window && typeof window.parent.PlayHiveReportStats === 'function') {
+        window.parent.PlayHiveReportStats('apex-drift', { bestTime: save.bestTotal[trackIdx] });
+      }
+    } catch(e) {}
+    const gold = TRACKS[trackIdx].gold;
+    const medal = sessionTime <= gold ? 'GOLD' : (sessionTime <= gold + 6 ? 'SILVER' : 'BRONZE');
+    $('menuSub').textContent = `${TRACKS[trackIdx].name} finished in ${sessionTime.toFixed(2)}s (${medal})${isPB ? ' — NEW PERSONAL BEST!' : ''}`;
+    renderTrackMenu();
+    $('menuOverlay').classList.add('open');
+  }
+
+  function updateHUD() {
+    $('lapVal').textContent = `${lap}/${TOTAL_LAPS}`;
+    $('timeVal').textContent = sessionTime.toFixed(2);
+    $('lapSplit').textContent = 'LAP ' + lapTime.toFixed(2);
+    const b = save.bestTotal[trackIdx];
+    $('bestVal').textContent = b ? b.toFixed(2) : '--.--';
+    const kmh = Math.round(Math.hypot(car.vx, car.vy) * 0.42);
+    $('spdVal').textContent = kmh;
+    const arcLen = Math.min(122, Math.round((kmh / 220) * 122));
+    $('tachArc').setAttribute('stroke-dasharray', `${arcLen} 170`);
+    $('tachArc').setAttribute('stroke', car.boostTimer > 0 ? '#2ed573' : '#ff4757');
+    const drifting = car.driftAmt > 75 && kmh > 50;
+    $('driftBadge').textContent = car.boostTimer > 0 ? 'BOOST' : (drifting ? 'DRIFT' : 'GRIP');
+    $('driftBadge').classList.toggle('hot', drifting || car.boostTimer > 0);
+  }
+
+  function draw() {
+    ctx.fillStyle = '#253d2c';
+    ctx.fillRect(0, 0, W, H);
+    if (!samples.length) buildTrack(trackIdx);
+
+    const w = TRACKS[trackIdx].width;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    samples.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.strokeStyle = '#d6d2c4';
+    ctx.lineWidth = w + 16;
+    ctx.stroke();
+
+    ctx.setLineDash([18, 18]);
+    ctx.strokeStyle = '#d63031';
+    ctx.lineWidth = w + 14;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = '#2c3138';
+    ctx.lineWidth = w;
+    ctx.stroke();
+
+    ctx.setLineDash([14, 22]);
+    ctx.strokeStyle = 'rgba(255,255,255,.16)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const s0 = samples[0];
+    ctx.save();
+    ctx.translate(s0.x, s0.y);
+    ctx.rotate(Math.atan2(s0.ty, s0.tx));
+    for (let r = -w / 2; r < w / 2; r += 12) {
+      ctx.fillStyle = ((Math.floor(r / 12)) % 2 === 0) ? '#fff' : '#111';
+      ctx.fillRect(-5, r, 10, 12);
+    }
+    ctx.restore();
+
+    TRACKS[trackIdx].boosts.forEach(b => {
+      const bi = Math.floor((b / TRACKS[trackIdx].pts.length) * samples.length);
+      const bp = samples[bi];
+      ctx.save();
+      ctx.translate(bp.x, bp.y);
+      ctx.rotate(Math.atan2(bp.ty, bp.tx));
+      ctx.fillStyle = 'rgba(46, 213, 115, .35)';
+      ctx.fillRect(-16, -22, 32, 44);
+      ctx.strokeStyle = '#2ed573';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-6, -12); ctx.lineTo(8, 0); ctx.lineTo(-6, 12);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    for (const s of skids) {
+      ctx.strokeStyle = `rgba(15, 17, 20, ${s.alpha})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
+    }
+    for (const p of particles) {
+      ctx.fillStyle = `rgba(225, 225, 225, ${p.life * 0.7})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    if (running && ghostFrames.length && countdown === 0) {
+      const gf = ghostFrames.find(f => f.t >= lapTime) || ghostFrames[ghostFrames.length - 1];
+      if (gf) drawCar(gf.x, gf.y, gf.a, 'rgba(120, 210, 255, .38)', true);
+    }
+
+    drawCar(car.x, car.y, car.angle, '#ff4757', false);
+
+    if (running && countdown > 0) {
+      ctx.fillStyle = 'rgba(0,0,0,.5)';
+      ctx.fillRect(W / 2 - 90, H / 2 - 48, 180, 96);
+      ctx.fillStyle = '#ffa502';
+      ctx.font = '700 54px "Chakra Petch", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(Math.ceil(countdown), W / 2, H / 2);
+    }
+  }
+
+  function drawCar(x, y, a, bodyCol, isGhost) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(a);
+    if (!isGhost) {
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      ctx.fillRect(-15, -8, 32, 20);
+    }
+    ctx.fillStyle = bodyCol;
+    ctx.beginPath();
+    ctx.roundRect(-16, -9, 32, 18, 5);
+    ctx.fill();
+    if (!isGhost) {
+      ctx.fillStyle = '#1b222a';
+      ctx.fillRect(-4, -7, 11, 14);
+      ctx.fillStyle = '#f4f1ea';
+      ctx.fillRect(-14, -2, 28, 4);
+    }
+    ctx.restore();
+  }
+
+  function renderTrackMenu() {
+    const box = $('trackList');
+    box.innerHTML = '';
+    TRACKS.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.className = 'track-btn' + (i === trackIdx ? ' active' : '');
+      const best = save.bestTotal[i] ? save.bestTotal[i].toFixed(2) + 's' : 'No time';
+      b.innerHTML = `<b>${t.name}</b><small>Gold ${t.gold.toFixed(0)}s</small><small>Best: ${best}</small>`;
+      b.addEventListener('click', () => { trackIdx = i; renderTrackMenu(); });
+      box.appendChild(b);
+    });
+  }
+
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'KeyR' && running) startSession();
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  const bindTouch = (id, key) => {
+    const el = $(id);
+    el.addEventListener('pointerdown', e => { e.preventDefault(); touch[key] = true; });
+    el.addEventListener('pointerup', () => { touch[key] = false; });
+    el.addEventListener('pointercancel', () => { touch[key] = false; });
+    el.addEventListener('pointerleave', () => { touch[key] = false; });
+  };
+  bindTouch('tLeft', 'left');
+  bindTouch('tRight', 'right');
+  bindTouch('tGas', 'gas');
+  bindTouch('tDrift', 'drift');
+
+  $('startBtn').addEventListener('click', startSession);
+  $('restartBtn').addEventListener('click', startSession);
+  $('menuBtn').addEventListener('click', () => { running = false; renderTrackMenu(); $('menuOverlay').classList.add('open'); });
+  $('muteBtn').addEventListener('click', () => {
+    muted = !muted;
+    $('muteBtn').textContent = 'SFX: ' + (muted ? 'Off' : 'On');
+  });
+
+  renderTrackMenu();
+  buildTrack(0);
+  car.x = samples[0].x; car.y = samples[0].y; car.angle = Math.atan2(samples[0].ty, samples[0].tx);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
