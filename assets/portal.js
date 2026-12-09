@@ -226,7 +226,7 @@
     if (g.id === 'emberfall' && st && st.bestWave) return `Best: Wave ${st.bestWave}`;
     if (g.id === 'circuit-shift' && st && st.cleared) return `${st.cleared}/10 sectors`;
     if (g.id === 'apex-drift' && st && st.bestTime) return `Best: ${Number(st.bestTime).toFixed(2)}s`;
-    if (g.id === 'bastion-grid' && st && st.wave) return st.won ? 'Keep defended' : `Wave ${st.wave}/10`;
+    if (g.id === 'bastion-grid' && st && st.wave) return st.wave > 10 ? `Endless · wave ${st.wave}` : (st.won ? 'Keep defended' : `Wave ${st.wave}/10`);
     const plays = store.plays[g.id] || 0;
     return plays ? `${plays} local ${plays === 1 ? 'play' : 'plays'}` : 'Ready to play';
   }
