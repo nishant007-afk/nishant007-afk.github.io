@@ -93,6 +93,13 @@
     display: grid; place-items: center; touch-action: none;
   }
   @media (pointer: coarse) { .touch-ui { display: flex; } .tach-hud { display: none; } }
+  .countdown {
+    position: absolute; inset: 0; display: none; place-items: center; z-index: 18; pointer-events: none;
+    font-size: 110px; font-weight: 700; color: var(--amber);
+    text-shadow: 0 6px 0 rgba(0,0,0,.45), 0 0 42px rgba(255,165,2,.45);
+  }
+  .countdown.on { display: grid; }
+  .countdown.go { color: var(--green); text-shadow: 0 6px 0 rgba(0,0,0,.45), 0 0 42px rgba(46,213,115,.5); }
 </style>
 </head>
 <body>
@@ -126,6 +133,8 @@
     </div>
   </div>
 
+  <div class="countdown" id="countdownEl"></div>
+
   <div class="touch-ui">
     <div class="touch-group">
       <button class="tpad" id="tLeft">◀</button>
@@ -155,6 +164,7 @@
   </div>
 </div>
 
+<script src="data/config.js"></script>
 <script>
 (() => {
   'use strict';
@@ -163,41 +173,8 @@
   const W = 1120, H = 700;
   const $ = id => document.getElementById(id);
 
-  const TRACKS = [
-    {
-      name: 'Sunstone Oval',
-      width: 112,
-      gold: 38.0,
-      boosts: [2, 10],
-      pts: [
-        [240, 175], [560, 130], [880, 175], [970, 350],
-        [880, 525], [640, 565], [540, 470], [420, 565],
-        [220, 525], [145, 350]
-      ]
-    },
-    {
-      name: 'Coastal Hairpins',
-      width: 102,
-      gold: 48.0,
-      boosts: [0, 7],
-      pts: [
-        [180, 160], [520, 130], [920, 155], [960, 285],
-        [720, 330], [940, 445], [880, 580], [520, 560],
-        [430, 390], [230, 545], [135, 390]
-      ]
-    },
-    {
-      name: 'Switchback Ridge',
-      width: 96,
-      gold: 52.0,
-      boosts: [4, 11],
-      pts: [
-        [190, 165], [470, 135], [610, 270], [830, 145],
-        [980, 230], [930, 420], [740, 385], [710, 560],
-        [470, 575], [375, 420], [185, 540], [135, 340]
-      ]
-    }
-  ];
+  const TUNING = window.APEX_CONFIG.tuning;
+  const TRACKS = window.APEX_CONFIG.tracks;
 
   const SAVE_KEY = 'apexDriftSaveV1';
   let save = { bestTotal: {}, bestLap: {} };
@@ -212,7 +189,7 @@
   let trackIdx = 0, samples = [], skids = [], particles = [];
   let keys = {}, touch = { left: false, right: false, gas: false, drift: false };
   let running = false, countdown = 0, lap = 1;
-  const TOTAL_LAPS = 3;
+  const TOTAL_LAPS = TUNING.laps;
   let nextCp = 1, sessionTime = 0, lapTime = 0;
   let currentLapFrames = [], ghostFrames = [], bestGhost = {};
   let muted = false, audioCtx = null;
@@ -286,12 +263,32 @@
     return { idx: bestI, dist: Math.sqrt(bestD) };
   }
 
+  // Action-mapped input (AGENTS.md rule 3): raw key codes -> semantic actions
+  const ACTIONS = {
+    accelerate: ['ArrowUp', 'KeyW'],
+    brake: ['ArrowDown', 'KeyS'],
+    steerLeft: ['ArrowLeft', 'KeyA'],
+    steerRight: ['ArrowRight', 'KeyD'],
+    drift: ['Space']
+  };
+  const held = name => ACTIONS[name].some(code => keys[code]);
+
   function update(dt) {
     if (!running) return;
     if (countdown > 0) {
       const prev = Math.ceil(countdown);
       countdown = Math.max(0, countdown - dt);
       const cur = Math.ceil(countdown);
+      const el = $('countdownEl');
+      if (countdown <= 0) {
+        el.textContent = 'GO!';
+        el.classList.add('on', 'go');
+        setTimeout(() => el.classList.remove('on', 'go'), 650);
+      } else {
+        el.textContent = cur;
+        el.classList.add('on');
+        el.classList.remove('go');
+      }
       if (cur !== prev) playBeep(cur === 0 ? 780 : 440, cur === 0 ? 0.22 : 0.1, 0.08);
       return;
     }
@@ -299,11 +296,11 @@
     sessionTime += dt;
     lapTime += dt;
 
-    const up = keys['ArrowUp'] || keys['KeyW'] || touch.gas;
-    const down = keys['ArrowDown'] || keys['KeyS'];
-    const left = keys['ArrowLeft'] || keys['KeyA'] || touch.left;
-    const right = keys['ArrowRight'] || keys['KeyD'] || touch.right;
-    const handbrake = keys['Space'] || touch.drift;
+    const up = held('accelerate') || touch.gas;
+    const down = held('brake');
+    const left = held('steerLeft') || touch.left;
+    const right = held('steerRight') || touch.right;
+    const handbrake = held('drift') || touch.drift;
 
     const fx = Math.cos(car.angle), fy = Math.sin(car.angle);
     const nearest = nearestSample(car.x, car.y);
@@ -311,21 +308,21 @@
     const onTrack = nearest.dist <= halfW + 6;
 
     const cpCount = 6;
-    const boostIndices = TRACKS[trackIdx].boosts.map(b => Math.floor((b / TRACKS[trackIdx].pts.length) * samples.length));
+    const boostIndices = TRACKS[trackIdx].boosts.map(b => Math.min(samples.length - 1, Math.floor((b / TRACKS[trackIdx].pts.length) * samples.length)));
     for (const bi of boostIndices) {
       if (Math.hypot(car.x - samples[bi].x, car.y - samples[bi].y) < 34) {
         if (car.boostTimer <= 0.1) playBeep(660, 0.12, 0.06);
-        car.boostTimer = 0.65;
+        car.boostTimer = TUNING.boostDuration;
       }
     }
     if (car.boostTimer > 0) car.boostTimer = Math.max(0, car.boostTimer - dt);
 
-    const accel = (car.boostTimer > 0 ? 640 : 460) * (onTrack ? 1 : 0.62);
+    const accel = (car.boostTimer > 0 ? TUNING.boostAccel : TUNING.accel) * (onTrack ? 1 : TUNING.offTrackAccelFactor);
     if (up) { car.vx += fx * accel * dt; car.vy += fy * accel * dt; }
-    if (down) { car.vx -= fx * 280 * dt; car.vy -= fy * 280 * dt; }
+    if (down) { car.vx -= fx * TUNING.reverseAccel * dt; car.vy -= fy * TUNING.reverseAccel * dt; }
 
     const speed = Math.hypot(car.vx, car.vy);
-    const steerRate = (handbrake ? 3.8 : 2.95) * Math.min(1, speed / 95);
+    const steerRate = (handbrake ? TUNING.driftSteer : TUNING.steer) * Math.min(1, speed / 95);
     const steerDir = (right ? 1 : 0) - (left ? 1 : 0);
     const forwardDot = car.vx * fx + car.vy * fy;
     car.angle += steerDir * steerRate * (forwardDot >= -10 ? 1 : -1) * dt;
@@ -335,9 +332,9 @@
     const fwd = car.vx * nfx + car.vy * nfy;
     const lat = car.vx * nrx + car.vy * nry;
 
-    const grip = handbrake ? 2.2 : (onTrack ? 7.8 : 4.5);
+    const grip = handbrake ? TUNING.driftGrip : (onTrack ? TUNING.grip : TUNING.offTrackGrip);
     const newLat = lat * Math.exp(-grip * dt);
-    const drag = onTrack ? 1.15 : 3.2;
+    const drag = onTrack ? TUNING.drag : TUNING.offTrackDrag;
     const newFwd = fwd * Math.exp(-drag * dt);
 
     car.vx = nfx * newFwd + nrx * newLat;
@@ -406,7 +403,7 @@
     $('lapSplit').textContent = 'LAP ' + lapTime.toFixed(2);
     const b = save.bestTotal[trackIdx];
     $('bestVal').textContent = b ? b.toFixed(2) : '--.--';
-    const kmh = Math.round(Math.hypot(car.vx, car.vy) * 0.42);
+    const kmh = Math.round(Math.hypot(car.vx, car.vy) * TUNING.kmhFactor);
     $('spdVal').textContent = kmh;
     const arcLen = Math.min(122, Math.round((kmh / 220) * 122));
     $('tachArc').setAttribute('stroke-dasharray', `${arcLen} 170`);
@@ -458,7 +455,7 @@
     ctx.restore();
 
     TRACKS[trackIdx].boosts.forEach(b => {
-      const bi = Math.floor((b / TRACKS[trackIdx].pts.length) * samples.length);
+      const bi = Math.min(samples.length - 1, Math.floor((b / TRACKS[trackIdx].pts.length) * samples.length));
       const bp = samples[bi];
       ctx.save();
       ctx.translate(bp.x, bp.y);
@@ -490,15 +487,7 @@
 
     drawCar(car.x, car.y, car.angle, '#ff4757', false);
 
-    if (running && countdown > 0) {
-      ctx.fillStyle = 'rgba(0,0,0,.5)';
-      ctx.fillRect(W / 2 - 90, H / 2 - 48, 180, 96);
-      ctx.fillStyle = '#ffa502';
-      ctx.font = '700 54px "Chakra Petch", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(Math.ceil(countdown), W / 2, H / 2);
-    }
+    // countdown is DOM UI (#countdownEl), not canvas text — see AGENTS.md rule 3
   }
 
   function drawCar(x, y, a, bodyCol, isGhost) {
@@ -544,10 +533,13 @@
     requestAnimationFrame(loop);
   }
 
+  const KEY_ACTIONS = [{ action: 'restart', codes: ['KeyR'] }];
   window.addEventListener('keydown', e => {
-    keys[e.code] = true;
-    if (e.code === 'KeyR' && running) startSession();
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+    keys[e.code] = true; // held-action state, read via ACTIONS in update()
+    if (Object.values(ACTIONS).flat().includes(e.code)) e.preventDefault();
+    for (const { action, codes } of KEY_ACTIONS) {
+      if (codes.includes(e.code) && action === 'restart' && running) startSession();
+    }
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
 

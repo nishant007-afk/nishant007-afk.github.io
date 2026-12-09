@@ -1148,6 +1148,7 @@
 
 <div id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="data/config.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1398,13 +1399,8 @@
   // Rewarded placements use Google's H5 Ad Placement API (adBreak/adConfig);
   // the rewardedUnit value is only a local gate so buttons stay disabled until
   // H5 rewarded ads are approved/enabled for the property.
-  const AD_CONFIG = {
-    enabled: true,
-    client: 'ca-pub-3803025185556307',   // must match the script tag in <head>
-    testMode: false,         // live (no data-adbreak-test="on" in <head>)
-    slots: { menu: '', gameover: '', pause: '', right: '3050991267', bottom: '' },
-    rewardedUnit: ''         // non-empty once H5 rewarded ads are enabled for this property
-  };
+  const AD_CONFIG = window.EMBERFALL_CONFIG.ad; // data/config.js (client must match the script tag in <head>)
+  const TUNE = window.EMBERFALL_CONFIG.tuning.player;
   let adsSeen = 0, rewardedReady = false, rewardedShowing = false, rewardedPreloadTimer = null, adsInitialized = false;
   function adsConfigured() { return !!(AD_CONFIG.enabled && AD_CONFIG.client); }
   function rewardedConfigured() { return adsConfigured() && !!AD_CONFIG.rewardedUnit && typeof window.adBreak === 'function'; }
@@ -1604,15 +1600,15 @@
   }
   function computeStats() {
     S = {
-      maxHp: 100 + meta.hpLvl*15 + R.heart*25,
-      speed: 238 * (1 + meta.speedLvl*0.04) * Math.pow(1.08, R.speed),
-      dmgMul: (1 + meta.dmgLvl*0.1) * Math.pow(1.2, R.dmg) * (boosts.inferno > 0 ? 1.5 : 1),
-      rateMul: Math.pow(1.12, R.rate) * (boosts.rapid > 0 ? 1.4 : 1),
+      maxHp: TUNE.baseHp + meta.hpLvl*TUNE.hpPerMetaLevel + R.heart*TUNE.hpPerHeart,
+      speed: TUNE.baseSpeed * (1 + meta.speedLvl*TUNE.speedPerMetaLevel) * Math.pow(TUNE.speedPerLevel, R.speed),
+      dmgMul: (1 + meta.dmgLvl*TUNE.dmgPerMetaLevel) * Math.pow(TUNE.dmgPerLevel, R.dmg) * (boosts.inferno > 0 ? TUNE.infernoMul : 1),
+      rateMul: Math.pow(TUNE.ratePerLevel, R.rate) * (boosts.rapid > 0 ? TUNE.rapidMul : 1),
       boltCount: 1 + R.proj,
-      magnetR: 148 * (1 + meta.magnetLvl*0.15) * Math.pow(1.35, R.magnet) * (boosts.magnet > 0 ? 2.5 : 1),
-      dashCdMax: 2.2 * Math.pow(0.88, R.dashcd),
-      armorMul: Math.pow(0.92, R.armor),
-      xpMul: Math.pow(1.15, R.xp)
+      magnetR: TUNE.baseMagnetR * (1 + meta.magnetLvl*TUNE.magnetPerMetaLevel) * Math.pow(TUNE.magnetPerLevel, R.magnet) * (boosts.magnet > 0 ? TUNE.magnetBoostMul : 1),
+      dashCdMax: TUNE.dashCdBase * Math.pow(TUNE.dashCdPerLevel, R.dashcd),
+      armorMul: Math.pow(TUNE.armorPerLevel, R.armor),
+      xpMul: Math.pow(TUNE.xpPerLevel, R.xp)
     };
     if (player.hp > S.maxHp) player.hp = S.maxHp;
   }
@@ -1657,7 +1653,7 @@
 
   const player = {
     x: WORLD.w/2, y: WORLD.h/2, vx:0, vy:0, r:16,
-    hp:100, faceDir:1, moveAngle:0,
+    hp:TUNE.baseHp, faceDir:1, moveAngle:0,
     invulnT:0, dashT:0, dashCdT:0, dashDX:1, dashDY:0,
     boltT:0.3, novaT:2, seekerT:1.2, orbitAngle:0,
     alive:true, ghosts:[], animT:0, stepT:0, downed:false, respawnT:0, netId:'host', netIndex:0
@@ -2048,6 +2044,20 @@
 
   // ================= input =================
   const keys = new Set();
+  // Action-mapped input (AGENTS.md rule 3): raw keys -> semantic actions
+  const MOVE_KEYS = { left: ['arrowleft', 'a'], right: ['arrowright', 'd'], up: ['arrowup', 'w'], down: ['arrowdown', 's'] };
+  const heldMove = name => MOVE_KEYS[name].some(kk => keys.has(kk));
+  const KEY_ACTIONS = [
+    { action: 'confirm', keys: ['enter', ' '] },
+    { action: 'draft1', keys: ['1'] },
+    { action: 'draft2', keys: ['2'] },
+    { action: 'draft3', keys: ['3'] },
+    { action: 'reroll', keys: ['r'] },
+    { action: 'fullscreen', keys: ['f'] },
+    { action: 'mute', keys: ['m'] },
+    { action: 'pause', keys: ['p', 'escape'] },
+    { action: 'dash', keys: [' ', 'shift'] }
+  ];
   const joy = { active:false, id:null, sx:0, sy:0, dx:0, dy:0 };
   window.addEventListener('keydown', e => {
     if (e.target && e.target.tagName === 'INPUT') return;
@@ -2055,24 +2065,25 @@
     if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
     keys.add(k);
     ensureAudio();
-    if (state === 'menu' && (k === 'enter' || k === ' ')) { startGame(); return; }
+    const act = (KEY_ACTIONS.find(a => a.keys.includes(k)) || {}).action;
+    if (state === 'menu' && act === 'confirm') { startGame(); return; }
     if (state === 'over' && k === 'enter') { startGame(); return; }
     if (state === 'draft') {
-      if (k === '1') chooseDraft(0);
-      else if (k === '2') chooseDraft(1);
-      else if (k === '3') chooseDraft(2);
-      else if (k === 'r') doReroll();
+      if (act === 'draft1') chooseDraft(0);
+      else if (act === 'draft2') chooseDraft(1);
+      else if (act === 'draft3') chooseDraft(2);
+      else if (act === 'reroll') doReroll();
       return;
     }
-    if (k === 'f' && !e.repeat) { toggleFullscreen(); return; }
-    if (k === 'm') { toggleMute(); return; }
+    if (act === 'fullscreen' && !e.repeat) { toggleFullscreen(); return; }
+    if (act === 'mute') { toggleMute(); return; }
     if (k === 'escape' && frameEl.classList.contains('fake-fs')) {
       frameEl.classList.remove('fake-fs');
       document.querySelectorAll('.fsBtn').forEach(b=>b.classList.remove('active'));
       return;
     }
-    if ((k === 'p' || k === 'escape') && (state === 'playing' || state === 'paused')) togglePause();
-    if (!e.repeat && (k === ' ' || k === 'shift') && state === 'playing') tryDash();
+    if (act === 'pause' && (state === 'playing' || state === 'paused')) togglePause();
+    if (!e.repeat && act === 'dash' && state === 'playing') tryDash();
   });
   window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   window.addEventListener('blur', () => { keys.clear(); joy.active = false; if (state === 'playing') togglePause(true); });
@@ -2101,10 +2112,10 @@
 
   function inputVector() {
     let x = 0, y = 0;
-    if (keys.has('arrowleft') || keys.has('a')) x -= 1;
-    if (keys.has('arrowright') || keys.has('d')) x += 1;
-    if (keys.has('arrowup') || keys.has('w')) y -= 1;
-    if (keys.has('arrowdown') || keys.has('s')) y += 1;
+    if (heldMove('left')) x -= 1;
+    if (heldMove('right')) x += 1;
+    if (heldMove('up')) y -= 1;
+    if (heldMove('down')) y += 1;
     if (x === 0 && y === 0 && joy.active) {
       const d = Math.hypot(joy.dx, joy.dy);
       if (d > 8) {

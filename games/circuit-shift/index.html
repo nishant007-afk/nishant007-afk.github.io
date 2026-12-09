@@ -202,6 +202,7 @@
   </footer>
 </div>
 
+<script src="data/config.js"></script>
 <script>
 (() => {
   'use strict';
@@ -210,96 +211,10 @@
   const DY = [-1, 0, 1, 0];
   const OPP = [2, 3, 0, 1];
 
-  const BASE_PORTS = {
-    empty: [],
-    source: [0],
-    sink: [0],
-    line: [0, 2],
-    corner: [0, 1],
-    tee: [0, 1, 3],
-    cross: [0, 1, 2, 3]
-  };
+  const TUNING = window.CIRCUIT_CONFIG.tuning;
+  const BASE_PORTS = window.CIRCUIT_CONFIG.ports;
 
-  const LEVELS = [
-    {
-      name: 'Ignition', size: 4, par: 6,
-      grid: [
-        ['source',1,1], ['line',1,0],   ['corner',2,0], ['empty',0,1],
-        ['empty',0,1],  ['empty',0,1],  ['line',0,0],   ['empty',0,1],
-        ['empty',0,1],  ['corner',1,0], ['corner',3,0], ['empty',0,1],
-        ['empty',0,1],  ['sink',0,0],   ['empty',0,1],  ['empty',0,1]
-      ]
-    },
-    {
-      name: 'Split Bus', size: 4, par: 9,
-      grid: [
-        ['empty',0,1], ['source',2,1], ['empty',0,1],  ['empty',0,1],
-        ['corner',1,0],['tee',2,0],    ['line',1,0],   ['corner',2,0],
-        ['line',0,0],  ['empty',0,1],  ['empty',0,1],  ['line',0,0],
-        ['sink',0,0],  ['empty',0,1],  ['empty',0,1],  ['sink',0,0]
-      ]
-    },
-    {
-      name: 'Overpass', size: 4, par: 10,
-      grid: [
-        ['empty',0,1], ['source',2,1], ['empty',0,1],  ['empty',0,1],
-        ['corner',1,0],['bridge',0,0], ['line',1,0],   ['sink',3,0],
-        ['line',0,0],  ['corner',0,0], ['empty',0,1],  ['empty',0,1],
-        ['sink',0,0],  ['empty',0,1],  ['empty',0,1],  ['empty',0,1]
-      ]
-    },
-    {
-      name: 'Relay Loop', size: 5, par: 14,
-      grid: [
-        ['source',1,1], ['line',1,0],  ['tee',2,0],    ['line',1,0],   ['corner',2,0],
-        ['empty',0,1],  ['empty',0,1], ['line',0,0],   ['empty',0,1],  ['line',0,0],
-        ['corner',1,0], ['line',1,0],  ['tee',0,0],    ['empty',0,1],  ['sink',0,0],
-        ['line',0,0],   ['empty',0,1], ['empty',0,1],  ['empty',0,1],  ['empty',0,1],
-        ['sink',0,0],   ['empty',0,1], ['empty',0,1],  ['empty',0,1],  ['empty',0,1]
-      ]
-    },
-    {
-      name: 'Dual Core', size: 5, par: 15,
-      grid: [
-        ['source',2,1], ['empty',0,1], ['empty',0,1], ['empty',0,1], ['source',2,1],
-        ['corner',0,0], ['line',1,0],  ['tee',2,0],   ['line',1,0],  ['corner',3,0],
-        ['empty',0,1],  ['empty',0,1], ['line',0,0],  ['empty',0,1], ['empty',0,1],
-        ['sink',1,0],   ['line',1,0],  ['tee',0,0],   ['line',1,0],  ['sink',3,0],
-        ['empty',0,1],  ['empty',0,1], ['empty',0,1], ['empty',0,1], ['empty',0,1]
-      ]
-    },
-    {
-      name: 'Crosswalk', size: 5, par: 16,
-      grid: [
-        ['empty',0,1],  ['source',2,1], ['empty',0,1],  ['sink',2,0],  ['empty',0,1],
-        ['corner',1,0], ['tee',2,0],    ['line',1,0],   ['bridge',0,0],['corner',2,0],
-        ['line',0,0],   ['empty',0,1],  ['empty',0,1],  ['line',0,0],  ['line',0,0],
-        ['corner',0,0], ['line',1,0],   ['line',1,0],   ['corner',3,0],['sink',0,0],
-        ['empty',0,1],  ['empty',0,1],  ['empty',0,1],  ['empty',0,1], ['empty',0,1]
-      ]
-    },
-    {
-      name: 'Gridlock', size: 5, par: 18,
-      grid: [
-        ['source',1,1], ['tee',2,0],   ['line',1,0],  ['corner',2,0], ['empty',0,1],
-        ['empty',0,1],  ['line',0,0],  ['empty',0,1], ['tee',1,0],    ['sink',3,0],
-        ['corner',1,0], ['tee',3,0],   ['empty',0,1], ['line',0,0],   ['empty',0,1],
-        ['line',0,0],   ['empty',0,1], ['corner',1,0],['corner',3,0], ['empty',0,1],
-        ['sink',0,0],   ['empty',0,1], ['sink',0,0],  ['empty',0,1],  ['empty',0,1]
-      ]
-    },
-    {
-      name: 'Switchboard', size: 6, par: 22,
-      grid: [
-        ['source',1,1], ['line',1,0],   ['tee',2,0],    ['line',1,0],   ['corner',2,0], ['empty',0,1],
-        ['empty',0,1],  ['empty',0,1],  ['bridge',0,0], ['empty',0,1],  ['line',0,0],   ['empty',0,1],
-        ['sink',1,0],   ['line',1,0],   ['bridge',0,0], ['line',1,0],   ['tee',1,0],    ['sink',3,0],
-        ['empty',0,1],  ['empty',0,1],  ['line',0,0],   ['empty',0,1],  ['line',0,0],   ['empty',0,1],
-        ['empty',0,1],  ['corner',1,0], ['corner',3,0], ['empty',0,1],  ['corner',0,0], ['corner',2,0],
-        ['empty',0,1],  ['sink',0,0],   ['empty',0,1],  ['empty',0,1],  ['empty',0,1],  ['sink',0,0]
-      ]
-    }
-  ];
+  const LEVELS = window.CIRCUIT_CONFIG.levels.slice();
 
   function seededRng(seed) {
     let s = seed >>> 0;
@@ -620,6 +535,7 @@
       if (!wrong.length) return;
       const pick = wrong[Math.floor(Math.random() * wrong.length)];
       cells[pick].rot = cells[pick].solRot;
+      moves += 2; // hints cost moves so they count against the star rating
       hintUsed = true;
       playTone(620, 0.14, 'sine', 0.07);
       evaluatePower();
@@ -654,7 +570,7 @@
     if (!sinks.length || sinks.some(c => !c.poweredA)) return;
     won = true;
     playWinChord();
-    const stars = moves <= parMoves ? 3 : (moves <= parMoves + 5 ? 2 : 1);
+    const stars = moves <= parMoves ? 3 : (moves <= parMoves + TUNING.twoStarSlack ? 2 : 1);
     if (levelIdx >= 0) {
       save.stars[levelIdx] = Math.max(save.stars[levelIdx] || 0, stars);
       if (!save.bestMoves[levelIdx] || moves < save.bestMoves[levelIdx]) save.bestMoves[levelIdx] = moves;
@@ -684,7 +600,7 @@
       const b = document.createElement('button');
       b.className = 'lvl-btn' + (i === levelIdx ? ' active' : '');
       const st = save.stars[i] || 0;
-      b.innerHTML = `${String(i + 1).padStart(2, '0')}<small>${st ? '★'.repeat(st) : '·'}</small>`;
+      b.innerHTML = `${String(i + 1).padStart(2, '0')}<small>${st ? '★'.repeat(st) + (save.bestMoves[i] ? ' ' + save.bestMoves[i] : '') : '·'}</small>`;
       b.addEventListener('click', () => loadLevel(i, false));
       grid.appendChild(b);
     });
@@ -707,9 +623,18 @@
     $('muteBtn').textContent = 'SFX: ' + (muted ? 'Off' : 'On');
   });
 
+  // Action-mapped input: raw keys -> semantic actions (see AGENTS.md rule 3)
+  const KEY_ACTIONS = [
+    { action: 'undo', keys: ['z', 'Z'] },
+    { action: 'reset', keys: ['r', 'R'] }
+  ];
   window.addEventListener('keydown', e => {
-    if (e.key === 'z' || e.key === 'Z') undo();
-    else if (e.key === 'r' || e.key === 'R') loadLevel(Math.max(0, levelIdx), levelIdx < 0);
+    for (const { action, keys: ks } of KEY_ACTIONS) {
+      if (!ks.includes(e.key)) continue;
+      if (action === 'undo') undo();
+      else if (action === 'reset') loadLevel(Math.max(0, levelIdx), levelIdx < 0);
+      return;
+    }
   });
   window.addEventListener('resize', renderBoard);
 
