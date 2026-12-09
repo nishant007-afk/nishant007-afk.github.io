@@ -124,9 +124,9 @@
       cats: ['strategy'],
       grad: 'linear-gradient(145deg, #1f2e24, #6b5320)',
       svg: '<svg viewBox="0 0 64 64" fill="none"><path d="M16 20h32v28H16z" fill="#f6c453" opacity=".25"/><path d="M16 16h8v8h8v-8h8v8h8v-8h4v34H12V16h4z" stroke="#f6c453" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="36" r="6" fill="#56ccf2"/></svg>',
-      desc: 'Build and upgrade Sentry, Frost, Mortar, and Arc Coil towers to hold the keep across 10 escalating waves.',
-      controls: 'Click an open tile to build · Click a placed tower to upgrade or sell · Toggle 1x/2x speed anytime',
-      tips: 'Pair a Frost Spire near a tight bend with a Mortar so splash shells hit slowed clusters.'
+      desc: 'Build and upgrade Sentry, Frost, Mortar, and Arc Coil towers — retarget them, pierce armor with splash, face the Warden boss, and push your luck in Endless Mode.',
+      controls: 'Click a tile to build · Click a tower to upgrade, retarget, or sell · 1–4 pick tower · Space send wave · P pause',
+      tips: 'Bulwarks shrug off light hits — Mortar splash pierces armor. Slow a bend with Frost, then splash the clump.'
     }
   ];
 

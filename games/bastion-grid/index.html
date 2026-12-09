@@ -93,6 +93,114 @@
   }
   .card h2 { font-family: 'Cinzel', serif; font-size: 24px; color: var(--gold); margin-bottom: 8px; }
   .card p { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin-bottom: 16px; }
+
+  /* ---- UI polish pass ---- */
+  .app { background: radial-gradient(1100px 600px at 50% -8%, #1e2b21 0%, #131a15 62%); }
+  .hud { background: linear-gradient(180deg, #27352c, #1a241e); border-color: #40513f; box-shadow: 0 10px 24px rgba(0,0,0,.35); padding: 10px 14px; border-radius: 16px; }
+  .brand { font-size: 17px; letter-spacing: .08em; }
+  .brand-icon { box-shadow: 0 0 0 3px rgba(246,196,83,.14), 0 4px 10px rgba(0,0,0,.4); background: linear-gradient(160deg, #2b2113, #17130c); }
+  .stat { background: linear-gradient(180deg, #1d2a21, #121a15); border-color: #3b4c3e; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); padding: 6px 12px; border-radius: 12px; }
+  .stat .lbl { font-size: 9.5px; letter-spacing: .14em; color: var(--muted); font-weight: 800; }
+  .stat b { font-size: 15px; }
+  .wave-stat { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .pips { display: flex; gap: 3.5px; }
+  .pip { width: 7px; height: 7px; border-radius: 50%; background: #31402f; border: 1px solid rgba(0,0,0,.5); }
+  .pip.done { background: var(--gold); }
+  .pip.current { background: #fff; box-shadow: 0 0 7px var(--gold); animation: pipPulse 1s ease-in-out infinite; }
+  @keyframes pipPulse { 50% { transform: scale(1.35); } }
+  .btn { background: linear-gradient(180deg, #314239, #222d26); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 0 rgba(0,0,0,.35); padding: 7px 13px; border-radius: 10px; }
+  .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+  .btn.primary { background: linear-gradient(180deg, #ffd166, #e8a33d); box-shadow: 0 3px 0 #8a5a14, 0 8px 16px rgba(232,163,61,.25); }
+  .btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #ffdf8f, #f2b84b); }
+  .btn.danger { border-color: #7a3b3b; color: #ff9d94; }
+  .btn.danger:hover { border-color: var(--red); background: #3a2226; }
+  #waveBtn { min-width: 132px; font-size: 12.5px; font-weight: 800; }
+  .stage { border-color: #3d5244; box-shadow: inset 0 0 60px rgba(0,0,0,.45), 0 12px 30px rgba(0,0,0,.35); }
+  .intel { background: linear-gradient(180deg, #243128, #1a241e); border-color: #40513f; border-left: 4px solid var(--gold); border-radius: 12px; padding: 7px 12px; }
+  .intel .foe { display: inline-flex; align-items: center; gap: 5px; background: #141d17; border: 1px solid #31402f; border-radius: 999px; padding: 2px 9px 2px 6px; font-size: 11px; font-weight: 700; color: var(--ink); }
+  .intel .foe i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset -1px -1px 2px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.35); }
+  .dock { background: linear-gradient(180deg, #26332b, #1a241e); border-color: #40513f; box-shadow: 0 10px 24px rgba(0,0,0,.35); border-radius: 16px; padding: 10px 12px; }
+  .tcard { --acc: #f6c453; position: relative; min-width: 154px; background: linear-gradient(160deg, #26332b, #171f1a); border: 1.5px solid #39493f; border-radius: 14px; padding: 10px 11px 8px; transition: transform .12s, border-color .12s, box-shadow .12s; overflow: hidden; }
+  .tcard::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--acc); opacity: .9; }
+  .tcard:hover { transform: translateY(-2px); border-color: var(--acc); }
+  .tcard.selected { border-color: var(--acc); background: linear-gradient(160deg, #2f2c1e, #1a2019); box-shadow: 0 0 0 1px var(--acc), 0 8px 18px rgba(0,0,0,.4); }
+  .tcard.unafford { opacity: .48; }
+  .tcard.unafford .cost { color: #ff8a7a; }
+  .tcard-ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #1e2a22; border: 1px solid var(--acc); margin-bottom: 5px; }
+  .tcard-ico svg { width: 26px; height: 26px; }
+  .tcard .cost { color: var(--gold); font-weight: 800; }
+  .tcard-stats { display: flex; gap: 7px; font-size: 10px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+  .tcard-stats b { color: #d8e2d9; font-weight: 700; }
+  .hotkey { position: absolute; top: 8px; right: 8px; font-size: 9.5px; font-weight: 800; color: var(--muted); border: 1px solid #46584c; border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; background: #141d17; }
+  .inspect { flex: 1 1 280px; justify-content: flex-end; }
+  .inspect-hint { color: var(--muted); font-size: 12px; line-height: 1.6; text-align: right; }
+  .inspect-hint kbd { font-family: inherit; font-size: 10.5px; font-weight: 800; color: var(--ink); background: #141d17; border: 1px solid #46584c; border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; }
+  .insp-card { --acc: #f6c453; display: flex; align-items: center; gap: 13px; flex-wrap: wrap; background: linear-gradient(160deg, #26332b, #171f1a); border: 1.5px solid var(--acc); border-radius: 14px; padding: 8px 12px; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+  .insp-head { display: flex; align-items: center; gap: 8px; }
+  .insp-ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--acc); background: #1e2a22; }
+  .insp-ico svg { width: 26px; height: 26px; }
+  .insp-title { display: flex; flex-direction: column; line-height: 1.15; }
+  .insp-title b { font-size: 13.5px; }
+  .insp-lvl { font-size: 10.5px; color: var(--gold); font-weight: 800; letter-spacing: .1em; }
+  .insp-stats { display: flex; gap: 11px; }
+  .insp-stat { display: flex; flex-direction: column; gap: 1px; }
+  .insp-stat small { font-size: 8.5px; letter-spacing: .13em; color: var(--muted); font-weight: 800; text-transform: uppercase; }
+  .insp-stat b { font-size: 12.5px; white-space: nowrap; }
+  .insp-stat .nxt { color: #7dd87d; font-size: 10.5px; font-weight: 800; }
+  .insp-actions { display: flex; gap: 7px; align-items: center; }
+  .modal .card { background: linear-gradient(180deg, #2b2113, #1c241e); border: 1.5px solid rgba(246,196,83,.5); box-shadow: 0 24px 60px rgba(0,0,0,.7), 0 0 0 4px rgba(246,196,83,.08); }
+  .end-icon { width: 56px; height: 56px; margin: 0 auto 10px; display: grid; place-items: center; border-radius: 50%; background: rgba(246,196,83,.12); border: 1.5px solid rgba(246,196,83,.45); }
+  .end-icon svg { width: 30px; height: 30px; }
+  .end-stats { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
+  .end-stats div { background: #161e19; border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; min-width: 96px; }
+  .end-stats b { display: block; font-size: 17px; color: var(--gold); }
+  .end-stats span { font-size: 9.5px; letter-spacing: .12em; color: var(--muted); font-weight: 800; text-transform: uppercase; }
+  .end-btns { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
+  @media (max-width: 760px) {
+    .dock { flex-direction: column; }
+    .inspect { justify-content: flex-start; width: 100%; }
+    .inspect-hint { text-align: left; }
+    .towers { width: 100%; }
+    .tcard { min-width: 0; flex: 1 1 44%; }
+    #waveBtn { min-width: 0; flex: 1; }
+    .brand { font-size: 14px; }
+  }
+  /* compactness fixes: single-row HUD on desktop, two-row inspect card */
+  @media (min-width: 1101px) {
+    .hud { flex-wrap: nowrap; }
+    .stats, .controls { flex-shrink: 0; }
+    #waveBtn { min-width: 118px; }
+    .btn { padding: 7px 11px; }
+  }
+  .pip { width: 6px; height: 6px; }
+  .pips { gap: 2.5px; }
+  .tcard-stats { flex-wrap: nowrap; gap: 6px; }
+  .tcard-stats span { white-space: nowrap; }
+  .insp-card { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 6px; }
+  .insp-row1 { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .insp-line { font-size: 11.5px; color: var(--muted); }
+  .insp-line b { color: var(--ink); }
+  .insp-line .nxt { color: #7dd87d; font-weight: 800; font-size: 10.5px; }
+  .tcard-stats span { display: flex; flex-direction: column; line-height: 1.25; }
+  /* short heights (PlayHive portal iframe): compact chrome so the board keeps room */
+  @media (max-height: 620px) {
+    .app { gap: 6px; padding: 8px 10px; }
+    .hud { padding: 6px 10px; }
+    .brand-icon { display: none; }
+    .brand { font-size: 14px; }
+    .stat { padding: 4px 9px; }
+    .pips { display: none; }
+    .btn { padding: 5px 9px; font-size: 11px; }
+    .intel { padding: 4px 10px; font-size: 11px; }
+    .dock { padding: 7px 10px; }
+    .tcard { padding: 7px 9px 6px; }
+    .tcard-ico { width: 26px; height: 26px; margin-bottom: 3px; }
+    .tcard-ico svg { width: 20px; height: 20px; }
+    .inspect-hint { font-size: 11px; line-height: 1.45; }
+    .insp-card { padding: 6px 10px; }
+    .insp-ico { width: 26px; height: 26px; }
+    .insp-ico svg { width: 20px; height: 20px; }
+  }
 </style>
 </head>
 <body>
@@ -107,13 +215,13 @@
     <div class="stats">
       <div class="stat">
         <svg viewBox="0 0 24 24" fill="#f6c453"><circle cx="12" cy="12" r="9"/></svg>
-        GOLD <b id="goldVal">160</b>
+        <span class="lbl">GOLD</span> <b id="goldVal">160</b>
       </div>
       <div class="stat hp">
         <svg viewBox="0 0 24 24" fill="#eb5757"><path d="M12 21s-7-4.5-9-9.2C1.4 8 3.8 4.5 7.4 4.5c2 0 3.7 1.1 4.6 2.6.9-1.5 2.6-2.6 4.6-2.6 3.6 0 6 3.5 4.4 7.3C19 16.5 12 21 12 21z"/></svg>
-        KEEP <b id="hpVal">20</b>
+        <span class="lbl">KEEP</span> <b id="hpVal">20</b>
       </div>
-      <div class="stat">WAVE <b id="waveVal">0/10</b></div>
+      <div class="stat wave-stat"><span class="lbl">WAVE</span> <b id="waveVal">0/10</b><span class="pips" id="wavePips"></span></div>
     </div>
     <div class="controls">
       <button class="btn primary" id="waveBtn">Send Wave 1</button>
@@ -129,10 +237,18 @@
 
     <div class="modal" id="endModal">
       <div class="card">
+        <div class="end-icon" id="endIcon"></div>
         <h2 id="endTitle">Keep Defended</h2>
         <p id="endDesc">You held the line across all 10 waves.</p>
-        <button class="btn primary" id="playAgainBtn">Play Again</button>
-        <button class="btn" id="endlessBtn" style="display:none;margin-top:10px">Continue — Endless Mode</button>
+        <div class="end-stats">
+          <div><b id="endWaves">10</b><span>Waves</span></div>
+          <div><b id="endKeep">20</b><span>Keep HP</span></div>
+          <div><b id="endGold">0</b><span>Gold earned</span></div>
+        </div>
+        <div class="end-btns">
+          <button class="btn primary" id="playAgainBtn">Play Again</button>
+          <button class="btn" id="endlessBtn" style="display:none">Continue — Endless Mode</button>
+        </div>
       </div>
     </div>
   </main>
@@ -170,19 +286,19 @@
   const TOWER_DEFS = {
     sentry: {
       name: 'Sentry', cost: 60, range: 145, rate: 0.55, dmg: 18, color: '#f6c453', desc: 'Fast single',
-      svg: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="#121814" stroke="#f6c453" stroke-width="2.5"/><rect x="14" y="12" width="11" height="4" fill="#f6c453"/></svg>'
+      svg: '<svg viewBox="0 0 28 28"><ellipse cx="14" cy="22" rx="10" ry="4" fill="#5c626b" stroke="#14161a"/><rect x="13" y="11" width="13" height="4.5" rx="2" fill="#6d757f" stroke="#14161a"/><circle cx="13" cy="14" r="6.5" fill="#f2b84b" stroke="#5e3c0c" stroke-width="1.6"/><ellipse cx="10.5" cy="11" rx="3" ry="1.8" fill="#ffe9a8"/></svg>'
     },
     frost: {
       name: 'Frost', cost: 85, range: 125, rate: 0.95, dmg: 10, slow: 0.58, color: '#56ccf2', desc: 'Slows foes',
-      svg: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="#121814" stroke="#56ccf2" stroke-width="2.5"/><polygon points="14,6 19,14 14,22 9,14" fill="#56ccf2"/></svg>'
+      svg: '<svg viewBox="0 0 28 28"><ellipse cx="14" cy="22" rx="10" ry="4" fill="#5c626b" stroke="#14161a"/><polygon points="14,2 19,12 16,23 12,23 9,12" fill="#63c3ec" stroke="#1d3d52" stroke-width="1.4"/><polygon points="14,2 19,12 14,15" fill="#bfefff"/><polygon points="6,11 10,18 8,23 4,18" fill="#3d8fc4" stroke="#1d3d52"/><polygon points="22,11 24,18 20,23 18,18" fill="#3d8fc4" stroke="#1d3d52"/></svg>'
     },
     mortar: {
       name: 'Mortar', cost: 110, range: 185, rate: 1.65, dmg: 44, splash: 62, color: '#eb5757', desc: 'Splash shell',
-      svg: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="#121814" stroke="#eb5757" stroke-width="2.5"/><circle cx="14" cy="14" r="4.5" fill="#eb5757"/></svg>'
+      svg: '<svg viewBox="0 0 28 28"><ellipse cx="14" cy="22" rx="10" ry="4" fill="#5c626b" stroke="#14161a"/><polygon points="13,10 26,8 26,18 13,19" fill="#33383f" stroke="#14161a"/><rect x="20" y="8.6" width="3" height="9.5" fill="#c23b47"/><ellipse cx="26" cy="13" rx="2.4" ry="5" fill="#101215" stroke="#8b939c"/><circle cx="12" cy="14" r="6.5" fill="#6d757f" stroke="#14161a" stroke-width="1.6"/></svg>'
     },
     arc: {
       name: 'Arc Coil', cost: 130, range: 135, rate: 1.05, dmg: 26, chain: 3, color: '#bb6bd9', desc: 'Chains 3x',
-      svg: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="#121814" stroke="#bb6bd9" stroke-width="2.5"/><path d="M15 7l-5 7h4l-1 7 5-7h-4l1-7z" fill="#bb6bd9"/></svg>'
+      svg: '<svg viewBox="0 0 28 28"><ellipse cx="14" cy="22" rx="10" ry="4" fill="#5c626b" stroke="#14161a"/><polygon points="3,11 9,9 9,19 3,18" fill="#76428a" stroke="#2c0f3d"/><polygon points="25,11 19,9 19,19 25,18" fill="#76428a" stroke="#2c0f3d"/><circle cx="14" cy="14" r="7" fill="#e06fd0" stroke="#4a1660" stroke-width="1.6"/><ellipse cx="11.5" cy="11" rx="2.6" ry="1.8" fill="#ffffff"/></svg>'
     }
   };
 
@@ -200,12 +316,12 @@
   ];
 
   const ENEMY_TYPES = {
-    scout:    { hp: 48,   spd: 68,  reward: 12,  col: '#e07a5f', r: 10, leak: 1 },
-    sprinter: { hp: 38,   spd: 108, reward: 11,  col: '#f2cc8f', r: 8,  leak: 1 },
-    brute:    { hp: 145,  spd: 46,  reward: 22,  col: '#c0392b', r: 13, leak: 2 },
-    bulwark:  { hp: 215,  spd: 52,  reward: 30,  col: '#85929e', r: 14, leak: 2, armor: 9 },
-    siege:    { hp: 380,  spd: 34,  reward: 45,  col: '#8e44ad', r: 16, leak: 3 },
-    warden:   { hp: 1500, spd: 30,  reward: 180, col: '#d4ac0d', r: 20, leak: 5, armor: 5 }
+    scout:    { hp: 48,   spd: 68,  reward: 12,  col: '#e8853d', r: 10, leak: 1 },
+    sprinter: { hp: 38,   spd: 108, reward: 11,  col: '#eec39a', r: 8,  leak: 1 },
+    brute:    { hp: 145,  spd: 46,  reward: 22,  col: '#d95763', r: 13, leak: 2 },
+    bulwark:  { hp: 215,  spd: 52,  reward: 30,  col: '#9aa3ab', r: 14, leak: 2, armor: 9 },
+    siege:    { hp: 380,  spd: 34,  reward: 45,  col: '#9b59b6', r: 16, leak: 3 },
+    warden:   { hp: 1500, spd: 30,  reward: 180, col: '#e8a33d', r: 20, leak: 5, armor: 5 }
   };
 
   let gold = 160, keepHp = 20, waveIdx = 0, speedMult = 1;
@@ -213,6 +329,7 @@
   let towers = [], enemies = [], projs = [], bolts = [], floats = [];
   let spawnQueue = [], spawnTimer = 0, waveActive = false, gameOver = false, muted = false, audioCtx = null;
   let endless = false, paused = false, particles = [];
+  let statGold = 0, cardEls = [], lastPipsKey = '';
 
   function playSfx(freq, dur, type = 'triangle', vol = 0.04) {
     if (muted) return;
@@ -268,7 +385,7 @@
     gold = 160; keepHp = 20; waveIdx = 0;
     towers = []; enemies = []; projs = []; bolts = []; floats = []; particles = [];
     spawnQueue = []; waveActive = false; gameOver = false; selectedTower = null;
-    endless = false; setPaused(false);
+    endless = false; setPaused(false); statGold = 0;
     $('endModal').classList.remove('open');
     renderDock();
     renderInspect();
@@ -302,6 +419,17 @@
     const wb = $('waveBtn');
     wb.disabled = waveActive || gameOver || (!endless && waveIdx >= WAVES.length);
     wb.textContent = `Send Wave ${waveIdx + 1}`;
+    const pipsKey = `${waveIdx}|${endless}|${waveActive}`;
+    if (pipsKey !== lastPipsKey) {
+      lastPipsKey = pipsKey;
+      let html = '';
+      for (let i = 0; i < WAVES.length; i++) {
+        html += `<span class="pip${i < waveIdx ? ' done' : ''}${i === waveIdx && waveActive ? ' current' : ''}"></span>`;
+      }
+      $('wavePips').innerHTML = html;
+    }
+    const defList = Object.values(TOWER_DEFS);
+    cardEls.forEach((el, i) => { if (el && defList[i]) el.classList.toggle('unafford', gold < defList[i].cost); });
     updateIntel();
   }
 
@@ -324,22 +452,25 @@
       return;
     }
     const groups = getWaveGroups(waveIdx);
-    const parts = groups.map(g => `${g.count} ${g.type}`).join(' · ');
+    const parts = groups.map(g => `<span class="foe"><i style="background:${ENEMY_TYPES[g.type].col}"></i>${g.count} ${g.type}</span>`).join('');
     let notes = '';
     if (groups.some(g => g.type === 'warden')) notes += ' <span class="boss">WARDEN approaches — armored boss, leaks 5 Keep HP!</span>';
     if (groups.some(g => g.type === 'bulwark')) notes += ' <span>Bulwarks shrug off light hits — Mortar splash pierces armor.</span>';
-    bar.innerHTML = `<span>Next wave ${waveIdx + 1}${endless ? ' (endless)' : ''}:</span> <b>${parts}</b>${notes}<span style="margin-left:auto">1–4 towers · Space send wave · P pause</span>`;
+    bar.innerHTML = `<span>Next wave ${waveIdx + 1}${endless ? ' (endless)' : ''}:</span>${parts}${notes}<span style="margin-left:auto">1–4 towers · Space send wave · P pause</span>`;
   }
 
   function renderDock() {
     const dock = $('towerDock');
     dock.innerHTML = '';
-    Object.entries(TOWER_DEFS).forEach(([key, def]) => {
+    cardEls = [];
+    Object.entries(TOWER_DEFS).forEach(([key, def], i) => {
       const b = document.createElement('button');
-      b.className = 'tcard' + (buildType === key ? ' selected' : '');
-      b.innerHTML = `<span class="tcard-ico">${def.svg}</span><span><b>${def.name}</b><small><span>${def.cost}g</span> · ${def.desc}</small></span>`;
+      b.className = 'tcard' + (buildType === key ? ' selected' : '') + (gold < def.cost ? ' unafford' : '');
+      b.style.setProperty('--acc', def.color);
+      b.innerHTML = `<span class="hotkey">${i + 1}</span><span class="tcard-ico">${def.svg}</span><span><b>${def.name}</b><small><span class="cost">${def.cost}g</span> · ${def.desc}</small><span class="tcard-stats"><span>DMG <b>${def.dmg}</b></span><span>RNG <b>${def.range}</b></span><span><b>${def.rate.toFixed(2)}s</b></span></span></span>`;
       b.addEventListener('click', () => { buildType = key; selectedTower = null; renderDock(); renderInspect(); });
       dock.appendChild(b);
+      cardEls.push(b);
     });
   }
 
@@ -349,29 +480,36 @@
   function renderInspect() {
     const box = $('inspectBox');
     if (!selectedTower) {
-      box.innerHTML = '<span style="color:var(--muted)">Click an open tile to build · Click a tower to upgrade, retarget, or sell.</span>';
+      box.innerHTML = '<span class="inspect-hint">Click a tile to build · click a tower to upgrade or retarget<br><kbd>1–4</kbd> pick tower · <kbd>Space</kbd> send wave · <kbd>P</kbd> pause</span>';
       return;
     }
     const def = TOWER_DEFS[selectedTower.type];
     const t = selectedTower;
     const upgCost = Math.round(def.cost * 0.85 * t.lvl);
     const sellVal = Math.round(t.spent * 0.7);
-    let nextLine = '';
-    if (t.lvl < 3) {
-      const nd = Math.round(t.dmg * 1.45), nr = Math.round(t.range + 14);
-      let ns = '';
-      if (t.type === 'frost') ns = ` · Slow ${Math.round((1 - Math.max(0.34, t.slow - 0.08)) * 100)}%`;
-      if (t.type === 'mortar') ns = ` · Splash ${Math.round(t.splash + 14)}`;
-      if (t.type === 'arc') ns = ` · Chain ${t.chain + 1}`;
-      nextLine = `<span class="inspect-stats">Next: dmg ${nd} · rng ${nr}${ns}</span>`;
-    }
+    let nextSpecial;
+    if (t.type === 'frost') nextSpecial = `Slow ${Math.round((1 - Math.max(0.34, t.slow - 0.08)) * 100)}% · ${(t.slowDur + 0.4).toFixed(1)}s`;
+    else if (t.type === 'mortar') nextSpecial = `Splash ${Math.round(t.splash + 14)}`;
+    else if (t.type === 'arc') nextSpecial = `Chain ${t.chain + 1} · 78% falloff`;
+    else nextSpecial = 'Single target';
+    const lvlStars = '★'.repeat(t.lvl) + '☆'.repeat(3 - t.lvl);
+    const arrow = (v, n) => (t.lvl < 3 && String(n) !== String(v)) ? ` <span class="nxt">→ ${n}</span>` : '';
+    const statLine = `DMG <b>${t.dmg}</b>${arrow(t.dmg, Math.round(t.dmg * 1.45))} · RNG <b>${Math.round(t.range)}</b>${arrow(Math.round(t.range), Math.round(t.range + 14))} · RATE <b>${t.rate.toFixed(2)}s</b>${arrow(t.rate.toFixed(2) + 's', Math.max(0.22, t.rate * 0.92).toFixed(2) + 's')} · ${specialText(t)}${t.lvl < 3 && nextSpecial !== specialText(t) ? ` <span class="nxt">→ ${nextSpecial}</span>` : ''}`;
     box.innerHTML = `
-      <b>${def.name} Lv.${t.lvl}</b>
-      <span class="inspect-stats">dmg ${t.dmg} · rng ${Math.round(t.range)} · ${t.rate.toFixed(2)}s · ${specialText(t)}</span>
-      ${nextLine}
-      <button class="btn" id="targetBtn" title="Cycle targeting: First (most advanced), Strong (most HP), Weak (least HP), Close (nearest)">Target: ${TARGET_LABELS[t.mode || 'first']}</button>
-      ${t.lvl < 3 ? `<button class="btn primary" id="upgBtn">Upgrade (${upgCost}g)</button>` : '<span style="color:var(--green)">MAX</span>'}
-      <button class="btn" id="sellBtn">Sell (+${sellVal}g)</button>
+      <div class="insp-card" style="--acc:${def.color}">
+        <div class="insp-row1">
+          <div class="insp-head">
+            <span class="insp-ico">${def.svg}</span>
+            <span class="insp-title"><b>${def.name}</b><span class="insp-lvl">LV ${t.lvl} ${lvlStars}</span></span>
+          </div>
+          <div class="insp-actions">
+            <button class="btn" id="targetBtn" title="Cycle targeting: First (most advanced), Strong (most HP), Weak (least HP), Close (nearest)">Target: ${TARGET_LABELS[t.mode || 'first']} ▸</button>
+            ${t.lvl < 3 ? `<button class="btn primary" id="upgBtn">Upgrade (${upgCost}g)</button>` : '<span style="color:var(--green);font-weight:800">MAX</span>'}
+            <button class="btn danger" id="sellBtn">Sell +${sellVal}g</button>
+          </div>
+        </div>
+        <div class="insp-line">${statLine}</div>
+      </div>
     `;
     $('targetBtn').addEventListener('click', () => {
       const i = TARGET_MODES.indexOf(t.mode || 'first');
@@ -544,6 +682,7 @@
       const bonus = 25 + waveIdx * 5;
       const interest = Math.min(30, Math.floor(gold * 0.04));
       gold += bonus + interest;
+      statGold += bonus + interest;
       const keepPos = cellCenter(PATH[PATH.length - 1][0], PATH[PATH.length - 1][1]);
       floats.push({ x: keepPos.x, y: keepPos.y - 26, txt: `+${bonus + interest}g`, life: 0.9 });
       updateHUD();
@@ -562,6 +701,7 @@
         spawnParticles(e.x, e.y, e.col, e.type === 'warden' ? 30 : 10);
         enemies.splice(idx, 1);
         gold += e.reward;
+        statGold += e.reward;
         updateHUD();
         if (selectedTower) renderInspect();
       }
@@ -574,6 +714,12 @@
     $('endDesc').textContent = won
       ? `You held all ${WAVES.length} waves with ${keepHp} Keep HP remaining.`
       : `Overrun on Wave ${waveIdx}. Rebalance your frost & splash coverage and try again.`;
+    $('endIcon').innerHTML = won
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="#f6c453" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4M12 14v4M8.5 21h7M10 18h4v3h-4z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="#eb5757" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>';
+    $('endWaves').textContent = waveIdx;
+    $('endKeep').textContent = keepHp;
+    $('endGold').textContent = statGold;
     $('endlessBtn').style.display = (won && !endless) ? '' : 'none';
     $('endModal').classList.add('open');
     updateHUD();
