@@ -635,14 +635,14 @@
   .draft-card.taken{opacity:.45;pointer-events:none}
 
   /* shop: calm two-column grid, one clear decision per card */
-  .armory-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; width:100%; max-width:760px; margin:20px auto 0; text-align:left;}
+  .armory-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:10px; width:100%; max-width:680px; margin:20px auto 0; text-align:left;}
   .acard{
     background:linear-gradient(180deg,#17281e,#111d14);
     border:2px solid rgba(255,255,255,.12); border-radius:18px;
-    padding:16px; display:flex; flex-direction:column; min-height:176px;
+    padding:12px 14px; display:flex; flex-direction:row; align-items:center; gap:12px;
   }
   #armoryOverlay .screen-panel{width:min(780px,96%); padding:22px 24px 16px;}
-  .acard .aicon-box{width:44px; height:44px; border-radius:50%; background:rgba(255,154,60,.12); border:2px solid rgba(255,154,60,.35); display:flex; align-items:center; justify-content:center; margin-bottom:10px;}
+  .acard .aicon-box{width:44px; height:44px; border-radius:50%; background:rgba(255,154,60,.12); border:2px solid rgba(255,154,60,.35); display:flex; align-items:center; justify-content:center; margin:0; flex:0 0 auto;}
   .acard .aicon-box .svgicon{width:25px; height:25px;}
   .acard .ainfo{flex:1; min-width:0;}
   .acard .aname{font-family:'Bungee',cursive; font-size:15px; line-height:1.2; color:#fff; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
@@ -650,7 +650,7 @@
   .acard .adesc{font-size:12px; color:var(--muted); line-height:1.5; margin-top:8px; font-weight:700;}
   .acard .aeffect{font-size:12.5px; font-weight:900; color:var(--gold); margin-top:6px;}
   .acard .aeffect .next{color:var(--cyan);}
-  .acard .buy-btn{margin-top:14px; width:100%;}
+  .acard .buy-btn{margin:0; flex:0 0 auto;}
   .buy-btn{
     font-family:'Bungee',cursive; font-size:13px; color:#08131a; background:var(--cyan);
     border:none; border-radius:12px; padding:12px 14px; cursor:pointer; box-shadow:0 4px 0 #2b7d94; white-space:nowrap;
@@ -767,9 +767,17 @@
     .acard .aicon-box{width:40px; height:40px;}
     .acard .aicon-box .svgicon{width:23px; height:23px;}
     .acard .aname{font-size:13px;}
-    .acard .buy-btn{padding:10px; margin-top:10px;}
+    .acard .buy-btn{padding:10px; margin:0;}
     .armory-total{margin-top:3px;}
   }
+  /* HUD scales with the stage so it stays proportional in small frames */
+  .hud-tl{transform:scale(var(--ui-scale,1));transform-origin:top left;}
+  .hud-tr{transform:scale(var(--ui-scale,1));transform-origin:top right;}
+  .hud-tc{transform:translateX(-50%) scale(var(--ui-scale,1));}
+  .dash-meter{transform:scale(var(--ui-scale,1));transform-origin:bottom left;}
+  .build-bar{transform:translateX(-50%) scale(var(--ui-scale,1));transform-origin:bottom center;}
+  .boss-bar{transform:translateX(-50%) scale(var(--ui-scale,1));transform-origin:top center;}
+  .boost-bar{transform:scale(var(--ui-scale,1));transform-origin:bottom left;}
 </style>
 </head>
 <body>
@@ -906,42 +914,42 @@
       <h2>SETTINGS</h2>
       <div class="settings-panel">
         <div class="set-row">
-          <div class="set-info"><div class="set-name">Music</div><div class="set-desc">Soft ambient pads generated live. No audio files.</div></div>
+          <div class="set-info"><div class="set-name">Music</div></div>
           <label class="switch"><input type="checkbox" id="setMusic" checked><span class="slider"></span></label>
         </div>
         <div class="set-row">
-          <div class="set-info"><div class="set-name">Music volume</div><div class="set-desc">How present the ambience sits.</div></div>
+          <div class="set-info"><div class="set-name">Music volume</div></div>
           <div class="set-control"><input type="range" class="set-range" id="setMusicVol" min="0" max="100" value="50"><span class="set-val" id="setMusicVal">50%</span></div>
         </div>
         <div class="set-row">
-          <div class="set-info"><div class="set-name">Sound effects volume</div><div class="set-desc">Burns, hits, pickups and UI.</div></div>
+          <div class="set-info"><div class="set-name">Sound effects volume</div></div>
           <div class="set-control"><input type="range" class="set-range" id="setSfxVol" min="0" max="100" value="80"><span class="set-val" id="setSfxVal">80%</span></div>
         </div>
         <div class="set-row">
-          <div class="set-info"><div class="set-name">Screen shake</div><div class="set-desc">Camera kicks on hits and big kills.</div></div>
+          <div class="set-info"><div class="set-name">Screen shake</div></div>
           <label class="switch"><input type="checkbox" id="setShake" checked><span class="slider"></span></label>
         </div>
         <div class="set-row">
-          <div class="set-info"><div class="set-name">Damage numbers</div><div class="set-desc">Floating hit text over shadows.</div></div>
+          <div class="set-info"><div class="set-name">Damage numbers</div></div>
           <label class="switch"><input type="checkbox" id="setDmg" checked><span class="slider"></span></label>
         </div>
         <div class="set-row">
-          <div class="set-info"><div class="set-name">Reduce flashes</div><div class="set-desc">Softens hurt flashes and the low health pulse.</div></div>
+          <div class="set-info"><div class="set-name">Reduce flashes</div></div>
           <label class="switch"><input type="checkbox" id="setFlash"><span class="slider"></span></label>
         </div>
         <div class="set-row">
-          <div class="set-info"><div class="set-name">Frame rate meter</div><div class="set-desc">Shows live FPS in the corner while you play.</div></div>
+          <div class="set-info"><div class="set-name">Frame rate meter</div></div>
           <label class="switch"><input type="checkbox" id="setFps"><span class="slider"></span></label>
         </div>
         <div class="set-row">
-          <div class="set-info"><div class="set-name">Particles</div><div class="set-desc">Full sparkle, or calmer on weaker devices.</div></div>
+          <div class="set-info"><div class="set-name">Particles</div></div>
           <div class="set-seg">
             <button class="seg-btn on" data-part="full">FULL</button>
             <button class="seg-btn" data-part="low">LOW</button>
           </div>
         </div>
         <div class="set-row">
-          <div class="set-info"><div class="set-name">Controls</div><div class="set-desc">WASD/arrows/drag move · Space dash · P pause · F fullscreen · M mute · 1/2/3 pick · R reroll</div></div>
+          <div class="set-info"><div class="set-name">Controls</div></div>
         </div>
       </div>
       <div class="btn-row"><button class="ghost-btn" id="settingsBack">← BACK</button></div>
@@ -957,7 +965,6 @@
       <div class="balance"><span data-icon="gem"></span><span id="stardustVal">0</span><span style="font-size:12px; color:var(--muted);">Stardust</span></div>
       <div class="armory-total" id="armoryTotal"></div>
       <div class="armory-grid" id="armoryCards"></div>
-      <p class="shop-note">Earn Stardust by surviving waves and burning shadows. Prices rise after each purchase.</p>
       <div class="btn-row"><button class="ghost-btn" id="armoryBack">← BACK</button></div>
     </div>
     </div>
@@ -1165,6 +1172,7 @@
     DPR = Math.min(window.devicePixelRatio || 1, 1.25);
     canvas.width = Math.max(320, Math.round(cw * DPR));
     canvas.height = Math.round(canvas.width * VIEW_H / VIEW_W);
+    document.documentElement.style.setProperty('--ui-scale', Math.max(0.62, Math.min(1, cw / VIEW_W)).toFixed(3));
   }
   fitCanvas();
   window.addEventListener('resize', fitCanvas);
@@ -2045,8 +2053,7 @@
     { action: 'reroll', keys: ['r'] },
     { action: 'fullscreen', keys: ['f'] },
     { action: 'mute', keys: ['m'] },
-    { action: 'pause', keys: ['p', 'escape'] },
-    { action: 'dash', keys: [' ', 'shift'] }
+    { action: 'pause', keys: ['p', 'escape'] }
   ];
   const joy = { active:false, id:null, sx:0, sy:0, dx:0, dy:0 };
   window.addEventListener('keydown', e => {
@@ -2056,6 +2063,7 @@
     keys.add(k);
     ensureAudio();
     const act = (KEY_ACTIONS.find(a => a.keys.includes(k)) || {}).action;
+    if (!e.repeat && (k === ' ' || k === 'shift') && state === 'playing') { tryDash(); return; } // Space = dash while playing (outranks menu confirm)
     if (state === 'menu' && act === 'confirm') { startGame(); return; }
     if (state === 'over' && k === 'enter') { startGame(); return; }
     if (state === 'draft') {
@@ -2073,7 +2081,6 @@
       return;
     }
     if (act === 'pause' && (state === 'playing' || state === 'paused')) togglePause();
-    if (!e.repeat && act === 'dash' && state === 'playing') tryDash();
   });
   window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   window.addEventListener('blur', () => { keys.clear(); joy.active = false; if (state === 'playing') togglePause(true); });
@@ -2440,6 +2447,7 @@
   // ================= combat =================
   function burst(x, y, color, count, speed, life, size) {
     count = Math.max(1, Math.round(count * (settings.particles === 'low' ? 0.45 : 1)));
+    if (particles.length > 520) return; // particle cap keeps frame rate stable in big fights
     for (let i=0;i<count;i++) {
       const a = rand(0, Math.PI*2), sp = rand(speed*0.3, speed);
       const lf = rand(life*0.5, life);
@@ -2872,6 +2880,12 @@
     // ember trail
     if (Math.random() < dt * 22) {
       particles.push({ x: player.x + rand(-5,5), y: player.y + 12, vx: rand(-16,16), vy: rand(24,70), life: rand(.25,.5), maxLife: .5, r: rand(1.6,3.2), color: pick(['#ff9a3c','#ffb020','#ff6b35']) });
+    }
+    // burning embers rising off the flame body
+    player.burnAcc = (player.burnAcc || 0) + dt;
+    while (player.burnAcc > 0.045) {
+      player.burnAcc -= 0.045;
+      if (particles.length < 520) particles.push({ x: player.x + rand(-9,9), y: player.y + rand(-14,10), vx: rand(-16,16), vy: rand(-95,-40), life: rand(.3,.65), maxLife: .65, r: rand(1.4,3.4), color: pick(['#ff9a3c','#ffb020','#ffd166','#ff6b35']) });
     }
 
     // Flame Bolt (auto-fire at nearest)
@@ -3401,11 +3415,10 @@
       const dx = gtp.x - g.x, dy = gtp.y - g.y;
       const d = Math.hypot(dx, dy);
       if (d < S.magnetR && d > 1) {
-        const pull = 1500 * (1 - d / S.magnetR) + 320;
-        g.vx += (dx/d) * pull * dt;
-        g.vy += (dy/d) * pull * dt;
-        const sp = Math.hypot(g.vx, g.vy);
-        if (sp > 620) { g.vx = g.vx/sp*620; g.vy = g.vy/sp*620; }
+        // direct homing: velocity points straight at the player, so gems never orbit while moving
+        const sp = 760 - 320 * (d / S.magnetR);
+        g.vx = (dx / d) * sp;
+        g.vy = (dy / d) * sp;
       } else {
         g.vx *= Math.exp(-3*dt); g.vy *= Math.exp(-3*dt);
       }
