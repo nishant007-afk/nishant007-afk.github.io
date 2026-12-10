@@ -151,6 +151,11 @@
   .btn { box-shadow: 0 3px 0 rgba(0,0,0,.3); }
   .btn:active { transform: translateY(2px); }
   .lvl-btn { background: linear-gradient(180deg, #1a2a3d, #101b28); }
+  .mini-board { display: grid; gap: 2px; width: 46px; margin: 2px auto 5px; }
+  .mini-dot { aspect-ratio: 1; border-radius: 2px; background: #2b4258; display: block; }
+  .mini-dot.t-source { background: var(--amber); }
+  .mini-dot.t-sink { background: var(--teal); }
+  .mini-dot.t-line, .mini-dot.t-corner, .mini-dot.t-tee, .mini-dot.t-cross, .mini-dot.t-bridge { background: #4b7094; }
 
   @media (max-width: 680px) {
     .app { padding: 8px; gap: 8px; }
@@ -218,7 +223,6 @@
     <div class="modal" id="levelsModal">
       <div class="card">
         <h2>Select Sector</h2>
-        <p>Route power from the amber core to every teal terminal. Click to rotate clockwise; right-click or Shift+click for counter-clockwise.</p>
         <div class="lvl-grid" id="lvlGrid"></div>
         <div style="display:flex; gap:8px; justify-content:center;">
           <button class="btn amber" id="endlessBtn">Endless 6×6</button>
@@ -340,8 +344,8 @@
     return grid;
   }
 
-  LEVELS.push({ name: 'Matrix A', size: 6, par: 24, grid: generateSolvableBoard(6, 4, 4219) });
-  LEVELS.push({ name: 'Matrix B', size: 6, par: 26, grid: generateSolvableBoard(6, 5, 9073) });
+  LEVELS.push({ name: 'Matrix A', size: 6, par: 41, grid: generateSolvableBoard(6, 4, 4219) });
+  LEVELS.push({ name: 'Matrix B', size: 6, par: 37, grid: generateSolvableBoard(6, 5, 9073) });
 
   const SAVE_KEY = 'circuitShiftSaveV1';
   let save = { stars: {}, bestMoves: {}, endlessWins: 0 };
@@ -410,6 +414,20 @@
       }
       return { type, rot, solRot, locked: !!locked, poweredA: false, poweredB: false };
     });
+
+    if (isEndless) {
+      // Par for a generated board = true optimum (each tile rotates independently)
+      let opt = 0;
+      for (const c of cells) {
+        if (!c.locked && c.type !== 'empty' && c.type !== 'cross') {
+          const mod = (c.type === 'line' || c.type === 'bridge') ? 2 : 4;
+          const d = ((c.solRot - c.rot) % mod + mod) % mod;
+          opt += Math.min(d, mod - d);
+        }
+      }
+      parMoves = opt;
+      $('levelLabel').textContent = 'ENDLESS 6×6 · PAR ' + parMoves;
+    }
 
     evaluatePower();
     renderBoard();
@@ -537,7 +555,7 @@
     if (won) return;
     const cell = cells[idx];
     if (cell.locked || cell.type === 'empty' || cell.type === 'cross') return;
-    history.push({ idx, prevRot: cell.rot });
+    history.push({ idx, prevRot: cell.rot, delta: 1 });
     cell.rot = (cell.rot + delta + 4) % 4;
     moves++;
     playTone(320 + cell.rot * 55, 0.06, 'triangle', 0.06);
@@ -551,7 +569,7 @@
     if (won || !history.length) return;
     const last = history.pop();
     cells[last.idx].rot = last.prevRot;
-    moves = Math.max(0, moves - 1);
+    moves = Math.max(0, moves - (last.delta || 1));
     playTone(240, 0.06, 'sine', 0.05);
     evaluatePower();
     renderBoard();
@@ -570,6 +588,7 @@
       });
       if (!wrong.length) return;
       const pick = wrong[Math.floor(Math.random() * wrong.length)];
+      history.push({ idx: pick, prevRot: cells[pick].rot, delta: 2 });
       cells[pick].rot = cells[pick].solRot;
       moves += 2; // hints cost moves so they count against the star rating
       hintUsed = true;
@@ -636,7 +655,9 @@
       const b = document.createElement('button');
       b.className = 'lvl-btn' + (i === levelIdx ? ' active' : '');
       const st = save.stars[i] || 0;
-      b.innerHTML = `${String(i + 1).padStart(2, '0')}<small>${st ? '★'.repeat(st) + (save.bestMoves[i] ? ' ' + save.bestMoves[i] : '') : '·'}</small>`;
+      const mini = lvl.grid.map(([type]) => `<i class="mini-dot t-${type}"></i>`).join('');
+      b.title = `${lvl.name} · Par ${lvl.par}`;
+      b.innerHTML = `<span class="mini-board" style="grid-template-columns:repeat(${lvl.size},1fr)">${mini}</span><small>${st ? '★'.repeat(st) + (save.bestMoves[i] ? ' ' + save.bestMoves[i] : '') : String(i + 1).padStart(2, '0')}</small>`;
       b.addEventListener('click', () => loadLevel(i, false));
       grid.appendChild(b);
     });

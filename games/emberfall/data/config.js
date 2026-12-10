@@ -29,6 +29,20 @@ window.EMBERFALL_CONFIG = {
       dashCdPerLevel: 0.88,
       armorPerLevel: 0.92,
       xpPerLevel: 1.15
+    },
+    economy: {
+      stardustPerKill: 1.0,
+      stardustPerMinute: 40,
+      stardustPerLevel: 10,
+      cacheStardust: 20,
+      greedPerLevel: 0.2
+    },
+    armory: {
+      dmgLvl: { base: 80, max: 10 },
+      hpLvl: { base: 80, max: 10 },
+      speedLvl: { base: 70, max: 8 },
+      magnetLvl: { base: 70, max: 8 },
+      greedLvl: { base: 100, max: 8 }
     }
   }
 };

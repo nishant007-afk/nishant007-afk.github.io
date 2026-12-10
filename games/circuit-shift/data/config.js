@@ -17,7 +17,7 @@ window.CIRCUIT_CONFIG = {
   },
   levels: [
     {
-      name: 'Ignition', size: 4, par: 6,
+      name: 'Ignition', size: 4, par: 7,
       grid: [
         ['source',1,1], ['line',1,0],   ['corner',2,0], ['empty',0,1],
         ['empty',0,1],  ['empty',0,1],  ['line',0,0],   ['empty',0,1],
@@ -35,7 +35,7 @@ window.CIRCUIT_CONFIG = {
       ]
     },
     {
-      name: 'Overpass', size: 4, par: 10,
+      name: 'Overpass', size: 4, par: 9,
       grid: [
         ['empty',0,1], ['source',2,1], ['empty',0,1],  ['empty',0,1],
         ['corner',1,0],['bridge',0,0], ['line',1,0],   ['sink',3,0],
@@ -54,7 +54,7 @@ window.CIRCUIT_CONFIG = {
       ]
     },
     {
-      name: 'Dual Core', size: 5, par: 15,
+      name: 'Dual Core', size: 5, par: 12,
       grid: [
         ['source',2,1], ['empty',0,1], ['empty',0,1], ['empty',0,1], ['source',2,1],
         ['corner',0,0], ['line',1,0],  ['tee',2,0],   ['line',1,0],  ['corner',3,0],
@@ -64,7 +64,7 @@ window.CIRCUIT_CONFIG = {
       ]
     },
     {
-      name: 'Crosswalk', size: 5, par: 16,
+      name: 'Crosswalk', size: 5, par: 17,
       grid: [
         ['empty',0,1],  ['source',2,1], ['empty',0,1],  ['sink',2,0],  ['empty',0,1],
         ['corner',1,0], ['tee',2,0],    ['line',1,0],   ['bridge',0,0],['corner',2,0],
@@ -74,7 +74,7 @@ window.CIRCUIT_CONFIG = {
       ]
     },
     {
-      name: 'Gridlock', size: 5, par: 18,
+      name: 'Gridlock', size: 5, par: 16,
       grid: [
         ['source',1,1], ['tee',2,0],   ['line',1,0],  ['corner',2,0], ['empty',0,1],
         ['empty',0,1],  ['line',0,0],  ['empty',0,1], ['tee',1,0],    ['sink',3,0],
@@ -84,7 +84,7 @@ window.CIRCUIT_CONFIG = {
       ]
     },
     {
-      name: 'Switchboard', size: 6, par: 22,
+      name: 'Switchboard', size: 6, par: 24,
       grid: [
         ['source',1,1], ['line',1,0],   ['tee',2,0],    ['line',1,0],   ['corner',2,0], ['empty',0,1],
         ['empty',0,1],  ['empty',0,1],  ['bridge',0,0], ['empty',0,1],  ['line',0,0],   ['empty',0,1],

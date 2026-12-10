@@ -472,6 +472,14 @@
   .menu-options{display:flex; flex-direction:column; gap:8px; align-items:center; margin-top:14px;}
   .menu-opt{margin-top:0; width:min(280px,80vw); padding:11px 20px;}
   .menu-controls{margin-top:10px; font-size:11.5px; color:#b9cfbd; font-weight:700; line-height:1.5;}
+  .menu-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;width:100%;}
+  .menu-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 4px 8px;cursor:pointer;color:#e8f4f8;font-family:'Nunito',sans-serif;transition:background .12s,transform .12s,border-color .12s;}
+  .menu-tile:hover{background:rgba(255,154,60,.16);border-color:rgba(255,154,60,.5);transform:translateY(-2px);}
+  .menu-tile .mi-ico{line-height:0;color:#ffb020;}
+  .menu-tile .mi-ico .svgicon{width:26px;height:26px;}
+  .mi-tlabel{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
+  .mi-badge{position:absolute;top:6px;right:6px;background:var(--cyan);color:#06323d;font-size:10px;font-weight:900;border-radius:999px;padding:1px 6px;}
+  #menuOverlay .menu-card{padding:16px 20px 12px;}
   .corner-btns{position:absolute; top:12px; right:12px; z-index:45; display:flex; gap:7px;}
   .menu-screen{
     display:flex; flex-direction:column; align-items:center; text-align:center;
@@ -859,17 +867,17 @@
     <div class="menu-screen menu-card" id="menuCard">
       <div class="kicker">Survive the waves</div>
       <h1 class="logo">EMBER<span>FALL</span></h1>
-      <p class="sub">Keep the last flame alive. Burn back the dark, gather starlight, and see how long you last.</p>
       <div class="best-line" id="bestLine" style="display:none;"></div>
       <nav class="main-menu" aria-label="Main menu">
-        <button class="menu-item primary" id="playBtn"><span class="mi-arrow">▶</span><span class="mi-label">PLAY</span><span class="mi-sub" id="playSub">Solo run</span></button>
-        <button class="menu-item" id="armoryBtn"><span class="mi-arrow">›</span><span class="mi-label">SHOP</span><span class="mi-sub"><span data-icon="gem"></span><span id="menuStardust">0</span>&nbsp;Stardust</span></button>
-        <button class="menu-item" id="coopToggle"><span class="mi-arrow">›</span><span class="mi-label">CO-OP</span><span class="mi-sub">Play with friends</span></button>
-        <button class="menu-item" id="leaderBtn"><span class="mi-arrow">›</span><span class="mi-label">RANKING</span><span class="mi-sub">Best runs on this device</span></button>
-        <button class="menu-item" id="menuSettingsBtn"><span class="mi-arrow">›</span><span class="mi-label">SETTINGS</span><span class="mi-sub">Sound and gameplay</span></button>
+        <button class="menu-item primary" id="playBtn"><span class="mi-arrow">▶</span><span class="mi-label">PLAY</span></button>
+        <div class="menu-tiles">
+          <button class="menu-tile" id="armoryBtn" title="Shop" aria-label="Shop"><span class="mi-ico" data-icon="gem"></span><span class="mi-tlabel">Shop</span><span class="mi-badge" id="menuStardust">0</span></button>
+          <button class="menu-tile" id="coopToggle" title="Co-op" aria-label="Co-op"><span class="mi-ico" data-icon="globe"></span><span class="mi-tlabel">Co-op</span></button>
+          <button class="menu-tile" id="leaderBtn" title="Ranking" aria-label="Ranking"><span class="mi-ico" data-icon="trophy"></span><span class="mi-tlabel">Ranking</span></button>
+          <button class="menu-tile" id="menuSettingsBtn" title="Settings" aria-label="Settings"><span class="mi-ico" data-icon="gear"></span><span class="mi-tlabel">Settings</span></button>
+        </div>
       </nav>
       <div class="welcome-ad" id="menuAdSlot"></div>
-      <div class="menu-controls">WASD / arrows / drag to move · Space to dash · P pause · F fullscreen</div>
     </div>
     </div>
 
@@ -1393,6 +1401,7 @@
   // H5 rewarded ads are approved/enabled for the property.
   const AD_CONFIG = window.EMBERFALL_CONFIG.ad; // data/config.js (client must match the script tag in <head>)
   const TUNE = window.EMBERFALL_CONFIG.tuning.player;
+  const ECON = window.EMBERFALL_CONFIG.tuning.economy;
   let adsSeen = 0, rewardedReady = false, rewardedShowing = false, rewardedPreloadTimer = null, adsInitialized = false;
   function adsConfigured() { return !!(AD_CONFIG.enabled && AD_CONFIG.client); }
   function rewardedConfigured() { return adsConfigured() && !!AD_CONFIG.rewardedUnit && typeof window.adBreak === 'function'; }
@@ -1511,13 +1520,14 @@
     });
   }
 
-  const ARMORY = [
-    { id:'dmgLvl',    name:'Kindled Fury',  icon:'sword',  max:10, base:80,  desc:'+10% damage on every flame.', effect:l=>'Damage +' + (l*10) + '% to +' + ((l+1)*10) + '%' },
-    { id:'hpLvl',     name:'Deep Roots',    icon:'heart',  max:10, base:80,  desc:'+15 maximum health.', effect:l=>'Health ' + (100+l*15) + ' to ' + (100+(l+1)*15) },
-    { id:'speedLvl',  name:'Swift Winds',   icon:'boot',   max:8,  base:70,  desc:'+4% movement speed.', effect:l=>'Speed +' + (l*4) + '% to +' + ((l+1)*4) + '%' },
-    { id:'magnetLvl', name:'Star Compass',  icon:'magnet', max:8,  base:70,  desc:'+15% starlight pickup radius.', effect:l=>'Magnet +' + (l*15) + '% to +' + ((l+1)*15) + '%' },
-    { id:'greedLvl',  name:'Stardust Charm',icon:'gem',    max:8,  base:100, desc:'+20% Stardust on every run.', effect:l=>'Stardust +' + (l*20) + '% to +' + ((l+1)*20) + '%' }
-  ];
+  const ARMORY_META = {
+    dmgLvl: { name:'Kindled Fury', icon:'sword', desc:'+10% damage on every flame.', effect:l=>'Damage +' + (l*10) + '% to +' + ((l+1)*10) + '%' },
+    hpLvl: { name:'Deep Roots', icon:'heart', desc:'+15 maximum health.', effect:l=>'Health ' + (100+l*15) + ' to ' + (100+(l+1)*15) },
+    speedLvl: { name:'Swift Winds', icon:'boot', desc:'+4% movement speed.', effect:l=>'Speed +' + (l*4) + '% to +' + ((l+1)*4) + '%' },
+    magnetLvl: { name:'Star Compass', icon:'magnet', desc:'+15% starlight pickup radius.', effect:l=>'Magnet +' + (l*15) + '% to +' + ((l+1)*15) + '%' },
+    greedLvl: { name:'Stardust Charm', icon:'gem', desc:'+20% Stardust on every run.', effect:l=>'Stardust +' + (l*20) + '% to +' + ((l+1)*20) + '%' }
+  };
+  const ARMORY = Object.entries(window.EMBERFALL_CONFIG.tuning.armory).map(([id, c]) => ({ id, ...ARMORY_META[id], base: c.base, max: c.max }));
   function armoryCost(def) { return Math.round(def.base * Math.pow(1.55, meta[def.id]) / 5) * 5; }
 
   // ================= audio =================
@@ -2219,7 +2229,7 @@
     state = 'over';
     timeScale = 1;
     const minutes = elapsed / 60;
-    const earned = Math.floor((kills * 0.6 + minutes * 25 + level * 5 + runStardust) * (1 + meta.greedLvl * 0.2));
+    const earned = Math.floor((kills * ECON.stardustPerKill + minutes * ECON.stardustPerMinute + level * ECON.stardustPerLevel + runStardust) * (1 + meta.greedLvl * ECON.greedPerLevel));
     meta.stardust += earned;
     const isRecord = elapsed > best.time;
     if (isRecord) { best.time = Math.floor(elapsed); }
@@ -2720,7 +2730,7 @@
       return;
     }
     if (it.id === 'fallbackCache') {
-      runStardust += 20;
+      runStardust += ECON.cacheStardust;
       return;
     }
     R[it.id] = (R[it.id] || 0) + 1;

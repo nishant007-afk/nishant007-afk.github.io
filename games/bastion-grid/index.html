@@ -631,7 +631,11 @@
             if (Math.hypot(e.x - p.target.x, e.y - p.target.y) <= p.splash) damageEnemy(e, p.dmg, true);
           }
         } else {
-          if (p.slow) { p.target.slowT = p.slowDur || 2.0; p.target.slowMul = p.slow; }
+          if (p.slow) {
+            const dur = p.slowDur || 2.0;
+            if (p.target.slowT <= 0 || p.slow < (p.target.slowMul || 1)) { p.target.slowMul = p.slow; p.target.slowT = dur; }
+            else p.target.slowT = Math.max(p.target.slowT, dur); // weaker hit only refreshes duration, never dilutes a stronger slow
+          }
           damageEnemy(p.target, p.dmg);
         }
         projs.splice(i, 1);

@@ -52,14 +52,17 @@
   .drift-badge.hot { border-color: var(--amber); color: var(--amber); background: rgba(255, 165, 2, .12); }
 
   .overlay {
-    position: absolute; inset: 0; background: rgba(16, 20, 24, .84); backdrop-filter: blur(4px);
+    position: absolute; inset: 0; background: rgba(10, 14, 18, .45);
     display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20;
   }
   .overlay.open { display: flex; }
   .card {
-    background: var(--panel); border: 1.5px solid var(--line); border-radius: 16px; padding: 22px 26px;
-    width: min(510px, 100%); box-shadow: 0 24px 60px rgba(0,0,0,.6); text-align: center;
+    background: transparent; border: none; padding: 22px 26px;
+    width: min(510px, 100%); text-align: center;
   }
+  .card h1, .sub { text-shadow: 0 2px 14px rgba(0,0,0,.75); }
+  .sub:empty { display: none; }
+  .track-btn svg { width: 100%; height: 56px; display: block; margin-bottom: 6px; }
   .logo-badge {
     width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 12px; background: #171b20;
     border: 1.5px solid var(--red); display: grid; place-items: center;
@@ -156,7 +159,7 @@
         </svg>
       </div>
       <h1>APEX <span>DRIFT</span></h1>
-      <p class="sub" id="menuSub">3-lap time trial. Hit every checkpoint, hold Space to kick the tail out, and beat your ghost.</p>
+      <p class="sub" id="menuSub"></p>
       <div class="track-list" id="trackList"></div>
       <button class="primary-btn" id="startBtn">Start Session</button>
       <div class="controls-hint">WASD / Arrows: Drive · Space: Handbrake Drift · R: Restart</div>
@@ -177,11 +180,12 @@
   const TRACKS = window.APEX_CONFIG.tracks;
 
   const SAVE_KEY = 'apexDriftSaveV1';
-  let save = { bestTotal: {}, bestLap: {} };
+  let save = { bestTotal: {}, bestLap: {}, bestGhost: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (raw && raw.bestTotal) save = raw;
   } catch(e) {}
+  if (!save.bestGhost) save.bestGhost = {};
   function persist() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {}
   }
@@ -190,8 +194,8 @@
   let keys = {}, touch = { left: false, right: false, gas: false, drift: false };
   let running = false, countdown = 0, lap = 1;
   const TOTAL_LAPS = TUNING.laps;
-  let nextCp = 1, sessionTime = 0, lapTime = 0;
-  let currentLapFrames = [], ghostFrames = [], bestGhost = {};
+  let nextCp = 1, sessionTime = 0, lapTime = 0, ghostAcc = 0;
+  let currentLapFrames = [], ghostFrames = [], bestGhost = save.bestGhost || {};
   let muted = false, audioCtx = null;
 
   const car = { x: 0, y: 0, vx: 0, vy: 0, angle: 0, driftAmt: 0, boostTimer: 0 };
@@ -262,7 +266,7 @@
     car.driftAmt = 0; car.boostTimer = 0;
     skids = []; particles = [];
     lap = 1; nextCp = 1; sessionTime = 0; lapTime = 0;
-    currentLapFrames = [];
+    currentLapFrames = []; ghostAcc = 0;
     ghostFrames = bestGhost[trackIdx] || [];
     countdown = 2.4;
     running = true;
@@ -370,7 +374,8 @@
     }
     particles = particles.filter(p => { p.life -= dt; p.r += 10 * dt; return p.life > 0; });
 
-    if (currentLapFrames.length < 4000) currentLapFrames.push({ t: lapTime, x: car.x, y: car.y, a: car.angle });
+    ghostAcc += dt;
+    if (ghostAcc >= 0.05 && currentLapFrames.length < 1200) { ghostAcc = 0; currentLapFrames.push({ t: lapTime, x: car.x, y: car.y, a: car.angle }); }
 
     const cpStep = Math.floor(samples.length / cpCount);
     const cpIdx = (nextCp % cpCount) * cpStep;
@@ -380,6 +385,8 @@
         if (!save.bestLap[trackIdx] || lapTime < save.bestLap[trackIdx]) {
           save.bestLap[trackIdx] = lapTime;
           bestGhost[trackIdx] = currentLapFrames.slice();
+          save.bestGhost[trackIdx] = currentLapFrames.slice();
+          persist();
           ghostFrames = bestGhost[trackIdx];
         }
         currentLapFrames = [];
@@ -629,7 +636,11 @@
       const b = document.createElement('button');
       b.className = 'track-btn' + (i === trackIdx ? ' active' : '');
       const best = save.bestTotal[i] ? save.bestTotal[i].toFixed(2) + 's' : 'No time';
-      b.innerHTML = `<b>${t.name}</b><small>Gold ${t.gold.toFixed(0)}s</small><small>Best: ${best}</small>`;
+      const xs = t.pts.map(p => p[0]), ys = t.pts.map(p => p[1]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      const sc = Math.min(88 / (maxX - minX || 1), 48 / (maxY - minY || 1));
+      const path = t.pts.map((pt, j) => `${j ? 'L' : 'M'}${(6 + (pt[0] - minX) * sc).toFixed(1)},${(6 + (pt[1] - minY) * sc).toFixed(1)}`).join(' ') + ' Z';
+      b.innerHTML = `<svg viewBox="0 0 100 60" aria-hidden="true"><path d="${path}" fill="none" stroke="#f4f1ea" stroke-width="5" stroke-linejoin="round" opacity="0.92"/><path d="${path}" fill="none" stroke="#ff4757" stroke-width="1.6" stroke-dasharray="4 3"/></svg><b>${t.name}</b><small>Gold ${t.gold.toFixed(0)}s · Best ${best}</small>`;
       b.addEventListener('click', () => { trackIdx = i; renderTrackMenu(); });
       box.appendChild(b);
     });
