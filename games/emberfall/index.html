@@ -820,8 +820,6 @@
 
     <div class="hud hud-tr" id="hudTr" style="display:none;">
       <div class="hud-btns">
-        <button class="hud-btn" id="hudMuteBtn" title="Sound on/off (M)" aria-label="Toggle sound"><span data-icon="speaker"></span></button>
-        <button class="hud-btn fsBtn" title="Fullscreen (F)" aria-label="Toggle fullscreen"><span data-icon="expand"></span></button>
         <button class="hud-btn" id="pauseBtn" title="Pause (P)" aria-label="Pause"><span data-icon="pause"></span></button>
       </div>
       <div class="kills-pill"><span data-icon="skull"></span><span id="killsVal">0</span></div>
@@ -844,12 +842,6 @@
 
     <div class="build-bar" id="buildBar" style="display:none;"></div>
     <div class="boost-bar" id="boostBar"></div>
-
-    <div class="corner-btns" id="cornerBtns">
-      <button class="hud-btn" id="cornerSettingsBtn" title="Settings" aria-label="Settings"><span data-icon="gear"></span></button>
-      <button class="hud-btn fsBtn" title="Fullscreen (F)" aria-label="Toggle fullscreen"><span data-icon="expand"></span></button>
-      <button class="hud-btn" id="cornerMuteBtn" title="Sound on/off (M)" aria-label="Toggle sound"><span data-icon="speaker"></span></button>
-    </div>
 
     <div class="banner" id="banner">⭐ ELITE!</div>
 
@@ -1061,7 +1053,6 @@
       <button class="rate-btn" id="likeBtn" aria-pressed="false"><span data-icon="thumbsUp"></span><span id="likeCount">0</span></button>
       <button class="rate-btn" id="dislikeBtn" aria-pressed="false"><span data-icon="thumbsDown"></span><span id="dislikeCount">0</span></button>
     </div>
-    <button class="fsBtn" id="pageFsBtn" title="Fullscreen (F)" aria-label="Toggle fullscreen"><span data-icon="expand"></span></button>
   </div>
 
   <!-- bottom rail: directly under the game only, inside the game column -->
@@ -2166,7 +2157,6 @@
   function setHudVisible(on) {
     const d = on ? '' : 'none';
     $('hudTl').style.display = d; $('hudTc').style.display = d; $('hudTr').style.display = d; $('dashMeter').style.display = d; $('buildBar').style.display = d;
-    $('cornerBtns').style.display = on ? 'none' : 'flex';
   }
 
   function startGame() {
@@ -5075,10 +5065,6 @@
   // ================= UI wiring =================
   function toggleMute() {
     muted = !muted;
-    const icon = muted ? ICONS.speakerOff : ICONS.speaker;
-    $('cornerMuteBtn').innerHTML = icon;
-    const hb = $('hudMuteBtn');
-    if (hb) hb.innerHTML = icon;
     settings.sfxVol = muted ? 0 : 0.8;
     saveGame();
   }
@@ -5101,7 +5087,6 @@
     }
   }
   document.querySelectorAll('.fsBtn').forEach(b => b.addEventListener('click', () => { ensureAudio(); toggleFullscreen(); }));
-  $('hudMuteBtn').addEventListener('click', () => { ensureAudio(); toggleMute(); });
   window.addEventListener('resize', () => { fitMenuCard(); syncAdLayout(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitMenuCard());
   document.addEventListener('fullscreenchange', () => {
@@ -5130,12 +5115,6 @@
     ensureAudio();
     showOverlay('settingsOverlay');
   }
-  $('cornerSettingsBtn').addEventListener('click', () => {
-    ensureAudio();
-    if (state === 'playing') togglePause(true);
-    openSettings(state === 'paused' ? 'pause' : state === 'over' ? 'over' : 'menu');
-  });
-  $('cornerMuteBtn').addEventListener('click', () => { ensureAudio(); toggleMute(); });
   $('pauseSettingsBtn').addEventListener('click', () => openSettings('pause'));
   $('menuSettingsBtn').addEventListener('click', () => openSettings('menu'));
   $('settingsBack').addEventListener('click', () => {
@@ -5156,8 +5135,8 @@
   $('setSfxVol').addEventListener('input', e => {
     settings.sfxVol = e.target.value / 100;
     $('setSfxVal').textContent = e.target.value + '%';
-    if (settings.sfxVol > 0 && muted) { muted = false; $('cornerMuteBtn').innerHTML = ICONS.speaker; $('hudMuteBtn').innerHTML = ICONS.speaker; }
-    if (settings.sfxVol === 0 && !muted) { muted = true; $('cornerMuteBtn').innerHTML = ICONS.speakerOff; $('hudMuteBtn').innerHTML = ICONS.speakerOff; }
+    if (settings.sfxVol > 0 && muted) { muted = false; }
+    if (settings.sfxVol === 0 && !muted) { muted = true; }
     saveGame();
   });
   document.querySelectorAll('[data-part]').forEach(b => b.addEventListener('click', () => {
@@ -5230,8 +5209,6 @@
     const k = el.getAttribute('data-icon');
     if (ICONS[k]) el.innerHTML = ICONS[k];
   });
-  $('cornerMuteBtn').innerHTML = muted ? ICONS.speakerOff : ICONS.speaker;
-  $('hudMuteBtn').innerHTML = muted ? ICONS.speakerOff : ICONS.speaker;
   applyAdSlots();
   $('menuAdSlot').innerHTML = adSlotHTML('menu');
   pushDisplayAds($('menuAdSlot'));
