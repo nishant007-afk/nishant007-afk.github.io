@@ -85,6 +85,7 @@
       genre: 'Wave Survival · Solo & Co-op',
       cats: ['action', 'coop'],
       grad: 'linear-gradient(145deg, #2b1a0e, #b54d12)',
+      art: '<svg class="art-svg" viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="250" fill="#2b1608"/><circle cx="158" cy="46" r="34" fill="#ffd166" opacity="0.15"/><circle cx="158" cy="46" r="23" fill="#ffd166" opacity="0.9"/><path d="M0 210 Q60 185 120 205 T200 200 V250 H0 Z" fill="#12241a"/><path d="M0 228 Q70 210 140 226 T200 222 V250 H0 Z" fill="#0b1a12"/><g fill="#1d3325"><rect x="18" y="150" width="7" height="55"/><circle cx="21" cy="142" r="20"/><rect x="168" y="158" width="7" height="48"/><circle cx="171" cy="150" r="17"/></g><path d="M100 62c7 22 30 32 30 58a30 30 0 0 1-60 0c0-16 10-24 16-34 2 8 4 14 9 18-3-15-1-29 5-42Z" fill="#ff8a2a"/><path d="M100 150c-8-6-12-14-8-24 2-6 8-10 8-18 6 8 14 16 14 26a14 14 0 0 1-14 16Z" fill="#ffd166"/><g fill="#ffb020"><circle cx="52" cy="120" r="3"/><circle cx="150" cy="105" r="2.5"/><circle cx="132" cy="165" r="3"/><circle cx="62" cy="180" r="2.2"/><circle cx="94" cy="86" r="2"/></g></svg>',
       svg: '<svg viewBox="0 0 64 64" fill="none"><path d="M32 8c6 10 15 16 15 28a15 15 0 1 1-30 0c0-8 4-14 9-20 1 5 4 7 6 7 0-6 0-11 0-15z" fill="#ffd166"/><path d="M32 24c4 5 7 9 7 15a7 7 0 1 1-14 0c0-5 3-10 7-15z" fill="#ff7a29"/></svg>',
       desc: 'Keep the last flame alive in a hungry forest. Auto-firing boons, bosses, permanent upgrades, and WebRTC co-op.',
       controls: 'WASD / Arrows / Drag to move · Space or Shift to dash · P to pause · F for fullscreen',
@@ -98,6 +99,7 @@
       genre: 'Conduit Logic Puzzle',
       cats: ['puzzle'],
       grad: 'linear-gradient(145deg, #102030, #0d6e66)',
+      art: '<svg class="art-svg" viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="250" fill="#0d2b33"/><g fill="#115e63" opacity="0.55"><circle cx="28" cy="34" r="2.5"/><circle cx="84" cy="34" r="2.5"/><circle cx="140" cy="34" r="2.5"/><circle cx="56" cy="96" r="2.5"/><circle cx="156" cy="96" r="2.5"/><circle cx="28" cy="158" r="2.5"/><circle cx="168" cy="158" r="2.5"/><circle cx="56" cy="220" r="2.5"/><circle cx="140" cy="220" r="2.5"/></g><path d="M34 62 H104 V128 H160" fill="none" stroke="#00d2b4" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 62 H104 V128 H160" fill="none" stroke="#7dfce4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/><path d="M104 128 V192" fill="none" stroke="#00d2b4" stroke-width="10" stroke-linecap="round"/><circle cx="34" cy="62" r="15" fill="#ff9f43" stroke="#7a4a12" stroke-width="3"/><circle cx="34" cy="62" r="6" fill="#2b1608"/><rect x="152" y="112" width="32" height="32" rx="8" fill="#0d1822" stroke="#00d2b4" stroke-width="5"/><circle cx="168" cy="128" r="7" fill="#00d2b4"/><circle cx="104" cy="192" r="10" fill="#00d2b4"/><circle cx="104" cy="192" r="4.5" fill="#0d2b33"/></svg>',
       svg: '<svg viewBox="0 0 64 64" fill="none"><circle cx="16" cy="18" r="7" fill="#ff9f43"/><rect x="41" y="39" width="14" height="14" rx="4" stroke="#00d2b4" stroke-width="5"/><path d="M23 18h14a6 6 0 0 1 6 6v15" stroke="#00d2b4" stroke-width="6" stroke-linecap="round"/><circle cx="43" cy="18" r="4" fill="#f2e9d8"/></svg>',
       desc: 'Rotate power conduits and over/under bridges to energize every terminal within par moves. 10 sectors + Endless 6×6.',
       controls: 'Click to rotate 90° · Right-click or Shift+Click to reverse · Z to undo · R to reset',
@@ -111,6 +113,7 @@
       genre: 'Arcade Time-Trial Racing',
       cats: ['racing', 'action'],
       grad: 'linear-gradient(145deg, #262930, #b82937)',
+      art: '<svg class="art-svg" viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="250" fill="#23402a"/><path d="M100 34 C152 34 176 64 176 108 C176 156 142 180 100 180 C58 180 24 156 24 108 C24 64 48 34 100 34 Z" fill="none" stroke="#ded8c6" stroke-width="54"/><path d="M100 34 C152 34 176 64 176 108 C176 156 142 180 100 180 C58 180 24 156 24 108 C24 64 48 34 100 34 Z" fill="none" stroke="#c22f3d" stroke-width="54" stroke-dasharray="20 20"/><path d="M100 34 C152 34 176 64 176 108 C176 156 142 180 100 180 C58 180 24 156 24 108 C24 64 48 34 100 34 Z" fill="none" stroke="#3a3f46" stroke-width="40"/><g fill="#3c7d3c"><circle cx="36" cy="216" r="13"/><circle cx="58" cy="228" r="10"/><circle cx="148" cy="222" r="13"/><circle cx="168" cy="206" r="9"/><circle cx="100" cy="232" r="11"/></g><g fill="#2f6b34"><circle cx="30" cy="30" r="11"/><circle cx="172" cy="28" r="10"/></g><g transform="translate(150 72) rotate(38)"><rect x="-19" y="-10" width="38" height="20" rx="7" fill="#e8324a" stroke="#5e0a18" stroke-width="2"/><rect x="-6" y="-6" width="15" height="12" rx="4" fill="#141d28"/><rect x="-19" y="-2" width="38" height="4" fill="#ffffff" opacity="0.85"/></g></svg>',
       svg: '<svg viewBox="0 0 64 64" fill="none"><path d="M12 46C16 24 30 16 52 18" stroke="#f4f1ea" stroke-width="7" stroke-linecap="round"/><path d="M12 46C16 24 30 16 52 18" stroke="#ff4757" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/><rect x="26" y="20" width="18" height="10" rx="3" transform="rotate(-18 26 20)" fill="#ffa502"/></svg>',
       desc: 'Three circuits, real drift slip physics, boost pads, and a live ghost car of your personal best lap.',
       controls: 'WASD / Arrows to drive · Space for handbrake drift · R to restart session',
@@ -124,6 +127,7 @@
       genre: 'Tactical Tower Defense',
       cats: ['strategy'],
       grad: 'linear-gradient(145deg, #1f2e24, #6b5320)',
+      art: '<svg class="art-svg" viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="250" fill="#335631"/><path d="M-6 66 H68 V122 H126 V196 H206" fill="none" stroke="#a67c48" stroke-width="30" stroke-linejoin="round"/><path d="M-6 66 H68 V122 H126 V196 H206" fill="none" stroke="#c8a166" stroke-width="21" stroke-linejoin="round"/><g transform="translate(132 160)"><rect x="-27" y="-4" width="17" height="36" rx="3" fill="#7d848d" stroke="#22262c" stroke-width="2"/><rect x="10" y="-4" width="17" height="36" rx="3" fill="#7d848d" stroke="#22262c" stroke-width="2"/><polygon points="-29,-3 -18,-24 -7,-3" fill="#96392f" stroke="#22262c" stroke-width="1.6"/><polygon points="8,-3 19,-24 30,-3" fill="#96392f" stroke="#22262c" stroke-width="1.6"/><rect x="-13" y="2" width="26" height="30" rx="3" fill="#8d949c" stroke="#22262c" stroke-width="2"/><path d="M-6 32 V16 a6 6 0 0 1 12 0 V32 Z" fill="#17130f"/><rect x="-18" y="-8" width="7" height="7" fill="#7d848d" stroke="#22262c"/><rect x="-6" y="-8" width="7" height="7" fill="#7d848d" stroke="#22262c"/><rect x="6" y="-8" width="7" height="7" fill="#7d848d" stroke="#22262c"/></g><g fill="#3c7d3c"><circle cx="30" cy="214" r="12"/><circle cx="52" cy="226" r="9"/><circle cx="168" cy="52" r="11"/></g><g fill="#ffb020"><circle cx="40" cy="120" r="2.6"/><circle cx="158" cy="140" r="2.6"/><circle cx="96" cy="214" r="2.6"/></g></svg>',
       svg: '<svg viewBox="0 0 64 64" fill="none"><path d="M16 20h32v28H16z" fill="#f6c453" opacity=".25"/><path d="M16 16h8v8h8v-8h8v8h8v-8h4v34H12V16h4z" stroke="#f6c453" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="36" r="6" fill="#56ccf2"/></svg>',
       desc: 'Build and upgrade Sentry, Frost, Mortar, and Arc Coil towers — retarget them, pierce armor with splash, face the Warden boss, and push your luck in Endless Mode.',
       controls: 'Click a tile to build · Click a tower to upgrade, retarget, or sell · 1–4 pick tower · Space send wave · P pause',
@@ -223,8 +227,8 @@
     const box = $('sideTiles');
     if (!box) return;
     const others = GAMES.filter(g => g.id !== activeId);
-    const big = others.slice(0, 2).map(g => `<button type="button" class="side-big" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.svg}</button>`).join('');
-    const small = others.slice(2).map(g => `<button type="button" class="side-mini" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.svg}</button>`).join('');
+    const big = others.slice(0, 2).map(g => `<button type="button" class="side-big" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.art}</button>`).join('');
+    const small = others.slice(2).map(g => `<button type="button" class="side-mini" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.art}</button>`).join('');
     box.innerHTML = big + (small ? `<div class="side-grid">${small}</div>` : '');
   }
 
@@ -276,12 +280,12 @@
     list.forEach((g, idx) => {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'game-tile' + (idx === 0 ? ' featured' : '') + (idx === 3 ? ' wide' : '') + (g.id === activeId ? ' active' : '');
+      card.className = 'game-tile' + (g.id === activeId ? ' active' : '');
       const stat = formatStat(g);
       card.title = `${g.title} — ${stat}`;
       card.setAttribute('aria-label', g.title);
       card.innerHTML = `
-        <div class="tile-art" style="background:${g.grad}">${g.svg}<span class="tile-play"><svg viewBox="0 0 24 24" fill="#e85d24"><path d="M8 5v14l11-7z"/></svg></span></div>
+        <div class="tile-art" style="background:${g.grad}">${g.art}<span class="tile-play"><svg viewBox="0 0 24 24" fill="#e85d24"><path d="M8 5v14l11-7z"/></svg></span></div>
       `;
       card.addEventListener('click', () => enterGame(g.id));
       grid.appendChild(card);
