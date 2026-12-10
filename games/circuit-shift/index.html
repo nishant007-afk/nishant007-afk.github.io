@@ -116,6 +116,42 @@
   .lvl-btn.active { border-color: var(--amber); background: #1f2830; }
   .lvl-btn small { display: block; font-size: 10px; color: var(--gold); margin-top: 2px; min-height: 12px; }
 
+  /* ---- painted polish pass ---- */
+  .stage {
+    background:
+      radial-gradient(720px 460px at 50% 42%, #1c344e 0%, #0e1a28 72%),
+      #0d1722;
+  }
+  .stage::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(90,140,180,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(90,140,180,.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+  }
+  .board {
+    background: linear-gradient(165deg, #101d2d, #0a131f);
+    border-color: #2b4a66;
+    box-shadow: 0 22px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+    gap: 6px;
+  }
+  .cell {
+    background: linear-gradient(165deg, #243a52, #162636);
+    border-color: #304b66;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -3px 6px rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.3);
+  }
+  .cell:hover:not(.locked) { border-color: #5b84ab; box-shadow: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -3px 6px rgba(0,0,0,.25), 0 0 10px rgba(0,210,180,.15); }
+  .cell.powered { background: linear-gradient(165deg, #1a3d40, #122c30); }
+  .cell.powered svg { filter: drop-shadow(0 0 5px rgba(0,230,195,.75)); }
+  .cell.source { animation: srcPulse 1.6s ease-in-out infinite; }
+  @keyframes srcPulse { 50% { box-shadow: 0 0 20px rgba(255,159,67,.45), inset 0 0 12px rgba(255,159,67,.25); } }
+  .cell.sink.powered svg { filter: drop-shadow(0 0 7px rgba(0,230,195,.9)); }
+  .topbar { background: linear-gradient(180deg, #1a2a3d, #131f2c); border-color: #2e4a66; }
+  .stat { background: #0d1826; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+  .btn { box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  .btn:active { transform: translateY(2px); }
+  .lvl-btn { background: linear-gradient(180deg, #1a2a3d, #101b28); }
+
   @media (max-width: 680px) {
     .app { padding: 8px; gap: 8px; }
     .brand small, .prog-wrap { display: none; }
@@ -436,8 +472,8 @@
   }
 
   function tileSVG(cell) {
-    const strokeA = cell.poweredA ? '#00d2b4' : '#536b82';
-    const strokeB = cell.poweredB ? '#00d2b4' : '#536b82';
+    const strokeA = cell.poweredA ? '#00e6c3' : '#6d8aa5';
+    const strokeB = cell.poweredB ? '#00e6c3' : '#6d8aa5';
     const core = '#ff9f43';
     let inner = '';
     if (cell.type === 'source') {
@@ -445,7 +481,7 @@
                <circle cx="50" cy="50" r="20" fill="${core}"/>
                <circle cx="50" cy="50" r="9" fill="#1b140d"/>`;
     } else if (cell.type === 'sink') {
-      const col = cell.poweredA ? '#00d2b4' : '#536b82';
+      const col = cell.poweredA ? '#00e6c3' : '#6d8aa5';
       inner = `<line x1="50" y1="50" x2="50" y2="0" stroke="${col}" stroke-width="14" stroke-linecap="round"/>
                <rect x="30" y="30" width="40" height="40" rx="10" fill="#0d1822" stroke="${col}" stroke-width="7"/>
                <circle cx="50" cy="50" r="8" fill="${col}"/>`;
