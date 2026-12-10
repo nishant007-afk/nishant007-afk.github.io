@@ -79,6 +79,7 @@
     {
       id: 'emberfall',
       title: 'Emberfall',
+      thumb: 'assets/thumbs/emberfall.jpg',
       url: 'games/emberfall/index.html',
       author: 'Nishant Dahal',
       genre: 'Wave Survival · Solo & Co-op',
@@ -92,6 +93,7 @@
     {
       id: 'circuit-shift',
       title: 'Circuit Shift',
+      thumb: 'assets/thumbs/circuit-shift.jpg',
       url: 'games/circuit-shift/index.html',
       author: 'PlayHive Originals',
       genre: 'Conduit Logic Puzzle',
@@ -105,6 +107,7 @@
     {
       id: 'apex-drift',
       title: 'Apex Drift',
+      thumb: 'assets/thumbs/apex-drift.jpg',
       url: 'games/apex-drift/index.html',
       author: 'PlayHive Originals',
       genre: 'Arcade Time-Trial Racing',
@@ -118,6 +121,7 @@
     {
       id: 'bastion-grid',
       title: 'Bastion Grid',
+      thumb: 'assets/thumbs/bastion-grid.jpg',
       url: 'games/bastion-grid/index.html',
       author: 'PlayHive Originals',
       genre: 'Tactical Tower Defense',
@@ -151,6 +155,7 @@
   const $ = id => document.getElementById(id);
   let activeId = '';
   let activeCat = 'all';
+  let sortMode = 'featured';
 
   function getGame(id) {
     return GAMES.find(g => g.id === id) || GAMES[0];
@@ -220,8 +225,8 @@
     const box = $('sideTiles');
     if (!box) return;
     const others = GAMES.filter(g => g.id !== activeId);
-    const big = others.slice(0, 2).map(g => `<button type="button" class="side-big" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.svg}</button>`).join('');
-    const small = others.slice(2).map(g => `<button type="button" class="side-mini" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.svg}</button>`).join('');
+    const big = others.slice(0, 2).map(g => `<button type="button" class="side-big" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.thumb ? `<img class="tile-img" src="${g.thumb}" alt="">` : g.svg}</button>`).join('');
+    const small = others.slice(2).map(g => `<button type="button" class="side-mini" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.thumb ? `<img class="tile-img" src="${g.thumb}" alt="">` : g.svg}</button>`).join('');
     box.innerHTML = big + (small ? `<div class="side-grid">${small}</div>` : '');
   }
 
@@ -253,7 +258,7 @@
   function renderCatalog() {
     const grid = $('gamesGrid');
     const q = ($('searchInput').value || '').trim().toLowerCase();
-    const sort = $('sortSelect').value;
+    const sort = sortMode;
 
     const list = GAMES.filter(g => {
       const catOk = activeCat === 'all' || g.cats.includes(activeCat);
@@ -270,15 +275,15 @@
       return;
     }
 
-    list.forEach(g => {
+    list.forEach((g, idx) => {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'game-tile' + (g.id === activeId ? ' active' : '');
+      card.className = 'game-tile' + (idx === 0 ? ' featured' : '') + (idx === 3 ? ' wide' : '') + (g.id === activeId ? ' active' : '');
       const stat = formatStat(g);
       card.title = `${g.title} — ${stat}`;
+      card.setAttribute('aria-label', g.title);
       card.innerHTML = `
-        <div class="tile-art" style="background:${g.grad}">${g.svg}<span class="tile-play"><svg viewBox="0 0 24 24" fill="#e85d24"><path d="M8 5v14l11-7z"/></svg></span></div>
-        <div class="tile-name"><span>${g.title}</span>${stat !== 'Ready to play' ? `<span class="plays">${stat}</span>` : ''}</div>
+        <div class="tile-art" style="background:${g.grad}">${g.thumb ? `<img class="tile-img" src="${g.thumb}" alt="" loading="lazy">` : g.svg}<span class="tile-play"><svg viewBox="0 0 24 24" fill="#e85d24"><path d="M8 5v14l11-7z"/></svg></span></div>
       `;
       card.addEventListener('click', () => enterGame(g.id));
       grid.appendChild(card);
@@ -300,7 +305,25 @@
   });
 
   $('searchInput').addEventListener('input', renderCatalog);
-  $('sortSelect').addEventListener('change', renderCatalog);
+  $('hotBtn').addEventListener('click', () => {
+    sortMode = sortMode === 'plays' ? 'featured' : 'plays';
+    $('hotBtn').classList.toggle('on', sortMode === 'plays');
+    renderCatalog();
+  });
+  $('searchToggleBtn').addEventListener('click', () => {
+    document.body.classList.toggle('search-open');
+    if (document.body.classList.contains('search-open')) $('searchInput')?.focus();
+  });
+  $('homeResetBtn').addEventListener('click', () => {
+    sortMode = 'featured';
+    $('hotBtn').classList.remove('on');
+    const si = $('searchInput');
+    if (si) { si.value = ''; }
+    document.body.classList.remove('search-open');
+    activeCat = 'all';
+    renderCatalog();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
   document.querySelectorAll('.chip').forEach(btn => {
     btn.addEventListener('click', () => {
       activeCat = btn.dataset.cat;
