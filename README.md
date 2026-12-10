@@ -1,25 +1,25 @@
-# PlayHive — Browser Game Portal
+# Emberfall
 
-A lightweight, zero-build static web game portal (HTML/CSS/JS) ready for GitHub Pages.
+The last flame against the hungry dark. Survive escalating shadow swarms,
+harvest starlight, draft boons, and spend Stardust in the Armory on
+permanent upgrades. Solo or co-op with friends.
 
-## Games Included
+Play online: https://nishant007-afk.github.io/
 
-- **Emberfall** (`games/emberfall/`) — Wave-survival action roguelite with permanent Armory upgrades, local leaderboard, and PeerJS WebRTC co-op.
-- **Circuit Shift** (`games/circuit-shift/`) — Conduit-routing logic puzzle with 10 curated sectors, over/under bridges, undo, and an Endless 6×6 generator.
-- **Apex Drift** (`games/apex-drift/`) — Top-down 3-lap time-trial racer with drift slip physics, boost pads, 3 circuits, and a live personal-best ghost car.
-- **Bastion Grid** (`games/bastion-grid/`) — 10-wave tactical tower defense with Sentry, Frost, Mortar, and Arc Coil towers.
+## Run locally
 
-## Run Locally
-
-Serve the root folder with any static HTTP server:
+Serve the repo root with any static file server, for example:
 
     python -m http.server 8099
 
-Then open `http://localhost:8099`.
+Then open http://localhost:8099 — the root page loads the game
+(`games/emberfall/`) fullscreen. Gameplay code reads its tuning from
+`games/emberfall/data/config.js`; see `AGENTS.md` for the engineering
+rules every game in this repo follows.
 
-## AdSense & H5 Rewarded Ads Setup
+## Notes
 
-1. Banner slots and H5 Ad Placement API config live in `assets/portal.js` (`AD_CONFIG`).
-2. `ads.txt` is at the root with publisher `pub-3803025185556307`.
-3. Empty ad slots stay hidden automatically (`data-ad-ready="false"`). Add your `bottom` 728×90 slot ID and `rewardedUnit` when approved.
-4. Ads are live: `data-adbreak-test="on"` has been removed from `index.html` and `AD_CONFIG.testMode = false` in `assets/portal.js` (Emberfall's copy is likewise live and auto-hides its own portal chrome when embedded in the portal iframe).
+- This site is intentionally just Emberfall for now. The earlier
+  multi-game portal and the other game folders remain in the repo
+  history/folders but are not linked from the root page.
+- `ads.txt` at the root serves AdSense verification for the domain.
