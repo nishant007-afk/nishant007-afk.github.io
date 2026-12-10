@@ -182,6 +182,7 @@
   .insp-line b { color: var(--ink); }
   .insp-line .nxt { color: #7dd87d; font-weight: 800; font-size: 10.5px; }
   .tcard-stats span { display: flex; flex-direction: column; line-height: 1.25; }
+  .tcard-stats small { font-size: 8px; letter-spacing: .1em; color: var(--muted); font-weight: 800; }
   /* short heights (PlayHive portal iframe): compact chrome so the board keeps room */
   @media (max-height: 620px) {
     .app { gap: 6px; padding: 8px 10px; }
@@ -434,7 +435,7 @@
     let notes = '';
     if (groups.some(g => g.type === 'warden')) notes += ' <span class="boss">WARDEN approaches — armored boss, leaks 5 Keep HP!</span>';
     if (groups.some(g => g.type === 'bulwark')) notes += ' <span>Bulwarks shrug off light hits — Mortar splash pierces armor.</span>';
-    bar.innerHTML = `<span>Next wave ${waveIdx + 1}${endless ? ' (endless)' : ''}:</span>${parts}${notes}<span style="margin-left:auto">1–4 towers · Space send wave · P pause</span>`;
+    bar.innerHTML = `<span>Next wave ${waveIdx + 1}${endless ? ' (endless)' : ''}:</span>${parts}${notes}`;
   }
 
   function renderDock() {
@@ -445,7 +446,7 @@
       const b = document.createElement('button');
       b.className = 'tcard' + (buildType === key ? ' selected' : '') + (gold < def.cost ? ' unafford' : '');
       b.style.setProperty('--acc', def.color);
-      b.innerHTML = `<span class="hotkey">${i + 1}</span><span class="tcard-ico">${def.svg}</span><span><b>${def.name}</b><small><span class="cost">${def.cost}g</span> · ${def.desc}</small><span class="tcard-stats"><span>DMG <b>${def.dmg}</b></span><span>RNG <b>${def.range}</b></span><span><b>${def.rate.toFixed(2)}s</b></span></span></span>`;
+      b.innerHTML = `<span class="hotkey">${i + 1}</span><span class="tcard-ico">${def.svg}</span><span><b>${def.name}</b><small><span class="cost">${def.cost}g</span></small><span class="tcard-stats"><span><small>DMG</small><b>${def.dmg}</b></span><span><small>RNG</small><b>${def.range}</b></span><span><small>RATE</small><b>${def.rate.toFixed(2)}s</b></span></span></span>`;
       b.addEventListener('click', () => { buildType = key; selectedTower = null; renderDock(); renderInspect(); });
       dock.appendChild(b);
       cardEls.push(b);
@@ -458,7 +459,7 @@
   function renderInspect() {
     const box = $('inspectBox');
     if (!selectedTower) {
-      box.innerHTML = '<span class="inspect-hint">Click a tile to build · click a tower to upgrade or retarget<br><kbd>1–4</kbd> pick tower · <kbd>Space</kbd> send wave · <kbd>P</kbd> pause</span>';
+      box.innerHTML = '<span class="inspect-hint">Click a tile to build · click a tower to upgrade</span>';
       return;
     }
     const def = TOWER_DEFS[selectedTower.type];
