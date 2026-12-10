@@ -498,3 +498,85 @@ body.game-mode .player-frame iframe { overscroll-behavior: contain; }
   .hero h1 { font-size: 26px; }
   .games-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
+
+/* ---- Poki-style game page: left logo rail | player + info bar + thumb strip | right rail ---- */
+body.game-mode .site-header { display: none; }
+body.game-mode .game-view {
+  display: grid; grid-template-columns: 188px minmax(0, 1fr) 304px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px; flex: 1; min-height: 0;
+}
+.game-rail-left { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.rail-logo-card {
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px;
+  padding: 12px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+}
+.rail-logo-card .site-logo { gap: 8px; }
+.rail-logo-card .logo-mark { width: 36px; height: 36px; }
+.rail-logo-card .logo-mark svg { width: 36px; height: 36px; }
+.rail-logo-card .logo-text { font-size: 17px; }
+.rail-icons { display: flex; gap: 6px; }
+.rail-icons button {
+  width: 38px; height: 38px; border-radius: 11px; border: 1.5px solid var(--line);
+  background: var(--bg); color: var(--ink); display: grid; place-items: center; cursor: pointer;
+}
+.rail-icons button:hover { border-color: var(--accent); color: var(--accent); }
+.rail-icons svg { width: 18px; height: 18px; }
+
+.game-center { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+body.game-mode .player-frame { flex: 1; min-height: 0; aspect-ratio: auto; max-height: none; border-radius: 18px; }
+
+.game-infobar {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: 14px; padding: 7px 12px; box-shadow: var(--shadow);
+}
+.game-infobar .gamebar-badge { width: 38px; height: 38px; border-radius: 10px; }
+.game-infobar .gamebar-badge svg { width: 24px; height: 24px; }
+.game-infobar .gamebar-meta { flex: 1; min-width: 0; }
+.game-infobar .gamebar-title { font-size: 15px; }
+.game-infobar .gamebar-sub {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.infobar-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.icon-btn-slim {
+  width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid var(--line);
+  background: var(--bg); color: var(--ink); display: grid; place-items: center; cursor: pointer;
+}
+.icon-btn-slim:hover { border-color: var(--accent); color: var(--accent); }
+.icon-btn-slim.liked { border-color: var(--teal); color: var(--teal); background: #e6f5f1; }
+.icon-btn-slim svg { width: 17px; height: 17px; }
+
+.switch-strip .quick-item { width: 88px; height: 88px; }
+.switch-strip .quick-thumb svg { width: 42px; height: 42px; }
+
+.game-rail-right { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; padding-right: 2px; scrollbar-width: thin; }
+.game-rail-right .ad-container[data-ad-ready="false"] { display: none; }
+.side-tiles { display: flex; flex-direction: column; gap: 12px; }
+.side-big {
+  display: block; width: 100%; aspect-ratio: 4 / 3.2; border-radius: 16px;
+  border: 2px solid var(--line); position: relative; cursor: pointer; padding: 0;
+  font-family: inherit; overflow: hidden;
+}
+.side-big > svg { position: absolute; inset: 0; margin: auto; width: 92px; height: 92px; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); }
+.side-big:hover { border-color: var(--accent); }
+.side-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.side-mini {
+  aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--line);
+  display: grid; place-items: center; cursor: pointer; padding: 0; font-family: inherit;
+}
+.side-mini svg { width: 36px; height: 36px; }
+.side-mini:hover { border-color: var(--accent); }
+.side-big.active, .side-mini.active { border-color: var(--accent); }
+
+@media (max-width: 1100px) {
+  body.game-mode .game-view { grid-template-columns: 64px minmax(0, 1fr) 228px; }
+  .rail-logo-card .logo-text { display: none; }
+}
+@media (max-width: 820px) {
+  body.game-mode .game-view { grid-template-columns: minmax(0, 1fr); }
+  .game-rail-right { display: none; }
+  .game-rail-left { flex-direction: row; }
+  .rail-logo-card { flex-direction: row; align-items: center; flex: 1; }
+}

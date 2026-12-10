@@ -173,6 +173,7 @@
     $('gbBadge').innerHTML = game.svg;
     $('gbBadge').style.background = game.grad;
     $('gbTitle').textContent = game.title;
+    $('gbSub').textContent = `${game.author} · ${game.genre}`;
 
     if (pushHash) {
       const url = new URL(window.location.href);
@@ -180,7 +181,9 @@
       window.history.replaceState({}, '', url.toString());
     }
 
+    renderVotes();
     renderQuickList();
+    renderSideTiles();
     renderCatalog();
   }
 
@@ -200,6 +203,26 @@
     window.history.replaceState({}, '', url.toString());
     window.scrollTo(0, 0);
     document.getElementById('catalog')?.scrollIntoView();
+  }
+
+  function renderVotes() {
+    const btn = $('likeBtn');
+    if (btn) btn.classList.toggle('liked', (store.votes[activeId] || '') === 'like');
+  }
+
+  function toggleVote() {
+    store.votes[activeId] = (store.votes[activeId] === 'like') ? '' : 'like';
+    saveStore();
+    renderVotes();
+  }
+
+  function renderSideTiles() {
+    const box = $('sideTiles');
+    if (!box) return;
+    const others = GAMES.filter(g => g.id !== activeId);
+    const big = others.slice(0, 2).map(g => `<button type="button" class="side-big" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.svg}</button>`).join('');
+    const small = others.slice(2).map(g => `<button type="button" class="side-mini" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.svg}</button>`).join('');
+    box.innerHTML = big + (small ? `<div class="side-grid">${small}</div>` : '');
   }
 
   function renderQuickList() {
@@ -263,7 +286,18 @@
   }
 
   // ---------------- Event Wiring ----------------
-  $('backBtn').addEventListener('click', showHome);
+  $('railHomeBtn').addEventListener('click', showHome);
+  $('railSearchBtn').addEventListener('click', () => { showHome(); document.getElementById('searchInput')?.focus(); });
+  $('likeBtn').addEventListener('click', toggleVote);
+  $('fsBtn').addEventListener('click', () => {
+    const pf = $('playerFrame');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (pf.requestFullscreen) pf.requestFullscreen();
+  });
+  $('sideTiles').addEventListener('click', e => {
+    const b = e.target.closest('[data-game]');
+    if (b) loadGame(b.dataset.game);
+  });
 
   $('searchInput').addEventListener('input', renderCatalog);
   $('sortSelect').addEventListener('change', renderCatalog);
