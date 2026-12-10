@@ -34,109 +34,65 @@
 
     <label class="search-box" aria-label="Search games">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="searchInput" type="search" placeholder="Search games or genres...">
+      <input id="searchInput" type="search" placeholder="Search games">
     </label>
 
     <nav class="site-nav" aria-label="Primary">
-      <a href="#catalog">All Games</a>
-      <a href="#guide">Controls</a>
+      <a href="index.html">All Games</a>
     </nav>
   </header>
 
-  <main class="stage-grid">
-    <div class="player-col">
-      <div class="player-frame" id="playerFrame">
-        <iframe id="gameFrame" title="Game stage" allow="fullscreen; autoplay"></iframe>
+  <!-- HOME VIEW: about the site + icon tiles (Poki-style). No player here. -->
+  <div class="home-view" id="homeView">
+    <section class="hero">
+      <h1>Free games. <span>Instant play.</span></h1>
+      <p>No downloads. No installs. Pick a tile and play.</p>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="section-head">
+        <h2>Games</h2>
+        <select class="sort-select" id="sortSelect" aria-label="Sort games">
+          <option value="featured">Featured</option>
+          <option value="plays">Most played</option>
+          <option value="name">Name A–Z</option>
+        </select>
       </div>
 
-      <div class="gamebar">
-        <div class="gamebar-badge" id="gbBadge"></div>
-        <div class="gamebar-meta">
-          <div class="gamebar-title" id="gbTitle">Emberfall</div>
-          <div class="gamebar-sub" id="gbSub">Nishant Dahal · Wave Survival · Solo &amp; Co-op</div>
-        </div>
-        <div class="gamebar-actions">
-          <button class="pill-btn" id="likeBtn" type="button" title="Like">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3m7-2V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/></svg>
-            Like
-          </button>
-          <button class="pill-btn" id="dislikeBtn" type="button" title="Dislike">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3m-7 2v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/></svg>
-          </button>
-          <button class="icon-sq" id="reloadBtn" type="button" title="Reload game" aria-label="Reload game">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-          </button>
-          <button class="icon-sq" id="fsBtn" type="button" title="Fullscreen" aria-label="Fullscreen">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-          </button>
-        </div>
+      <div class="chips" role="group" aria-label="Filter by genre">
+        <button class="chip on" data-cat="all" type="button">All</button>
+        <button class="chip" data-cat="action" type="button">Action</button>
+        <button class="chip" data-cat="coop" type="button">Co-op</button>
+        <button class="chip" data-cat="puzzle" type="button">Puzzle</button>
+        <button class="chip" data-cat="racing" type="button">Racing</button>
+        <button class="chip" data-cat="strategy" type="button">Strategy</button>
       </div>
 
-      <div class="ad-container ad-bottom" data-ad-slot="bottom" aria-label="Advertisement">
-        <span class="ad-placeholder-label">Advertisement (728×90)</span>
-      </div>
+      <div class="games-grid" id="gamesGrid"></div>
+    </section>
+
+    <footer class="site-footer">
+      <span>PlayHive — progress saves on this device.</span>
+    </footer>
+  </div>
+
+  <!-- GAME VIEW: full-viewport player, no page scroll, switch by icon strip -->
+  <main class="game-view" id="gameView">
+    <div class="game-topbar">
+      <button class="btn-back" id="backBtn" type="button" title="Back to all games">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg>
+        Games
+      </button>
+      <div class="gamebar-badge" id="gbBadge"></div>
+      <div class="gamebar-title" id="gbTitle">Emberfall</div>
     </div>
 
-    <aside class="right-rail">
-      <div class="ad-container ad-right" data-ad-slot="right" aria-label="Advertisement">
-        <span class="ad-placeholder-label">Advertisement (300×250)</span>
-      </div>
-      <div class="rail-card">
-        <h3>SWITCH GAME</h3>
-        <div class="quick-list" id="quickList"></div>
-      </div>
-    </aside>
+    <div class="player-frame" id="playerFrame">
+      <iframe id="gameFrame" title="Game stage" allow="autoplay; fullscreen"></iframe>
+    </div>
+
+    <div class="switch-strip" id="quickList" aria-label="Switch game"></div>
   </main>
-
-  <section class="section" id="catalog">
-    <div class="section-head">
-      <h2>Playable Games</h2>
-      <select class="sort-select" id="sortSelect" aria-label="Sort games">
-        <option value="featured">Featured</option>
-        <option value="plays">Most played</option>
-        <option value="name">Name A–Z</option>
-      </select>
-    </div>
-
-    <div class="chips" role="group" aria-label="Filter by genre">
-      <button class="chip on" data-cat="all" type="button">All</button>
-      <button class="chip" data-cat="action" type="button">Action</button>
-      <button class="chip" data-cat="coop" type="button">Co-op</button>
-      <button class="chip" data-cat="puzzle" type="button">Puzzle</button>
-      <button class="chip" data-cat="racing" type="button">Racing</button>
-      <button class="chip" data-cat="strategy" type="button">Strategy</button>
-    </div>
-
-    <div class="games-grid" id="gamesGrid"></div>
-  </section>
-
-  <section class="section" id="guide">
-    <div class="section-head">
-      <h2>How to Play</h2>
-    </div>
-    <div class="guide-grid">
-      <div class="guide-box">
-        <h4>About</h4>
-        <p id="guideAbout"></p>
-      </div>
-      <div class="guide-box">
-        <h4>Controls</h4>
-        <p id="guideControls"></p>
-      </div>
-      <div class="guide-box">
-        <h4>Quick Tip</h4>
-        <p id="guideTips"></p>
-      </div>
-    </div>
-  </section>
-
-  <footer class="site-footer">
-    <span>PlayHive · Free HTML5 games, no downloads. Progress is saved locally in your browser.</span>
-    <nav>
-      <a href="#catalog">Games</a>
-      <a href="#guide">Controls</a>
-    </nav>
-  </footer>
 </div>
 
 <script src="assets/portal.js"></script>

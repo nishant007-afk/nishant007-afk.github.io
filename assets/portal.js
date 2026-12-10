@@ -149,7 +149,7 @@
 
   // ---------------- State & DOM ----------------
   const $ = id => document.getElementById(id);
-  let activeId = 'emberfall';
+  let activeId = '';
   let activeCat = 'all';
 
   function getGame(id) {
@@ -173,11 +173,6 @@
     $('gbBadge').innerHTML = game.svg;
     $('gbBadge').style.background = game.grad;
     $('gbTitle').textContent = game.title;
-    $('gbSub').textContent = `${game.author} · ${game.genre}`;
-
-    $('guideAbout').textContent = game.desc;
-    $('guideControls').textContent = game.controls;
-    $('guideTips').textContent = game.tips;
 
     if (pushHash) {
       const url = new URL(window.location.href);
@@ -185,21 +180,26 @@
       window.history.replaceState({}, '', url.toString());
     }
 
-    renderVotes();
     renderQuickList();
     renderCatalog();
   }
 
-  function renderVotes() {
-    const v = store.votes[activeId] || '';
-    $('likeBtn').classList.toggle('active-like', v === 'like');
-    $('dislikeBtn').classList.toggle('active-dislike', v === 'dislike');
+  // Poki-style views: homepage is about the site; a game opens full-viewport with no page scroll.
+  function enterGame(id) {
+    document.body.classList.add('game-mode');
+    loadGame(id, true);
+    window.scrollTo(0, 0);
   }
-
-  function toggleVote(kind) {
-    store.votes[activeId] = (store.votes[activeId] === kind) ? '' : kind;
-    saveStore();
-    renderVotes();
+  function showHome() {
+    document.body.classList.remove('game-mode');
+    const fr = $('gameFrame');
+    if (fr) fr.src = 'about:blank';
+    const url = new URL(window.location.href);
+    url.searchParams.delete('game');
+    url.searchParams.delete('room');
+    window.history.replaceState({}, '', url.toString());
+    window.scrollTo(0, 0);
+    document.getElementById('catalog')?.scrollIntoView();
   }
 
   function renderQuickList() {
@@ -209,14 +209,10 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'quick-item' + (g.id === activeId ? ' active' : '');
-      btn.innerHTML = `
-        <span class="quick-thumb" style="background:${g.grad}">${g.svg}</span>
-        <span class="quick-info"><b>${g.title}</b><span>${g.genre}</span></span>
-      `;
-      btn.addEventListener('click', () => {
-        loadGame(g.id);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+      btn.title = g.title;
+      btn.setAttribute('aria-label', g.title);
+      btn.innerHTML = `<span class="quick-thumb" style="background:${g.grad}">${g.svg}</span>`;
+      btn.addEventListener('click', () => loadGame(g.id));
       box.appendChild(btn);
     });
   }
@@ -254,38 +250,20 @@
     list.forEach(g => {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'game-card' + (g.id === activeId ? ' active' : '');
+      card.className = 'game-tile' + (g.id === activeId ? ' active' : '');
+      const stat = formatStat(g);
+      card.title = `${g.title} — ${stat}`;
       card.innerHTML = `
-        <div class="card-art" style="background:${g.grad}">
-          <span class="card-tag">${g.genre}</span>
-          <div class="card-art-bg">${g.svg}</div>
-          <div class="card-title-art">${g.title}</div>
-        </div>
-        <div class="card-body">
-          <p>${g.desc}</p>
-          <div class="card-foot">
-            <span>${g.id === activeId ? 'Playing now' : 'Play now →'}</span>
-            <span>${formatStat(g)}</span>
-          </div>
-        </div>
+        <div class="tile-art" style="background:${g.grad}">${g.svg}<span class="tile-play"><svg viewBox="0 0 24 24" fill="#e85d24"><path d="M8 5v14l11-7z"/></svg></span></div>
+        <div class="tile-name"><span>${g.title}</span>${stat !== 'Ready to play' ? `<span class="plays">${stat}</span>` : ''}</div>
       `;
-      card.addEventListener('click', () => {
-        loadGame(g.id);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+      card.addEventListener('click', () => enterGame(g.id));
       grid.appendChild(card);
     });
   }
 
   // ---------------- Event Wiring ----------------
-  $('likeBtn').addEventListener('click', () => toggleVote('like'));
-  $('dislikeBtn').addEventListener('click', () => toggleVote('dislike'));
-  $('reloadBtn').addEventListener('click', () => loadGame(activeId, false));
-  $('fsBtn').addEventListener('click', () => {
-    const pf = $('playerFrame');
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (pf.requestFullscreen) pf.requestFullscreen();
-  });
+  $('backBtn').addEventListener('click', showHome);
 
   $('searchInput').addEventListener('input', renderCatalog);
   $('sortSelect').addEventListener('change', renderCatalog);
@@ -299,8 +277,9 @@
 
   // ---------------- Init ----------------
   const params = new URLSearchParams(window.location.search);
-  const initialGame = params.get('room') ? 'emberfall' : (params.get('game') || 'emberfall');
   mountDisplayAds();
   initH5Ads();
-  loadGame(initialGame, false);
+  if (params.get('room')) { document.body.classList.add('game-mode'); loadGame('emberfall', false); }
+  else if (params.get('game')) { document.body.classList.add('game-mode'); loadGame(params.get('game'), false); }
+  else renderCatalog();
 })();
