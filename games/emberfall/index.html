@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PLAYHIVE — Free Online Games | Emberfall</title>
+<title>Emberfall — Survive the Hungry Dark</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <!-- Google AdSense / H5 Games Ads (live; publisher ID matches AD_CONFIG below) -->
@@ -29,7 +29,7 @@
     --panel-bg:rgba(10,18,13,.85);
     --panel-border:rgba(255,255,255,.12);
     --shadow-panel:0 24px 60px rgba(0,0,0,.5);
-    /* portal (website) theme — PlayHive: warm light paper + honey-amber accent.
+    /* portal (website) theme: warm light paper + honey-amber accent.
        Deliberately lighter than the dark in-game theme. */
     --portal-bg:#fff6ec;
     --portal-deep:#ff7a29;
@@ -138,7 +138,7 @@
   @media (max-width:640px){ .stat-strip, .feat-grid{grid-template-columns:1fr 1fr;} }
   body.zoomed .portal-chips, body.zoomed .featured-row{display:none !important;}
   /* player sizes itself (stage width reserves the fixed chrome); page content takes the rest and scrolls */
-  /* PlayHive portal shell: game stage + ads + reserved right rail, page content below */
+  /* Portal shell: game stage + ads + reserved right rail, page content below */
   .page{height:100vh; height:100dvh; max-width:1500px; margin:0 auto; display:flex; flex-direction:column; overflow:hidden; padding:12px;}
   .layout{display:flex; flex:0 0 auto; min-height:0; min-width:0; gap:12px; align-items:stretch;}
   .side-rail{flex:0 0 64px; width:64px; display:none; flex-direction:column; align-items:center; gap:10px; padding:10px 0; border:2px solid var(--line); border-radius:18px; background:#122019; min-height:0;}
@@ -776,7 +776,7 @@
 <script>try{if(window.self!==window.top)document.body.classList.add('zoomed');}catch(e){document.body.classList.add('zoomed');}</script>
 <div class="page">
   <header class="site-header">
-    <a class="site-logo" href="#" aria-label="PlayHive home"><span class="logo-badge">P<span>H</span></span><span>PLAY<b>HIVE</b><span class="logo-tag">Free online games</span></span></a>
+    <a class="site-logo" href="#" aria-label="Emberfall home"><span class="logo-badge"><svg viewBox="0 0 64 64" style="width:22px;height:22px"><path d="M32 4c3 11 15 16 15 29a15 15 0 0 1-30 0c0-8 5-12 8-17 1 4 2 7 5 9-2-8-1-15 2-21Z" fill="#ffffff"/><path d="M32 39c-4-3-6-7-4-12 1-3 4-5 4-9 3 4 7 8 7 13a7 7 0 0 1-7 8Z" fill="#ffd166"/></svg></span><span>EMBER<b>FALL</b><span class="logo-tag">Survive the waves</span></span></a>
     <label class="site-search"><span data-icon="play"></span><input id="siteSearch" type="search" placeholder="Search games" aria-label="Search games"></label>
     <nav class="site-nav" aria-label="Site">
       <a href="#more-games">Games</a>
@@ -1099,11 +1099,11 @@
       <p><b>Move:</b> WASD, arrow keys, or drag anywhere. <b>Dash:</b> Space or Shift (brief invulnerability). <b>Pause:</b> P or Esc. <b>Fullscreen:</b> F or the button under the game. <b>Mute:</b> M. Collect starlight to level up, then press 1, 2, or 3 (or tap a card) to draft a boon — R rerolls. Survive the announced waves; elites and the Hungry Dark boss get tougher every minute.</p>
     </section>
 
-    <section class="site-section" id="why-playhive">
-      <h2>Why play on PlayHive</h2>
+    <section class="site-section" id="why-emberfall">
+      <h2>Why play Emberfall</h2>
       <div class="feat-grid">
         <div class="feat-card"><b>No downloads</b><span>Every game runs right in your browser. Click and play in seconds.</span></div>
-        <div class="feat-card"><b>Free to play</b><span>All PlayHive games are free. Optional rewarded ads only power boosts and revives.</span></div>
+        <div class="feat-card"><b>Free to play</b><span>Free to play. Optional rewarded ads are only for taking all 3 boons and revives.</span></div>
         <div class="feat-card"><b>Play with friends</b><span>Share a link or room code and survive waves together in Emberfall co-op.</span></div>
         <div class="feat-card"><b>Progress saves here</b><span>Upgrades, rankings and ratings stay on this device — no account needed.</span></div>
       </div>
@@ -1134,7 +1134,7 @@
     </section>
 
     <footer class="site-footer">
-      <span>PlayHive — free online games</span>
+      <span>Emberfall — survive the hungry dark</span>
       <a href="#about-game">About</a>
       <a href="#controls-game">Controls</a>
       <a href="#more-games">Games</a>
@@ -1403,7 +1403,7 @@
   function adsConfigured() { return !!(AD_CONFIG.enabled && AD_CONFIG.client); }
   function rewardedConfigured() { return adsConfigured() && !!AD_CONFIG.rewardedUnit && typeof window.adBreak === 'function'; }
   function isZoomedView() {
-    // Embedded in the PlayHive portal iframe: use the zoomed/fullscreen layout
+    // Embedded in an iframe: use the zoomed/fullscreen layout
     // so this page's own header/gamebar/catalog stay hidden inside the portal.
     let embedded = false;
     try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
