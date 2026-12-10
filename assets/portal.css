@@ -567,7 +567,6 @@ body.game-mode .player-frame { flex: 1; min-height: 0; aspect-ratio: auto; max-h
   display: grid; place-items: center; cursor: pointer; padding: 0; font-family: inherit; position: relative; overflow: hidden;
 }
 .side-mini svg { width: 36px; height: 36px; }
-.tile-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .side-mini:hover { border-color: var(--accent); }
 .side-big.active, .side-mini.active { border-color: var(--accent); }
 

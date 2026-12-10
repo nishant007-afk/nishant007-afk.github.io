@@ -61,6 +61,7 @@
 
   function mountDisplayAds() {
     document.querySelectorAll('[data-ad-slot]').forEach(el => {
+      if (!el.getClientRects().length) return; // hidden (e.g. rail ad on homepage) — mounting now errors with width 0
       const kind = el.getAttribute('data-ad-slot');
       const slot = AD_CONFIG.slots[kind];
       const ready = !!(adsEnabled() && slot);
@@ -79,7 +80,6 @@
     {
       id: 'emberfall',
       title: 'Emberfall',
-      thumb: 'assets/thumbs/emberfall.jpg',
       url: 'games/emberfall/index.html',
       author: 'Nishant Dahal',
       genre: 'Wave Survival · Solo & Co-op',
@@ -93,7 +93,6 @@
     {
       id: 'circuit-shift',
       title: 'Circuit Shift',
-      thumb: 'assets/thumbs/circuit-shift.jpg',
       url: 'games/circuit-shift/index.html',
       author: 'PlayHive Originals',
       genre: 'Conduit Logic Puzzle',
@@ -107,7 +106,6 @@
     {
       id: 'apex-drift',
       title: 'Apex Drift',
-      thumb: 'assets/thumbs/apex-drift.jpg',
       url: 'games/apex-drift/index.html',
       author: 'PlayHive Originals',
       genre: 'Arcade Time-Trial Racing',
@@ -121,7 +119,6 @@
     {
       id: 'bastion-grid',
       title: 'Bastion Grid',
-      thumb: 'assets/thumbs/bastion-grid.jpg',
       url: 'games/bastion-grid/index.html',
       author: 'PlayHive Originals',
       genre: 'Tactical Tower Defense',
@@ -195,6 +192,7 @@
   // Poki-style views: homepage is about the site; a game opens full-viewport with no page scroll.
   function enterGame(id) {
     document.body.classList.add('game-mode');
+    mountDisplayAds();
     loadGame(id, true);
     window.scrollTo(0, 0);
   }
@@ -225,8 +223,8 @@
     const box = $('sideTiles');
     if (!box) return;
     const others = GAMES.filter(g => g.id !== activeId);
-    const big = others.slice(0, 2).map(g => `<button type="button" class="side-big" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.thumb ? `<img class="tile-img" src="${g.thumb}" alt="">` : g.svg}</button>`).join('');
-    const small = others.slice(2).map(g => `<button type="button" class="side-mini" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.thumb ? `<img class="tile-img" src="${g.thumb}" alt="">` : g.svg}</button>`).join('');
+    const big = others.slice(0, 2).map(g => `<button type="button" class="side-big" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.svg}</button>`).join('');
+    const small = others.slice(2).map(g => `<button type="button" class="side-mini" data-game="${g.id}" title="${g.title}" aria-label="${g.title}" style="background:${g.grad}">${g.svg}</button>`).join('');
     box.innerHTML = big + (small ? `<div class="side-grid">${small}</div>` : '');
   }
 
@@ -283,7 +281,7 @@
       card.title = `${g.title} — ${stat}`;
       card.setAttribute('aria-label', g.title);
       card.innerHTML = `
-        <div class="tile-art" style="background:${g.grad}">${g.thumb ? `<img class="tile-img" src="${g.thumb}" alt="" loading="lazy">` : g.svg}<span class="tile-play"><svg viewBox="0 0 24 24" fill="#e85d24"><path d="M8 5v14l11-7z"/></svg></span></div>
+        <div class="tile-art" style="background:${g.grad}">${g.svg}<span class="tile-play"><svg viewBox="0 0 24 24" fill="#e85d24"><path d="M8 5v14l11-7z"/></svg></span></div>
       `;
       card.addEventListener('click', () => enterGame(g.id));
       grid.appendChild(card);
@@ -334,9 +332,8 @@
 
   // ---------------- Init ----------------
   const params = new URLSearchParams(window.location.search);
-  mountDisplayAds();
   initH5Ads();
-  if (params.get('room')) { document.body.classList.add('game-mode'); loadGame('emberfall', false); }
-  else if (params.get('game')) { document.body.classList.add('game-mode'); loadGame(params.get('game'), false); }
+  if (params.get('room')) { document.body.classList.add('game-mode'); mountDisplayAds(); loadGame('emberfall', false); }
+  else if (params.get('game')) { document.body.classList.add('game-mode'); mountDisplayAds(); loadGame(params.get('game'), false); }
   else renderCatalog();
 })();
