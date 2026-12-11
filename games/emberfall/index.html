@@ -3647,19 +3647,23 @@
     ctx.translate(x, y);
     ctx.rotate((tilt || 0) + (wag || 0) * 0.01);
     ctx.drawImage(spr, -w / 2, -h * 0.56, w, h);
-    // two inner tongues flicker over the baked sprite
-    const fl = 0.6 + 0.4 * Math.abs(Math.sin(performance.now() / 140 + x * 0.01));
+    // inner tongues rise upward through the flame and fade as they climb
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(255,230,170,' + (0.22 * fl).toFixed(3) + ')';
-    ctx.beginPath();
-    ctx.moveTo(-size * 0.18, size * 0.3);
-    ctx.quadraticCurveTo(-size * 0.05, -size * 0.3 * fl, size * 0.12, size * 0.3);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,240,' + (0.30 * fl).toFixed(3) + ')';
-    ctx.beginPath();
-    ctx.moveTo(size * 0.05, size * 0.34);
-    ctx.quadraticCurveTo(size * 0.16, -size * 0.12 * fl, size * 0.26, size * 0.34);
-    ctx.closePath(); ctx.fill();
+    const rise = (phase, bx, bw, col, alpha) => {
+      const tipY = size * 0.32 - phase * size * 1.05;
+      const wdt = bw * (1 - phase * 0.55);
+      ctx.fillStyle = col;
+      ctx.globalAlpha = alpha * (1 - phase * 0.75);
+      ctx.beginPath();
+      ctx.moveTo(bx - wdt, size * 0.32);
+      ctx.quadraticCurveTo(bx - wdt * 0.3, tipY + size * 0.5, bx, tipY);
+      ctx.quadraticCurveTo(bx + wdt * 0.3, tipY + size * 0.5, bx + wdt, size * 0.32);
+      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+    };
+    const tNow = performance.now() / 850;
+    rise((tNow + x * 0.001) % 1, -size * 0.04, size * 0.17, 'rgba(255,230,170,1)', 0.30);
+    rise((tNow + 0.5 + x * 0.001) % 1, size * 0.16, size * 0.11, 'rgba(255,255,240,1)', 0.38);
     ctx.globalCompositeOperation = 'source-over';
     ctx.restore();
   }
@@ -3968,6 +3972,13 @@
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(px, py);
+    if (!ghost) {
+      ctx.strokeStyle = 'rgba(103,232,249,0.10)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.arc(0, 0, S.magnetR, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
     const stretch = 1 + clamp(Math.hypot(player.vx, player.vy) / 3200, 0, 0.13);
     ctx.scale(1 / Math.sqrt(stretch), stretch);
     // shadow
