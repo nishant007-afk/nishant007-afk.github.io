@@ -55,5 +55,21 @@ window.EMBERFALL_CONFIG = {
       clearBonusBase: 4,
       clearBonusPerWave: 1
     }
+  },
+  multiplayer: {
+    // '' = PeerJS public broker. After deploying ../signal-worker/, set this to
+    // its hostname (e.g. 'emberfall-signal.<account>.workers.dev') to use your
+    // own signaling server instead of the public broker.
+    signalHost: '',
+    signalPath: '/',
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun3.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+      { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
+    ]
   }
 };

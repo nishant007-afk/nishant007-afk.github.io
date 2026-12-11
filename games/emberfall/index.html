@@ -1457,12 +1457,21 @@
     { urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'], username:'peerjs', credential:'peerjsp' },
     { urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'], username:'openrelayproject', credential:'openrelayproject' }
   ], sdpSemantics:'unified-plan' } };
+  // Transport from data/config.js (multiplayer section): custom signaling host
+  // when deployed, otherwise the PeerJS public broker; relay-only on join retry.
+  function peerOptions(relayOnly) {
+    const mp = (window.EMBERFALL_CONFIG && window.EMBERFALL_CONFIG.multiplayer) || {};
+    const opts = { config: { iceServers: (mp.iceServers && mp.iceServers.length) ? mp.iceServers : PEER_CONFIG.config.iceServers, sdpSemantics: 'unified-plan' } };
+    if (relayOnly) opts.config.iceTransportPolicy = 'relay';
+    if (mp.signalHost) { opts.host = mp.signalHost; opts.path = mp.signalPath || '/'; opts.secure = true; }
+    return opts;
+  }
   let preGuestPeer = null, preGuestOpen = false;
   let preHostPeer = null, preHostOpen = false, preHostCode = '', hostWanted = false;
   function prewarmGuestPeer() {
     if (typeof Peer === 'undefined' || preGuestPeer) return;
     try {
-      const p = new Peer(undefined, PEER_CONFIG);
+      const p = new Peer(undefined, peerOptions());
       preGuestPeer = p;
       p.on('open', () => { if (preGuestPeer === p) preGuestOpen = true; });
       p.on('error', () => { if (preGuestPeer === p) { preGuestPeer = null; preGuestOpen = false; try { p.destroy(); } catch(e) {} } });
@@ -1475,13 +1484,13 @@
       setTimeout(prewarmGuestPeer, 50);
       return { peer: p, open: wasOpen };
     }
-    return { peer: new Peer(undefined, PEER_CONFIG), open: false };
+    return { peer: new Peer(undefined, peerOptions()), open: false };
   }
   function prewarmHostPeer() {
     if (typeof Peer === 'undefined' || preHostPeer) return;
     preHostCode = genRoomCode();
     try {
-      const p = new Peer('emberfall-' + preHostCode.toLowerCase(), PEER_CONFIG);
+      const p = new Peer('emberfall-' + preHostCode.toLowerCase(), peerOptions());
       preHostPeer = p;
       p.on('open', () => {
         if (preHostPeer !== p) return;
@@ -4767,7 +4776,7 @@
       return;
     }
     roomCode = genRoomCode();
-    hostPeer = new Peer('emberfall-' + roomCode.toLowerCase(), PEER_CONFIG);
+    hostPeer = new Peer('emberfall-' + roomCode.toLowerCase(), peerOptions());
     setMpStatus('Creating room ' + roomCode + '...');
     hostPeer.on('open', roomReady);
     hostPeer.on('connection', conn => setupHostConnection(conn));
@@ -4784,7 +4793,7 @@
     player.netId = 'host'; player.netIndex = 0;
     hostWanted = true;
     roomCode = genRoomCode();
-    hostPeer = new Peer('emberfall-' + roomCode.toLowerCase(), PEER_CONFIG);
+    hostPeer = new Peer('emberfall-' + roomCode.toLowerCase(), peerOptions());
     hostPeer.on('open', roomReady);
     hostPeer.on('connection', conn => setupHostConnection(conn));
     hostPeer.on('error', err => {
@@ -4800,8 +4809,17 @@
     netRole = 'guest';
     myNetId = null;
     roomCode = code; roomLabel = code;
-    const taken = takeGuestPeer();
-    guestPeer = taken.peer;
+    let taken;
+    if (isRetry) {
+      // Second attempt: fresh peer, TURN-relay only — the reliable path when
+      // either phone sits behind symmetric carrier NAT.
+      if (preGuestPeer) { try { preGuestPeer.destroy(); } catch(e) {} preGuestPeer = null; preGuestOpen = false; }
+      guestPeer = new Peer(undefined, peerOptions(true));
+      taken = { peer: guestPeer, open: false };
+    } else {
+      taken = takeGuestPeer();
+      guestPeer = taken.peer;
+    }
     setMpStatus('Connecting to room ' + code + '...');
     const beginConnect = () => {
       netConn = guestPeer.connect('emberfall-' + code.toLowerCase(), { reliable: true });
@@ -4868,7 +4886,7 @@
     const trySlot = () => {
       if (slot > 6) { netRole = 'solo'; roomLabel = ''; setMpStatus('All 6 public slots are busy right now. Try a private room instead.'); updateRoomUI(); return; }
       publicSlot = slot;
-      hostPeer = new Peer('emberfall-pub-' + slot, PEER_CONFIG);
+      hostPeer = new Peer('emberfall-pub-' + slot, peerOptions());
       setMpStatus('Claiming public slot ' + slot + '...');
       hostPeer.on('open', () => {
         $('mpCodeBig').textContent = 'PUBLIC ' + slot;
