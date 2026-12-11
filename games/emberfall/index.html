@@ -598,34 +598,37 @@
   }
   .balance .svgicon{width:22px; height:22px;}
 
-  /* draft cards */
-  .draft-cards{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:20px; max-width:760px;}
+  /* draft cards: icon + description row on top, name/delta centered, star row at the bottom (layout after Zombie Rush perks; Emberfall styling) */
+  #draftOverlay{background:rgba(6,11,8,.78);}
+  .draft-head{display:inline-flex; align-items:center; gap:10px; background:rgba(255,154,60,.14); border:2px solid rgba(255,154,60,.5); color:var(--gold); font-family:'Bungee',cursive; font-size:clamp(16px,2.6vw,21px); letter-spacing:.06em; padding:9px 26px; border-radius:14px; box-shadow:0 6px 18px rgba(0,0,0,.35);}
+  .draft-cards{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:18px; max-width:840px;}
   .draft-card{
     position:relative;
-    width:210px; max-width:88vw; background:#16241b; border:3px solid var(--line); border-radius:18px;
-    padding:18px 16px 16px; cursor:pointer; color:var(--cream); text-align:center; font-family:inherit;
+    width:238px; max-width:90vw; min-height:252px; background:#16241b; border:2px solid var(--line); border-radius:16px;
+    padding:16px 16px 14px; cursor:pointer; color:var(--cream); text-align:left; font-family:inherit;
+    display:flex; flex-direction:column;
     transition:transform .13s, border-color .13s; box-shadow:0 8px 0 rgba(0,0,0,.4);
   }
-  .draft-card:hover{transform:translateY(-5px) scale(1.02); border-color:var(--ember);}
-  .draft-card .dkey{position:absolute; top:10px; right:12px; width:25px; height:25px; border-radius:50%; background:rgba(255,255,255,.07); border:1.5px solid rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; font-family:'Bungee',cursive; font-size:11px; color:var(--gold);}
-  .draft-card .dicon{width:64px; height:64px; margin:0 auto 8px; background:rgba(255,154,60,.12); border:2px solid rgba(255,154,60,.35); border-radius:50%; display:flex; align-items:center; justify-content:center;}
-  .draft-card .dicon .svgicon{width:40px; height:40px;}
-  .draft-card .dname{font-family:'Bungee',cursive; font-size:15px; color:#fff; line-height:1.25;}
-  .draft-card .ddesc{font-size:12.5px; color:#b9cfbd; line-height:1.5; margin-top:6px; min-height:54px; font-weight:600;}
-  .draft-card .dlvl{margin-top:8px; font-family:'Bungee',cursive; font-size:11px; color:var(--gold); letter-spacing:.08em;}
-  .draft-card .dpips{display:flex; justify-content:center; gap:4px; margin-top:6px;}
-  .draft-card .dpips i{width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.15);}
-  .draft-card .dpips i.on{background:var(--ember); box-shadow:0 0 6px rgba(255,154,60,.8);}
+  .draft-card:hover{transform:translateY(-4px); border-color:var(--ember);}
+  .draft-card .dkey{position:absolute; top:10px; right:12px; width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,.07); border:1.5px solid rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; font-family:'Bungee',cursive; font-size:11px; color:var(--gold);}
+  .draft-card .dtop{display:flex; gap:10px; align-items:flex-start; padding-right:24px;}
+  .draft-card .dicon{width:56px; height:56px; flex:0 0 auto; background:rgba(255,154,60,.12); border:2px solid rgba(255,154,60,.35); border-radius:14px; display:flex; align-items:center; justify-content:center;}
+  .draft-card .dicon .svgicon{width:36px; height:36px;}
+  .draft-card .ddesc{flex:1; font-size:12.5px; color:#b9cfbd; line-height:1.5; font-weight:600; padding-top:3px;}
+  .draft-card .dname{margin-top:auto; padding-top:18px; font-family:'Bungee',cursive; font-size:15px; color:#fff; line-height:1.3; text-align:center;}
+  .draft-card .ddelta{margin-top:6px; text-align:center; font-family:'Bungee',cursive; font-size:12px; color:var(--gold); letter-spacing:.06em;}
+  .draft-card .ddelta b{color:#7dd87d;}
+  .draft-card .dstars{display:flex; justify-content:center; gap:3px; margin-top:10px; font-size:19px; line-height:1; color:rgba(255,255,255,.22);}
+  .draft-card .dstars .st.on{color:var(--gold); text-shadow:0 0 8px rgba(255,209,102,.6);}
+  .draft-card .dstars .st.next{color:rgba(255,209,102,.8);}
   .draft-card:focus-visible{outline:2px solid #fff; outline-offset:2px;}
-  .draft-card .dcat{
-    display:inline-block; margin:0 auto 8px; padding:2px 9px; border-radius:999px;
-    border:1.5px solid rgba(255,255,255,.22); color:var(--muted);
-    font-size:9.5px; font-weight:900; letter-spacing:.18em; text-transform:uppercase;
-  }
   .draft-card.cat-weapon .dicon{background:rgba(103,232,249,.12); border-color:rgba(103,232,249,.4);}
   .draft-card.cat-utility .dicon{background:rgba(125,216,125,.10); border-color:rgba(125,216,125,.35);}
   .draft-card.cat-survival .dicon{background:rgba(255,176,32,.12); border-color:rgba(255,176,32,.4);}
   .draft-card.taken{opacity:.45;pointer-events:none}
+  .draft-actions{display:flex; flex-direction:column; align-items:center; gap:9px; margin-top:16px;}
+  .draft-actions .big-btn{margin-top:0; padding:16px 44px; font-size:16px;}
+  .draft-actions .ghost-btn{margin-top:0; padding:8px 18px; font-size:11px;}
 
   /* shop: calm two-column grid, one clear decision per card */
   .armory-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:10px; width:100%; max-width:680px; margin:20px auto 0; text-align:left;}
@@ -736,7 +739,8 @@
     .draft-card{padding:13px 14px 12px; width:200px;}
     .draft-card .dicon{width:52px; height:52px; margin-bottom:6px;}
     .draft-card .dicon .svgicon{width:33px; height:33px;}
-    .draft-card .ddesc{min-height:44px; font-size:12px;}
+    .draft-card{min-height:0; width:min(340px,92vw);}
+    .draft-card .ddesc{font-size:12px;}
   }
   @media (max-height:700px){
     .overlay.scroll{padding-top:12px;}
@@ -971,11 +975,12 @@
     <!-- LEVEL UP DRAFT -->
     <div class="overlay hidden scroll" id="draftOverlay">
     <div class="screen-panel draft-panel">
-      <div class="kicker">★ Level <span id="draftLevel">2</span> ★</div>
-      <h2>CHOOSE&nbsp;A&nbsp;BOON</h2>
+      <div class="draft-head"><span>★</span><span>LEVEL <span id="draftLevel">2</span> · CHOOSE A BOON</span><span>★</span></div>
       <div class="draft-cards" id="draftCards"></div>
-      <button class="big-btn" id="draftAdBtn" style="display:none;margin-top:14px;">▶ Watch a clip — take all 3 boons</button>
-      <button class="ghost-btn" id="rerollBtn">↻ REROLL</button>
+      <div class="draft-actions">
+        <button class="big-btn" id="draftAdBtn" style="display:none;">▶ Watch a clip — take all 3 boons</button>
+        <button class="ghost-btn" id="rerollBtn">↻ REROLL</button>
+      </div>
       <p class="sub" id="draftPending" style="display:none;margin-top:8px;font-size:12.5px;color:var(--gold);"></p>
     </div>
     </div>
@@ -2665,18 +2670,19 @@
     box.innerHTML = draftChoices.map((it, idx) => {
       const lvl = R[it.id] || 0;
       const total = it.max >= 90 ? 1 : Math.max(3, Math.min(10, it.max));
-      let pips = '';
-      for (let i=0;i<total;i++) pips += '<i class="' + ((i < lvl || (it.max>=90 && i===0)) ? 'on' : '') + '"></i>';
+      let stars = '';
+      for (let i=0;i<total;i++) {
+        const cls = i < lvl ? 'on' : (i === lvl && !draftTaken.has(idx) && it.max < 90 ? 'next' : '');
+        stars += '<span class="st ' + cls + '">★</span>';
+      }
       const cat = DRAFT_CAT[it.id] || 'utility';
-      const catLabel = cat === 'offense' ? 'Offense' : cat === 'weapon' ? 'Weapon' : cat === 'survival' ? 'Survival' : 'Utility';
       const taken = draftTaken.has(idx);
       return '<button class="draft-card cat-' + cat + (taken ? ' taken' : '') + '" data-draft="' + idx + '"' + (taken ? ' disabled' : '') + '>' +
-        '<span class="dcat">' + (taken ? 'Taken ✓' : catLabel) + '</span>' +
         '<div class="dkey">' + (idx+1) + '</div>' +
-        '<div class="dicon">' + ICONS[it.icon] + '</div>' +
+        '<div class="dtop"><div class="dicon">' + ICONS[it.icon] + '</div><div class="ddesc">' + it.desc(lvl) + '</div></div>' +
         '<div class="dname">' + it.name + '</div>' +
-        '<div class="ddesc">' + it.desc(lvl) + '</div>' +
-        (taken ? '<div class="dlvl">TAKEN</div>' : (it.max < 90 ? '<div class="dlvl">LV ' + lvl + ' → ' + (lvl+1) + '</div><div class="dpips">' + pips + '</div>' : '')) +
+        (taken ? '<div class="ddelta">TAKEN ✓</div>' : (it.max < 90 ? '<div class="ddelta">LV ' + lvl + ' <b>→ ' + (lvl+1) + '</b></div>' : '<div class="ddelta">ONE-TIME</div>')) +
+        '<div class="dstars">' + stars + '</div>' +
         '</button>';
     }).join('');
     const rb = $('rerollBtn');
