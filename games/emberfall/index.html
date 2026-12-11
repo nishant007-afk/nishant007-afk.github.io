@@ -689,6 +689,13 @@
   .dash-touch.cd{opacity:.35;}
   @media (pointer:coarse){ .dash-meter{display:none !important;} .build-bar{bottom:max(12px, env(safe-area-inset-bottom)); } }
   .dash-touch{visibility:hidden;}
+  /* portrait phones: landscape prompt over everything (game auto-pauses too) */
+  #rotateOverlay{position:absolute; inset:0; z-index:70; display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px; background:rgba(6,11,8,.92); color:var(--cream); text-align:center; padding:24px;}
+  #rotateOverlay .rot-t{font-family:'Bungee',cursive; font-size:20px; color:var(--gold); letter-spacing:.04em;}
+  #rotateOverlay .rot-s{font-size:13px; font-weight:800; color:var(--muted);}
+  #rotateOverlay .rot-ico{width:74px; height:74px; animation:rotWiggle 1.8s ease-in-out infinite;}
+  @keyframes rotWiggle{0%,100%{transform:rotate(0deg)}50%{transform:rotate(90deg)}}
+  @media (orientation: portrait) and (max-width: 1024px){ #rotateOverlay{display:flex;} }
   @media (pointer:fine){ .dash-touch{display:none !important;} }
   @media (max-height:430px){
     .hud-tl .hp-row, .hud-tl .lv-row{width:150px;}
@@ -797,6 +804,13 @@
     </div>
 
     <button class="dash-touch" id="dashTouch" aria-label="Dash"><span data-icon="dash"></span></button>
+
+    <!-- PORTRAIT PROMPT: landscape only -->
+    <div id="rotateOverlay" aria-label="Rotate your device to play in landscape">
+      <svg viewBox="0 0 64 64" class="rot-ico" aria-hidden="true"><rect x="23" y="7" width="18" height="34" rx="4" fill="none" stroke="#ffb020" stroke-width="3"/><path d="M12 48a24 24 0 0 0 40 4" fill="none" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/><path d="M54 42v11H43" fill="none" stroke="#ffb020" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="rot-t">ROTATE YOUR DEVICE</div>
+      <div class="rot-s">Emberfall plays in landscape</div>
+    </div>
 
     <!-- MENU -->
     <div class="overlay" id="menuOverlay">
@@ -4679,6 +4693,8 @@
     roomLabel = roomCode;
     setMpStatus('Room open. Copy the invite link below (or click the code), share it, then hit PLAY. Friends can drop in mid-run too.');
     updateRoomUI();
+    toast('Room ' + roomCode + ' open — share the code, then tap PLAY');
+    setTimeout(() => { if (netRole === 'host' && state === 'menu') showOverlay('menuOverlay'); }, 2500);
   }
 
   function hostRoom() {
@@ -4979,7 +4995,21 @@
     showOverlay('coopOverlay');
   }
   $('coopToggle').addEventListener('click', openCoopMenu);
-  $('coopBack').addEventListener('click', () => showOverlay('menuOverlay'));
+  function leaveMultiplayer() {
+    if (netRole === 'guest') {
+      guestRunStarted = false;
+      try { if (netConn) netConn.close(); } catch(e) {}
+      try { if (guestPeer) guestPeer.destroy(); } catch(e) {}
+      netConn = null; guestPeer = null;
+      netRole = 'solo'; myNetId = 'host'; myIndex = 0; player.netId = 'host'; player.netIndex = 0;
+      roomLabel = '';
+      prewarmGuestPeer();
+      setMpStatus('Private code rooms, or public rooms anyone can drop into.');
+      updateRoomUI();
+    }
+    showOverlay('menuOverlay');
+  }
+  $('coopBack').addEventListener('click', leaveMultiplayer);
   $('playBtn').addEventListener('click', startGame);
   $('retryBtn').addEventListener('click', startGame);
   $('armoryBtn').addEventListener('click', () => { ensureAudio(); openArmory('menu'); });
@@ -4992,9 +5022,9 @@
   $('dashTouch').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); tryDash(); });
   document.addEventListener('pointerdown', ensureAudio);
 
-  // Invite links (?room=CODE or ?room=PUBLIC&slot=N): open the dedicated
-  // multiplayer screen with the join form ready so one JOIN click puts the guest in
-  // the room. We never auto-join — the visitor explicitly taps JOIN.
+  // Invite links (?room=CODE or ?room=PUBLIC&slot=N): like Bonk.io room links and
+  // Krunker ?game= links, opening one connects you straight into the room
+  // (auto-join) — you land in the waiting lobby and the host's PLAY starts everyone.
   function applyInviteLink() {
     try {
       const params = new URLSearchParams(location.search);
@@ -5003,13 +5033,15 @@
       if (room === 'PUBLIC') {
         pendingPublicSlot = (slotParam >= 1 && slotParam <= 6) ? slotParam : 0;
         showOverlay('coopOverlay');
-        setMpStatus('You opened a public room invite (slot ' + (pendingPublicSlot || 'any') + '). Hit JOIN PUBLIC to play.');
+        setMpStatus('Joining public room…');
+        setTimeout(() => joinPublicRoom(pendingPublicSlot || undefined), 700);
         return true;
       }
       if (/^[A-Z0-9]{6}$/.test(room)) {
         $('joinCode').value = room;
         showOverlay('coopOverlay');
-        setMpStatus('Invite: room ' + room + '. Hit JOIN to play.');
+        setMpStatus('Joining room ' + room + '…');
+        setTimeout(() => joinRoom(false), 700);
         return true;
       }
     } catch(e) {}
@@ -5019,6 +5051,14 @@
   // pre-connect signaling now so the first HOST/JOIN click is instant
   prewarmGuestPeer();
   prewarmHostPeer();
+
+  // Portrait phones: the rotate prompt covers the screen (CSS) and the run
+  // auto-pauses until the device is landscape again.
+  const portraitMq = window.matchMedia('(orientation: portrait) and (max-width: 1024px)');
+  const pauseIfPortrait = () => { if (portraitMq.matches && state === 'playing') togglePause(true); };
+  if (portraitMq.addEventListener) portraitMq.addEventListener('change', pauseIfPortrait);
+  window.addEventListener('orientationchange', pauseIfPortrait);
+  pauseIfPortrait();
   applyInviteLink();
 
   // fill static icons
