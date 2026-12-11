@@ -76,7 +76,7 @@
   .gamebar .fsBtn{width:38px; height:38px; border-radius:11px; border:2px solid #d7ece9; background:#fff; color:var(--portal-ink); cursor:pointer; display:flex; align-items:center; justify-content:center;}
   .gamebar .fsBtn:hover{border-color:var(--portal-deep);}
   .gamebar .fsBtn .svgicon{width:18px; height:18px;}
-  .site-scroll{flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#7fd8cc transparent; padding-right:2px;}
+  .site-scroll{flex:1 1 0%; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#7fd8cc transparent; padding-right:2px;}
   .site-scroll::-webkit-scrollbar{width:8px;}
   .site-scroll::-webkit-scrollbar-thumb{background:#7fd8cc; border-radius:8px;}
   .site-scroll::-webkit-scrollbar-track{background:transparent;}
@@ -140,7 +140,7 @@
   /* player sizes itself (stage width reserves the fixed chrome); page content takes the rest and scrolls */
   /* Portal shell: game stage + ads + reserved right rail, page content below */
   .page{height:100vh; height:100dvh; max-width:1500px; margin:0 auto; display:flex; flex-direction:column; overflow:hidden; padding:12px;}
-  .layout{display:flex; flex:0 0 auto; min-height:0; min-width:0; gap:12px; align-items:stretch;}
+  .layout{display:flex; flex:2 1 0%; min-height:0; min-width:0; gap:12px; align-items:stretch;}
   .side-rail{flex:0 0 64px; width:64px; display:none; flex-direction:column; align-items:center; gap:10px; padding:10px 0; border:2px solid var(--line); border-radius:18px; background:#122019; min-height:0;}
   .side-rail .rail-logo{width:44px; height:44px; border-radius:13px; background:#1d2f24; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; color:#fff; font-family:'Bungee',cursive; font-size:15px; line-height:1;}
   .side-rail .rail-logo span{color:var(--ember);}
@@ -201,31 +201,19 @@
     border:none; box-shadow:none;
     touch-action:none;
   }
-  .stage-wrap{
-    position:relative; aspect-ratio:900 / 560;
-    width:min(100%, calc((100vh - 20px) * 900 / 560));
-    width:min(100%, calc((100dvh - 20px) * 900 / 560));
-  }
-  body.ads-visible:not(.zoomed) .stage-wrap{
-    /* reserve the 72px bottom rail + gaps/padding so the game itself shrinks */
-    width:min(100%, calc((100vh - 230px) * 900 / 560));
-    width:min(100%, calc((100dvh - max(230px, 52vh)) * 900 / 560));
-  }
-  body.portal-visible:not(.zoomed) .stage-wrap{
-    width:min(100%, calc((100vh - 230px) * 900 / 560));
-    width:min(100%, calc((100dvh - max(230px, 52vh)) * 900 / 560));
-  }
+  /* stage always fills the frame; the canvas view adapts to its aspect (fitCanvas) */
+  .stage-wrap{ position:relative; flex:1 1 auto; align-self:stretch; min-height:0; min-width:0; }
   .frame:fullscreen{
     background:#050807; display:flex; align-items:center; justify-content:center;
     border:none; border-radius:0;
   }
-  .frame:fullscreen .stage-wrap{width:min(100vw, calc(100vh * 900 / 560));}
+  .frame:fullscreen .stage-wrap{width:100%; height:100%;}
   .frame.fake-fs{
     position:fixed; inset:0; z-index:999; background:#050807;
     display:flex; align-items:center; justify-content:center;
     border:none; border-radius:0;
   }
-  .frame.fake-fs .stage-wrap{width:min(100vw, calc(100vh * 900 / 560));}
+  .frame.fake-fs .stage-wrap{width:100%; height:100%;}
   .fsBtn.active{background:#2b4234; border-color:var(--ember);}
   canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block; cursor:crosshair;}
   .vignette{position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 150px rgba(0,0,0,.55); z-index:5;}
@@ -236,43 +224,66 @@
   /* HUD */
   .hud{position:absolute; z-index:20; pointer-events:none; font-family:'Nunito',sans-serif;}
   .hud-tl{top:12px; left:12px;}
+  /* chunky plates with thick borders + outlined bold type (Zombie Rush-style HUD) */
   .player-plate{
-    display:flex; align-items:center; gap:10px; min-width:238px;
-    background:rgba(8,14,10,.74); border:2px solid rgba(255,255,255,.13); border-radius:16px;
-    padding:8px 14px 8px 8px;  box-shadow:0 6px 18px rgba(0,0,0,.35);
+    display:flex; align-items:center; gap:11px; min-width:302px;
+    background:rgba(8,14,10,.82); border:3px solid rgba(255,255,255,.18); border-radius:18px;
+    padding:9px 15px 9px 9px; box-shadow:0 8px 22px rgba(0,0,0,.45);
   }
+  .player-plate.danger{border-color:rgba(255,90,77,.85); animation:plateDanger .7s ease-in-out infinite;}
+  @keyframes plateDanger{50%{box-shadow:0 0 0 4px rgba(255,90,77,.35), 0 8px 22px rgba(0,0,0,.45);}}
   .avatar-disc{
-    width:44px; height:44px; flex:0 0 auto; border-radius:50%; background:#ff9a3c;
-    border:2px solid #ffd166; box-shadow:0 0 12px rgba(255,154,60,.55);
+    width:50px; height:50px; flex:0 0 auto; border-radius:50%; background:#ff9a3c;
+    border:3px solid #ffd166; box-shadow:0 0 14px rgba(255,154,60,.55);
     display:flex; align-items:center; justify-content:center; line-height:0;
   }
-  .avatar-disc .svgicon{width:27px; height:27px;}
-  .plate-bars{flex:1; display:flex; flex-direction:column; gap:6px; min-width:148px;}
+  .avatar-disc .svgicon{width:30px; height:30px;}
+  .plate-bars{flex:1; display:flex; flex-direction:column; gap:7px; min-width:196px;}
   .hp-row{display:flex; align-items:center; gap:8px;}
   .hp-row .hicon{display:flex; line-height:0;}
-  .hp-row .hicon .svgicon{width:18px; height:18px;}
-  .hp-bar{flex:1; height:11px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden; position:relative; box-shadow:inset 0 2px 3px rgba(0,0,0,.35);}
-  .hp-bar i{position:absolute; top:0; bottom:0; width:2px; background:rgba(0,0,0,.35); z-index:2;}
+  .hp-row .hicon .svgicon{width:22px; height:22px;}
+  .hp-bar{flex:1; height:16px; background:rgba(0,0,0,.5); border:2px solid rgba(0,0,0,.55); border-radius:999px; overflow:hidden; position:relative; box-shadow:inset 0 2px 4px rgba(0,0,0,.5);}
+  .hp-bar i{position:absolute; top:0; bottom:0; width:3px; background:rgba(0,0,0,.45); z-index:2;}
   .hp-bar i:nth-of-type(1){left:25%;}
   .hp-bar i:nth-of-type(2){left:50%;}
   .hp-bar i:nth-of-type(3){left:75%;}
-  .hp-fill{height:100%; width:100%; background:var(--ember); border-radius:999px; transition:width .15s ease; position:relative; overflow:hidden; transform-origin:left center; will-change:transform;}
+  .hp-ghost{position:absolute; inset:0; background:rgba(255,255,255,.55); border-radius:999px; transform-origin:left center; transition:transform .9s ease .2s; will-change:transform;}
+  .hp-fill{height:100%; width:100%; background:var(--ember); border-radius:999px; transition:width .15s ease; position:relative; z-index:1; overflow:hidden; transform-origin:left center; will-change:transform;}
   .hp-fill::after{content:""; position:absolute; left:0; right:0; top:1px; height:38%; background:rgba(255,255,255,.28); border-radius:999px;}
-  .hp-text{font-family:'Bungee',cursive; font-size:12px; color:#fff; min-width:76px; text-align:right;}
+  .hp-text{font-family:'Bungee',cursive; font-size:14px; color:#fff; min-width:78px; text-align:right; text-shadow:2px 0 0 rgba(0,0,0,.45),-2px 0 0 rgba(0,0,0,.45),0 2px 0 rgba(0,0,0,.45),0 -2px 0 rgba(0,0,0,.45);}
   .level-row{display:flex; align-items:center; gap:8px;}
-  .level-badge{background:var(--cyan); color:#06323d; font-family:'Bungee',cursive; font-size:11px; padding:2px 8px; border-radius:999px;}
+  .level-badge{background:var(--cyan); color:#06323d; font-family:'Bungee',cursive; font-size:12px; padding:3px 10px; border-radius:999px; border:2px solid rgba(0,0,0,.3);}
   .xp-text{font-size:11px; font-weight:900; color:var(--cyan); min-width:56px; text-align:right;}
-  .xp-bar{flex:1; height:9px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden;}
+  .xp-bar{flex:1; height:11px; background:rgba(0,0,0,.5); border:2px solid rgba(0,0,0,.4); border-radius:999px; overflow:hidden;}
   .xp-fill{height:100%; width:100%; transform:scaleX(0); background:var(--cyan); border-radius:999px; box-shadow:0 0 8px rgba(103,232,249,.8); transition:transform .2s ease; transform-origin:left center; will-change:transform;}
   .hud-tc{top:10px; left:50%; transform:translateX(-50%); text-align:center;}
-  .timer-plate{display:flex; align-items:center; gap:9px; background:rgba(8,14,10,.72); border:2px solid rgba(255,255,255,.13); border-radius:999px; padding:7px 20px 7px 13px;  box-shadow:0 6px 18px rgba(0,0,0,.35);}
+  .wave-plate{display:flex; align-items:center; justify-content:center; gap:10px; font-family:'Bungee',cursive; font-size:clamp(22px,3.4vw,32px); letter-spacing:.04em; color:#fff; line-height:1; text-shadow:3px 0 0 rgba(0,0,0,.5),-3px 0 0 rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.5),0 -3px 0 rgba(0,0,0,.5),0 6px 0 rgba(0,0,0,.35),0 0 22px rgba(255,90,77,.35);}
+  .wave-plate .svgicon{width:30px; height:30px;}
+  .tc-row{display:flex; align-items:center; justify-content:center; gap:8px; margin-top:7px;}
+  .timer-plate{display:flex; align-items:center; gap:8px; background:rgba(8,14,10,.8); border:3px solid rgba(255,255,255,.16); border-radius:999px; padding:5px 16px 5px 11px; box-shadow:0 6px 18px rgba(0,0,0,.4);}
   .timer-plate .ticon{display:flex; line-height:0;}
-  .timer-plate .ticon .svgicon{width:20px; height:20px;}
-  .timer{font-family:'Bungee',cursive; font-size:clamp(19px,3vw,27px); color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.45), 0 0 18px rgba(255,154,60,.35); line-height:1;}
-  .diff-pill{margin-top:6px; display:inline-block; background:rgba(8,14,10,.72); border:2px solid rgba(255,90,77,.4); color:#ffb3ab; font-family:'Bungee',cursive; font-size:10px; letter-spacing:.16em; border-radius:999px; padding:4px 12px; }
+  .timer-plate .ticon .svgicon{width:17px; height:17px;}
+  .timer{font-family:'Bungee',cursive; font-size:clamp(15px,2.4vw,20px); color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.45), 0 0 18px rgba(255,154,60,.35); line-height:1;}
+  .diff-pill{display:inline-flex; align-items:center; background:rgba(8,14,10,.8); border:3px solid rgba(255,90,77,.45); color:#ffb3ab; font-family:'Bungee',cursive; font-size:11px; letter-spacing:.14em; border-radius:999px; padding:6px 13px; box-shadow:0 6px 18px rgba(0,0,0,.4);}
   .hud-tr{top:12px; right:12px; display:flex; flex-direction:column; align-items:flex-end; gap:7px;}
-  .kills-pill{display:flex; align-items:center; gap:7px; background:rgba(8,14,10,.72); border:2px solid rgba(255,255,255,.14); border-radius:999px; padding:6px 13px; font-family:'Bungee',cursive; font-size:13px; color:#fff; }
-  .kills-pill .svgicon{width:17px; height:17px;}
+  .kills-pill{display:flex; align-items:center; gap:7px; background:rgba(8,14,10,.82); border:3px solid rgba(255,255,255,.16); border-radius:999px; padding:7px 15px; font-family:'Bungee',cursive; font-size:15px; color:#fff; box-shadow:0 6px 18px rgba(0,0,0,.4);}
+  .kills-pill .svgicon{width:19px; height:19px;}
+  .gem-pill{display:flex; align-items:center; gap:7px; background:rgba(8,14,10,.82); border:3px solid rgba(103,232,249,.4); border-radius:999px; padding:7px 15px; font-family:'Bungee',cursive; font-size:15px; color:var(--cyan); box-shadow:0 6px 18px rgba(0,0,0,.4);}
+  .gem-pill .svgicon{width:19px; height:19px;}
+  @media (max-width:560px){
+    .player-plate{min-width:0; padding:7px 11px 7px 7px; gap:8px;}
+    .avatar-disc{width:40px; height:40px;}
+    .avatar-disc .svgicon{width:24px; height:24px;}
+    .plate-bars{min-width:152px;}
+    .hp-bar{height:13px;}
+    .hp-text{font-size:11.5px; min-width:60px;}
+    .wave-plate{font-size:21px;}
+    .wave-plate .svgicon{width:23px; height:23px;}
+    .hud-tc{top:72px;}
+    .boss-bar{top:126px;}
+    #minimap{width:104px; height:76px;}
+    .kills-pill,.gem-pill{font-size:12.5px; padding:5px 11px;}
+  }
   .room-pill{display:flex; align-items:center; gap:7px; background:rgba(8,14,10,.72); border:2px solid rgba(255,209,102,.35); border-radius:999px; padding:6px 13px; font-family:'Bungee',cursive; font-size:12px; letter-spacing:.14em; color:var(--gold);  cursor:pointer;}
   .room-pill:hover{border-color:var(--gold);}
   .lb-row{display:flex; align-items:center; gap:10px; padding:8px 12px; border:1.5px solid rgba(255,255,255,.10); border-radius:12px; background:rgba(255,255,255,.04); margin-bottom:7px; text-align:left;}
@@ -291,17 +302,17 @@
   .room-pill .svgicon{width:15px; height:15px; color:var(--cyan);}
   .hud-btns{display:flex; gap:7px; pointer-events:auto;}
   .hud-btn{
-    width:38px; height:38px; border-radius:50%; border:2px solid rgba(255,255,255,.18); background:rgba(10,18,13,.8);
+    width:42px; height:42px; border-radius:14px; border:3px solid rgba(255,255,255,.18); background:rgba(10,18,13,.85);
     cursor:pointer; display:flex; align-items:center; justify-content:center;
-    color:#cfe0d2; transition:color .12s, border-color .12s, background .12s;
+    color:#cfe0d2; transition:color .12s, border-color .12s, background .12s; box-shadow:0 6px 16px rgba(0,0,0,.4);
   }
   .hud-btn:hover{color:var(--ember); border-color:rgba(255,154,60,.6);}
-  .hud-btn .svgicon{width:18px; height:18px;}
-  #minimap{width:148px; height:104px; border:2px solid rgba(255,255,255,.16); border-radius:10px; background:rgba(8,14,10,.75); box-shadow:0 6px 16px rgba(0,0,0,.35);}
+  .hud-btn .svgicon{width:19px; height:19px;}
+  #minimap{width:156px; height:110px; border:3px solid rgba(255,255,255,.2); border-radius:14px; background:rgba(8,14,10,.8); box-shadow:0 6px 16px rgba(0,0,0,.4);}
   .dash-meter{
     position:absolute; left:12px; bottom:12px; z-index:20; pointer-events:none;
-    background:rgba(8,14,10,.74); border:2px solid rgba(255,255,255,.13); border-radius:999px; padding:6px 16px 6px 7px;
-    display:flex; align-items:center; gap:10px;  box-shadow:0 6px 18px rgba(0,0,0,.35);
+    background:rgba(8,14,10,.82); border:3px solid rgba(255,255,255,.16); border-radius:999px; padding:7px 18px 7px 8px;
+    display:flex; align-items:center; gap:10px; box-shadow:0 6px 18px rgba(0,0,0,.4);
   }
   .dash-ring{position:relative; width:48px; height:48px; flex:0 0 auto;}
   .dash-svg{width:48px; height:48px; transform:rotate(-90deg);}
@@ -312,8 +323,8 @@
   .dash-meter .dicon{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; line-height:0;}
   .dash-meter .dicon .svgicon{width:23px; height:23px;}
   .dash-meter .dwrap{flex:1;}
-  .dash-meter .dl{font-family:'Bungee',cursive; font-size:10px; letter-spacing:.12em; color:var(--muted); display:flex; justify-content:space-between; gap:10px;}
-  .dash-meter .dl b{color:var(--ember);}
+  .dash-meter .dl{font-family:'Bungee',cursive; font-size:11px; letter-spacing:.12em; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  .dash-meter .dl b{color:#2a1400; background:var(--ember); border-radius:999px; padding:2px 9px; font-size:10px; border:2px solid rgba(0,0,0,.3);}
   .dash-bar{height:8px; background:rgba(255,255,255,.12); border-radius:999px; margin-top:5px; overflow:hidden;}
   .dash-fill{height:100%; width:100%; background:var(--ember); border-radius:999px;}
   .dash-fill.cd{background:#5b6b60;}
@@ -337,14 +348,14 @@
   .boost-all{width:100%; margin-top:8px;}
   @media (max-width:560px){ .boost-grid{grid-template-columns:1fr;} }
   .build-slot{
-    width:44px; height:44px; border-radius:12px; background:rgba(8,14,10,.74);
-    border:2px solid rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center;
-    position:relative;  box-shadow:0 5px 14px rgba(0,0,0,.3);
+    width:52px; height:52px; border-radius:16px; background:rgba(8,14,10,.82);
+    border:3px solid rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center;
+    position:relative; box-shadow:0 6px 16px rgba(0,0,0,.4);
   }
-  .build-slot .svgicon{width:26px; height:26px;}
+  .build-slot .svgicon{width:30px; height:30px;}
   .build-slot .blvl{
-    position:absolute; right:-5px; bottom:-5px; background:var(--ember); color:#2a1400;
-    font-family:'Bungee',cursive; font-size:10px; border-radius:999px; padding:1px 6px; border:1.5px solid #0a0f0c;
+    position:absolute; right:-6px; bottom:-6px; background:var(--ember); color:#2a1400;
+    font-family:'Bungee',cursive; font-size:11px; border-radius:999px; padding:2px 7px; border:2px solid #0a0f0c;
   }
   .banner{
     position:absolute; top:24%; left:50%; transform:translate(-50%,-50%) scale(.9); z-index:30;
@@ -362,12 +373,12 @@
   .toast.out{opacity:0; transition:opacity .4s;}
   @keyframes toastIn{from{transform:translateY(16px) scale(.9); opacity:0;}to{transform:none; opacity:1;}}
   .boss-bar{
-    position:absolute; top:68px; left:50%; transform:translateX(-50%); z-index:22;
-    width:min(520px,62%); background:rgba(8,14,10,.78); border:2px solid rgba(255,90,77,.45);
-    border-radius:14px; padding:8px 16px 10px;  pointer-events:none;
+    position:absolute; top:96px; left:50%; transform:translateX(-50%); z-index:22;
+    width:min(560px,64%); background:rgba(8,14,10,.85); border:3px solid rgba(255,90,77,.55);
+    border-radius:16px; padding:9px 18px 11px; pointer-events:none; box-shadow:0 8px 22px rgba(0,0,0,.45);
   }
-  .boss-name{font-family:'Bungee',cursive; font-size:12px; letter-spacing:.18em; color:#ffb3ab; text-align:center; margin-bottom:6px;}
-  .boss-track{height:12px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden;}
+  .boss-name{font-family:'Bungee',cursive; font-size:13px; letter-spacing:.18em; color:#ffb3ab; text-align:center; margin-bottom:7px; text-shadow:2px 0 0 rgba(0,0,0,.4),-2px 0 0 rgba(0,0,0,.4),0 2px 0 rgba(0,0,0,.4);}
+  .boss-track{height:15px; background:rgba(0,0,0,.5); border:2px solid rgba(0,0,0,.5); border-radius:999px; overflow:hidden;}
   .boss-fill{height:100%; width:100%; background:#ff5a4d; border-radius:999px; transition:transform .15s ease; transform-origin:left center; will-change:transform;}
   .dash-touch{
     position:absolute; right:16px; bottom:16px; z-index:25; width:72px; height:72px; border-radius:50%;
@@ -375,6 +386,7 @@
     font-family:'Bungee',cursive; font-size:11px; cursor:pointer; display:none; align-items:center; justify-content:center; flex-direction:column; gap:1px;
   }
   .dash-touch .svgicon{width:26px; height:26px;}
+  .dash-touch.cd{opacity:.45; filter:grayscale(.5);}
   @media (pointer:coarse){ .dash-touch{display:flex;} }
 
   /* overlays */
@@ -815,7 +827,7 @@
   </header>
   <div class="featured-row">
     <span class="featured-tag">Featured game</span>
-    <span class="featured-name">Emberfall <span>— survive the waves, solo or co-op. Free in your browser, no downloads.</span></span>
+    <span class="featured-name">Emberfall <span>— survive the waves, solo or multiplayer. Free in your browser, no downloads.</span></span>
   </div>
   <div class="layout" id="game-player">
   <div class="game-column">
@@ -826,11 +838,12 @@
     <div class="lowhp" id="lowHp"></div>
 
     <div class="hud hud-tl" id="hudTl" style="display:none;">
-      <div class="player-plate">
+      <div class="player-plate" id="playerPlate">
         <div class="avatar-disc"><span data-icon="flame"></span></div>
         <div class="plate-bars">
           <div class="hp-row">
-            <div class="hp-bar"><div class="hp-fill" id="hpFill"></div><i></i><i></i><i></i></div>
+            <div class="hicon"><span data-icon="heart"></span></div>
+            <div class="hp-bar"><div class="hp-ghost" id="hpGhost"></div><div class="hp-fill" id="hpFill"></div><i></i><i></i><i></i></div>
             <span class="hp-text" id="hpText">100</span>
           </div>
           <div class="level-row">
@@ -843,8 +856,11 @@
     </div>
 
     <div class="hud hud-tc" id="hudTc" style="display:none;">
-      <div class="timer-plate"><span class="ticon" data-icon="clock"></span><div class="timer" id="timerVal">0:00</div></div>
-      <div class="diff-pill" id="diffPill">TIER 1 · WAVE 0</div>
+      <div class="wave-plate"><span data-icon="skull"></span><span id="waveVal">WAVE 1</span></div>
+      <div class="tc-row">
+        <div class="timer-plate"><span class="ticon" data-icon="clock"></span><div class="timer" id="timerVal">0:00</div></div>
+        <div class="diff-pill" id="diffPill">TIER 1 · WAVE 0</div>
+      </div>
     </div>
 
     <div class="hud hud-tr" id="hudTr" style="display:none;">
@@ -852,6 +868,7 @@
         <button class="hud-btn" id="pauseBtn" title="Pause (P)" aria-label="Pause"><span data-icon="pause"></span></button>
       </div>
       <div class="kills-pill"><span data-icon="skull"></span><span id="killsVal">0</span></div>
+      <div class="gem-pill"><span data-icon="gem"></span><span id="runStardustVal">0</span></div>
       <canvas id="minimap" width="296" height="208"></canvas>
       <button class="room-pill" id="roomPill" style="display:none;" title="Copy room code"><span data-icon="globe"></span><span id="roomPillText"></span></button>
     </div>
@@ -893,7 +910,7 @@
         <button class="menu-item primary" id="playBtn"><span class="mi-arrow">▶</span><span class="mi-label">PLAY</span></button>
         <div class="menu-tiles">
           <button class="menu-tile" id="armoryBtn" title="Shop" aria-label="Shop"><span class="mi-ico" data-icon="gem"></span><span class="mi-tlabel">Shop</span><span class="mi-badge" id="menuStardust">0</span></button>
-          <button class="menu-tile" id="coopToggle" title="Co-op" aria-label="Co-op"><span class="mi-ico" data-icon="globe"></span><span class="mi-tlabel">Co-op</span></button>
+          <button class="menu-tile" id="coopToggle" title="Multiplayer" aria-label="Multiplayer"><span class="mi-ico" data-icon="globe"></span><span class="mi-tlabel">Multiplayer</span></button>
           <button class="menu-tile" id="leaderBtn" title="Ranking" aria-label="Ranking"><span class="mi-ico" data-icon="trophy"></span><span class="mi-tlabel">Ranking</span></button>
           <button class="menu-tile" id="menuSettingsBtn" title="Settings" aria-label="Settings"><span class="mi-ico" data-icon="gear"></span><span class="mi-tlabel">Settings</span></button>
         </div>
@@ -902,11 +919,11 @@
     </div>
     </div>
 
-    <!-- CO-OP -->
+    <!-- MULTIPLAYER -->
     <div class="overlay hidden scroll" id="coopOverlay">
     <div class="screen-panel">
       <div class="kicker">Play together</div>
-      <h2>CO-OP</h2>
+      <h2>MULTIPLAYER</h2>
       <p class="sub">Host a private room, share the link, or drop into a public game.</p>
       <div class="mp-box">
         <div class="mp-row">
@@ -1064,7 +1081,7 @@
     <div class="gicon">EF</div>
     <div class="gtitles">
       <div class="gtitle">Emberfall</div>
-      <div class="gsub">by Nishant Dahal · Wave survival · Solo &amp; Co-op</div>
+      <div class="gsub">by Nishant Dahal · Wave survival · Solo &amp; Multiplayer</div>
     </div>
     <div class="rate-group" role="group" aria-label="Rate this game">
       <button class="rate-btn" id="likeBtn" aria-pressed="false"><span data-icon="thumbsUp"></span><span id="likeCount">0</span></button>
@@ -1098,7 +1115,7 @@
       <h2>About Emberfall</h2>
       <p>Emberfall is a fast wave-survival game about keeping the last little flame alive in a hungry forest. Shadows rush in from every side — your flames attack on their own, so your job is positioning, collecting starlight diamonds, drafting boons, and surviving longer every run. Play solo, or invite a friend with a link or code and burn back the dark together. Permanent upgrades in the Shop make every next run stronger.</p>
       <div class="site-badges">
-        <span class="site-badge">Action</span><span class="site-badge">Survival</span><span class="site-badge">Co-op</span><span class="site-badge">Waves</span><span class="site-badge">Desktop &amp; Mobile</span>
+        <span class="site-badge">Action</span><span class="site-badge">Survival</span><span class="site-badge">Multiplayer</span><span class="site-badge">Waves</span><span class="site-badge">Desktop &amp; Mobile</span>
       </div>
     </section>
 
@@ -1112,7 +1129,7 @@
       <div class="feat-grid">
         <div class="feat-card"><b>No downloads</b><span>Every game runs right in your browser. Click and play in seconds.</span></div>
         <div class="feat-card"><b>Free to play</b><span>Free to play. Optional rewarded ads are only for taking all 3 boons and revives.</span></div>
-        <div class="feat-card"><b>Play with friends</b><span>Share a link or room code and survive waves together in Emberfall co-op.</span></div>
+        <div class="feat-card"><b>Play with friends</b><span>Share a link or room code and survive waves together in Emberfall multiplayer.</span></div>
         <div class="feat-card"><b>Progress saves here</b><span>Upgrades, rankings and ratings stay on this device — no account needed.</span></div>
       </div>
     </section>
@@ -1132,7 +1149,7 @@
         <button class="portal-chip on" data-cat="all">All games</button>
         <button class="portal-chip" data-cat="action">Action</button>
         <button class="portal-chip" data-cat="survival">Survival</button>
-        <button class="portal-chip" data-cat="coop">Co-op</button>
+        <button class="portal-chip" data-cat="coop">Multiplayer</button>
         <button class="portal-chip" data-cat="puzzle">Puzzle</button>
         <button class="portal-chip" data-cat="racing">Racing</button>
         <button class="portal-chip" data-cat="strategy">Strategy</button>
@@ -1159,7 +1176,7 @@
   "use strict";
 
   // ================= constants =================
-  const VIEW_W = 900, VIEW_H = 560;
+  let VIEW_W = 900, VIEW_H = 560; // width adapts to screen aspect in fitCanvas (height fixed at 560 world units)
   const WORLD = { w: 2400, h: 1700 };
   // Deliberate pacing: a real opening minute (not a trickle), pressure builds over ~6 minutes.
   const TUNING = {
@@ -1179,13 +1196,21 @@
   let DPR = 1;
   function fitCanvas() {
     const cw = canvas.clientWidth || VIEW_W;
+    const ch = canvas.clientHeight || VIEW_H;
     DPR = Math.min(window.devicePixelRatio || 1, 1.25);
+    // Aspect-adaptive view: world height stays 560 units, width follows the
+    // screen aspect (clamped) so portrait phones zoom in instead of showing
+    // a tiny letterboxed strip where the flame and HP bars vanish.
+    const aspect = ch > 0 ? cw / ch : 900 / 560;
+    VIEW_W = Math.round(Math.max(300, Math.min(1150, 560 * aspect)));
+    VIEW_H = 560;
     canvas.width = Math.max(320, Math.round(cw * DPR));
-    canvas.height = Math.round(canvas.width * VIEW_H / VIEW_W);
-    document.documentElement.style.setProperty('--ui-scale', Math.max(0.62, Math.min(1, cw / VIEW_W)).toFixed(3));
+    canvas.height = Math.max(200, Math.round(ch * DPR));
+    document.documentElement.style.setProperty('--ui-scale', Math.max(0.62, Math.min(1, Math.min(cw / 900, ch / 560))).toFixed(3));
   }
   fitCanvas();
   window.addEventListener('resize', fitCanvas);
+  window.addEventListener('load', fitCanvas); // layout may settle after first paint (fonts/iframe)
 
   const $ = id => document.getElementById(id);
   const rand = (a,b) => a + Math.random()*(b-a);
@@ -1245,12 +1270,12 @@
   let siteRating = { like:0, dislike:0, mine:'' };
   const RATING_KEY = 'emberfallRatingV1';
   const SITE_GAMES = [
-    { name:'Emberfall', tag:'Wave survival · Solo & Co-op', href:'#game-player', grad:'linear-gradient(160deg,#3a2a12,#7a3c00)', live:true, cats:['action','survival','coop'] },
+    { name:'Emberfall', tag:'Wave survival · Solo & Multiplayer', href:'#game-player', grad:'linear-gradient(160deg,#3a2a12,#7a3c00)', live:true, cats:['action','survival','coop'] },
     { name:'Pixel Drift', tag:'Racing · Coming soon', href:'', grad:'linear-gradient(160deg,#173a2e,#0e5a43)', live:false, cats:['racing','action'] },
     { name:'Brain Blocks', tag:'Puzzle · Coming soon', href:'', grad:'linear-gradient(160deg,#2e2a4a,#4a3a7a)', live:false, cats:['puzzle','strategy'] },
     { name:'Tower Tactics', tag:'Strategy · Coming soon', href:'', grad:'linear-gradient(160deg,#4a1f2e,#7a2340)', live:false, cats:['strategy','action'] },
     { name:'Zombie Yard', tag:'Action · Coming soon', href:'', grad:'linear-gradient(160deg,#3a3a12,#5a6b00)', live:false, cats:['action','survival'] },
-    { name:'Duo Dash', tag:'Co-op · Coming soon', href:'', grad:'linear-gradient(160deg,#123243,#0e6b8a)', live:false, cats:['coop','racing'] }
+    { name:'Duo Dash', tag:'Multiplayer · Coming soon', href:'', grad:'linear-gradient(160deg,#123243,#0e6b8a)', live:false, cats:['coop','racing'] }
   ];
   let siteCat = 'all';
   let muted = false;
@@ -1687,7 +1712,8 @@
     { urls:'stun:stun.l.google.com:19302' },
     { urls:'stun:stun1.l.google.com:19302' },
     { urls:'stun:stun.cloudflare.com:3478' },
-    { urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'], username:'peerjs', credential:'peerjsp' }
+    { urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'], username:'peerjs', credential:'peerjsp' },
+    { urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'], username:'openrelayproject', credential:'openrelayproject' }
   ], sdpSemantics:'unified-plan' } };
   let preGuestPeer = null, preGuestOpen = false;
   let preHostPeer = null, preHostOpen = false, preHostCode = '', hostWanted = false;
@@ -3976,17 +4002,17 @@
       ctx.fill(); ctx.stroke();
     }
     ctx.restore();
-    // hp bar
-    if (e.hp < e.maxHp) {
-      const w = Math.max(30, e.r*1.7);
-      ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.fillRect(e.x - w/2, e.y - e.r - 13, w, 5);
+    // hp bar (always on elites/boss, otherwise once damaged)
+    if (e.hp < e.maxHp || e.elite || e.type === 'boss') {
+      const w = Math.max(36, e.r*1.8);
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillRect(e.x - w/2 - 1, e.y - e.r - 15, w + 2, 8);
       ctx.fillStyle = e.elite ? '#ffd166' : '#ff5a4d';
-      ctx.fillRect(e.x - w/2, e.y - e.r - 13, w * clamp(e.hp/e.maxHp, 0, 1), 5);
+      ctx.fillRect(e.x - w/2, e.y - e.r - 14, w * clamp(e.hp/e.maxHp, 0, 1), 6);
     }
   }
 
-  function drawPlayerShape(px, py, alpha, ghost, cols) {
+  function drawPlayerShape(px, py, alpha, ghost, cols, isLocal) {
     const spd = Math.hypot(player.vx, player.vy);
     const wag = Math.sin((player.animT || 0) * 9) * 2.4;
     const tilt = clamp(player.vx * 0.00035, -0.16, 0.16);
@@ -3998,7 +4024,24 @@
     // shadow
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath(); ctx.ellipse(0, 15, 15, 5.5, 0, 0, Math.PI*2); ctx.fill();
+    // warm ground glow so every flame reads instantly on small screens
+    if (!ghost) {
+      ctx.fillStyle = (cols && cols.outer) || '#ff9a3c';
+      ctx.globalAlpha = alpha * 0.30;
+      ctx.beginPath(); ctx.ellipse(0, 13, 24, 9, 0, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = alpha;
+    }
     drawFlame(0, 0, 21, tilt, wag, cols);
+    // bobbing marker over YOUR flame so you never lose yourself in a crowd
+    if (isLocal && !ghost) {
+      const bob = Math.sin((player.animT || 0) * 6) * 3;
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-8, -42 + bob); ctx.lineTo(8, -42 + bob); ctx.lineTo(0, -33 + bob);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
     if (!ghost) {
       // face
       ctx.fillStyle = '#3a1c00';
@@ -4277,8 +4320,8 @@
 
     // player ghosts then player
     for (const g of player.ghosts) drawPlayerShape(g.x, g.y, (g.life/g.maxLife)*0.4, true);
-    if (player.alive && state !== 'over') drawPlayerShape(player.x, player.y, player.downed ? 0.35 : 1, false, FLAME_COLORS[player.netIndex || 0]);
-    // partner flames (co-op)
+    if (player.alive && state !== 'over') drawPlayerShape(player.x, player.y, player.downed ? 0.35 : 1, false, FLAME_COLORS[player.netIndex || 0], true);
+    // partner flames (multiplayer)
     for (const r of remotes) {
       if (!r.alive) continue;
       drawPlayerShape(r.x, r.y, r.downed ? 0.35 : 1, false, FLAME_COLORS[r.netIndex || 1]);
@@ -4612,20 +4655,30 @@
     if (!force && nowMs - hudLastMs < 66) return;
     hudLastMs = nowMs;
     setText('hpText', Math.ceil(player.hp) + ' / ' + S.maxHp);
-    $('hpFill').style.transform = 'scaleX(' + clamp(player.hp / S.maxHp, 0, 1).toFixed(3) + ')';
+    const hpScale = clamp(player.hp / S.maxHp, 0, 1).toFixed(3);
+    $('hpFill').style.transform = 'scaleX(' + hpScale + ')';
+    const hpGhostEl = $('hpGhost');
+    if (hpGhostEl) hpGhostEl.style.transform = 'scaleX(' + hpScale + ')'; // CSS transition lags it behind = damage ghost bar
     const hpFrac = player.hp / S.maxHp;
     const hpColor = hpFrac <= 0.3 ? '#ff5a4d' : hpFrac <= 0.6 ? '#ffb020' : '#7dd87d';
     if (hudCache.hpColor !== hpColor) { hudCache.hpColor = hpColor; $('hpFill').style.background = hpColor; }
+    const plateEl = $('playerPlate');
+    if (plateEl) plateEl.classList.toggle('danger', hpFrac <= 0.3 && state === 'playing');
     setText('levelVal', level + '');
     $('xpFill').style.transform = 'scaleX(' + clamp(xp / xpNextVal, 0, 1).toFixed(3) + ')';
     setText('xpText', Math.floor(xp) + '/' + xpNextVal);
     setText('timerVal', fmtTime(elapsed));
-    setText('diffPill', 'TIER ' + diffTier + ' · WAVE ' + waveNum);
+    setText('waveVal', 'WAVE ' + Math.max(1, waveNum));
+    const leftCount = waveActive ? enemies.length + waveQueue.length : 0;
+    setText('diffPill', 'TIER ' + diffTier + ' · ' + (leftCount > 0 ? leftCount + ' LEFT' : 'CLEAR'));
     setText('killsVal', kills + '');
+    setText('runStardustVal', fmt(runStardust));
     const ready = player.dashCdT <= 0;
     const frac = ready ? 1 : 1 - player.dashCdT / S.dashCdMax;
     const dp = $('dashProg');
     if (dp) { dp.style.strokeDashoffset = (138.2 * (1 - frac)).toFixed(1); dp.classList.toggle('cd', !ready); }
+    const dtEl = $('dashTouch');
+    if (dtEl) dtEl.classList.toggle('cd', !ready);
     $('lowHp').classList.toggle('on', state === 'playing' && !settings.reduceFlash && player.hp / S.maxHp <= 0.3);
     if (state === 'paused') syncBoostButtons();
     updateBossBar();
@@ -4728,7 +4781,16 @@
   // (optionally &slot=N for public). Opening one pre-fills the join form.
   function inviteLinkFor(label, slot) {
     if (!label) return '';
-    const base = location.origin === 'null' ? location.href.split(/[?#]/)[0] : location.origin + location.pathname;
+    // Point invites at the site root page (it forwards ?room= into the game
+    // iframe) so guests land on the polished player page, not the raw game file.
+    let base;
+    if (location.origin === 'null') {
+      base = location.href.split(/[?#]/)[0];
+    } else {
+      const gi = location.pathname.indexOf('/games/emberfall/');
+      const rootPath = gi >= 0 ? location.pathname.slice(0, gi) + '/' : location.pathname;
+      base = location.origin + rootPath;
+    }
     if (label.indexOf('PUBLIC') === 0) {
       const n = slot || publicSlot || 1;
       return base + '?room=PUBLIC&slot=' + n;
@@ -4748,7 +4810,7 @@
   // Room label + PLAY sub-label + HUD room pill stay in sync with net state.
   function updateRoomUI() {
     const sub = $('playSub');
-    if (sub) sub.textContent = netRole === 'host' ? 'Start co-op run' : 'Solo run';
+    if (sub) sub.textContent = netRole === 'host' ? 'Start multiplayer run' : 'Solo run';
     const pill = $('roomPill');
     if (pill) {
       const show = netRole !== 'solo' && roomLabel;
@@ -4971,9 +5033,25 @@
       netConn.on('data', handleGuestData);
       netConn.on('close', guestLost);
       netConn.on('error', () => guestLost());
+      netConn.on('iceStateChanged', st => {
+        if ((st === 'failed' || st === 'disconnected') && !myNetId) setMpStatus('Connection to room ' + code + ' failed (network). Tap JOIN to retry.');
+      });
+      // Phones on carrier NAT can leave this hanging forever with no error
+      // event: if the host never welcomes us, fail loudly so JOIN can retry.
+      setTimeout(() => {
+        if (myNetId || netRole !== 'guest') return;
+        try { netConn.close(); } catch(e) {}
+        try { guestPeer.destroy(); } catch(e) {}
+        guestPeer = null;
+        netRole = 'solo'; roomLabel = '';
+        setMpStatus('Could not reach room ' + code + '. Check the code, make sure the host still has the room open, then tap JOIN again.');
+        updateRoomUI();
+        prewarmGuestPeer();
+      }, 15000);
     };
     if (taken.open) beginConnect();
     else guestPeer.on('open', beginConnect);
+    guestPeer.on('disconnected', () => { try { guestPeer.reconnect(); } catch(e) {} });
     guestPeer.on('error', err => {
       console.warn('peer error', err);
       if (err && err.type === 'peer-unavailable') { netRole = 'solo'; roomLabel = ''; setMpStatus('No room found with code ' + code + '. Check the code and try again.'); updateRoomUI(); }
@@ -5210,7 +5288,7 @@
   document.addEventListener('pointerdown', ensureAudio);
 
   // Invite links (?room=CODE or ?room=PUBLIC&slot=N): open the dedicated
-  // co-op screen with the join form ready so one JOIN click puts the guest in
+  // multiplayer screen with the join form ready so one JOIN click puts the guest in
   // the room. We never auto-join — the visitor explicitly taps JOIN.
   function applyInviteLink() {
     try {
