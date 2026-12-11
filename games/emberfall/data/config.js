@@ -60,7 +60,7 @@ window.EMBERFALL_CONFIG = {
     // '' = PeerJS public broker. After deploying ../signal-worker/, set this to
     // its hostname (e.g. 'emberfall-signal.<account>.workers.dev') to use your
     // own signaling server instead of the public broker.
-    signalHost: '',
+    signalHost: 'emberfall-signal.nishantdahal18.workers.dev',
     signalPath: '/',
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },

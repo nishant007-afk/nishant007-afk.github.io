@@ -6,6 +6,6 @@ compatibility_date = "2024-11-01"
 name = "SIGNAL"
 class_name = "SignalHub"
 
-[migrations]
+[[migrations]]
 tag = "v1"
 new_sqlite_classes = ["SignalHub"]
