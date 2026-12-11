@@ -205,6 +205,9 @@
     transition:opacity .25s, transform .25s; white-space:nowrap;
   }
   .banner.on{opacity:1; transform:translate(-50%,-50%) scale(1);}
+  .banner.clear{color:#a7f3a0; font-size:clamp(20px,4.2vw,38px); text-shadow:0 3px 0 rgba(0,0,0,.5), 0 0 28px rgba(125,216,125,.55);}
+  .banner.clear.on{animation:bannerPop .5s ease both;}
+  @keyframes bannerPop{0%{transform:translate(-50%,-50%) scale(.6);}60%{transform:translate(-50%,-50%) scale(1.12);}100%{transform:translate(-50%,-50%) scale(1);}}
   #toasts{position:fixed; left:50%; bottom:84px; transform:translateX(-50%); z-index:999; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; width:max-content; max-width:92vw;}
   .toast{
     background:#16241b; color:#f5eedd; border:2px solid rgba(255,180,90,.35); font-weight:800; font-size:13.5px;
@@ -243,7 +246,7 @@
     backdrop-filter:blur(10px);
   }
   .overlay.scroll .screen-panel{margin:auto;}
-  .screen-panel.draft-panel{background:transparent; border:none; box-shadow:none; backdrop-filter:none; padding:0; width:auto;}
+  .screen-panel.draft-panel{background:transparent; border:none; box-shadow:none; backdrop-filter:none; padding:0 0 14px; width:auto;}
   .screen-panel .stats-row{margin-top:14px;}
   #pauseOverlay .btn-row{flex-direction:column; align-items:center; gap:9px;}
   #pauseOverlay .btn-row .big-btn, #pauseOverlay .btn-row .ghost-btn{margin-top:0; width:min(260px,80vw);}
@@ -391,7 +394,7 @@
     animation:logoGlow 3.4s ease-in-out infinite alternate;
   }
   @keyframes logoGlow{from{text-shadow:0 4px 0 rgba(0,0,0,.45), 0 0 14px rgba(255,154,60,.28);}to{text-shadow:0 4px 0 rgba(0,0,0,.45), 0 0 30px rgba(255,154,60,.5);}}
-  @media (prefers-reduced-motion: reduce){ h1.logo, #rotateOverlay .rot-ico, .draft-card{animation:none !important;} }
+  @media (prefers-reduced-motion: reduce){ h1.logo, #rotateOverlay .rot-ico, .draft-card, .banner.clear{animation:none !important;} }
   h1.logo span{color:var(--ember);}
   h2{font-family:'Bungee',cursive; font-size:clamp(26px,6vw,44px); color:#fff; letter-spacing:.03em; text-shadow:0 4px 0 rgba(0,0,0,.4);}
   .sub{color:#cfe0d2; max-width:540px; margin:13px auto 0; font-size:15px; line-height:1.6; font-weight:600;}
@@ -487,7 +490,7 @@
   .draft-card.cat-utility .dicon{background:rgba(125,216,125,.10); border-color:rgba(125,216,125,.35);}
   .draft-card.cat-survival .dicon{background:rgba(255,176,32,.12); border-color:rgba(255,176,32,.4);}
   .draft-card.taken{opacity:.45;pointer-events:none}
-  .draft-actions{display:flex; flex-direction:column; align-items:center; gap:9px; margin-top:16px;}
+  .draft-actions{display:flex; flex-direction:column; align-items:center; gap:9px; margin-top:16px; padding-bottom:14px;}
   .draft-actions .big-btn{margin-top:0; padding:12px 30px; font-size:14px;}
   .draft-actions .ghost-btn{margin-top:0; padding:8px 18px; font-size:11px;}
   .draft-card{animation:draftIn .38s ease backwards;}
@@ -1513,10 +1516,11 @@
   }
   let preGuestPeer = null, preGuestOpen = false;
   let preHostPeer = null, preHostOpen = false, preHostCode = '', hostWanted = false;
+  function genGuestId() { return 'guest-' + Math.random().toString(36).slice(2, 12); }
   function prewarmGuestPeer() {
     if (typeof Peer === 'undefined' || preGuestPeer) return;
     try {
-      const p = new Peer(undefined, peerOptions());
+      const p = new Peer(genGuestId(), peerOptions());
       preGuestPeer = p;
       p.on('open', () => { if (preGuestPeer === p) preGuestOpen = true; });
       p.on('error', () => { if (preGuestPeer === p) { preGuestPeer = null; preGuestOpen = false; try { p.destroy(); } catch(e) {} } });
@@ -1529,7 +1533,7 @@
       setTimeout(prewarmGuestPeer, 50);
       return { peer: p, open: wasOpen };
     }
-    return { peer: new Peer(undefined, peerOptions()), open: false };
+    return { peer: new Peer(genGuestId(), peerOptions()), open: false };
   }
   function prewarmHostPeer() {
     if (typeof Peer === 'undefined' || preHostPeer) return;
@@ -2277,12 +2281,13 @@
     else toast('Copy this: ' + txt, 5000);
   }
 
-  function showBanner(text) {
+  function showBanner(text, big) {
     const b = $('banner');
     b.textContent = text;
+    b.classList.toggle('clear', !!big);
     b.classList.add('on');
     clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(()=>b.classList.remove('on'), 2100);
+    bannerTimer = setTimeout(() => { b.classList.remove('on'); b.classList.remove('clear'); }, big ? 2600 : 2100);
   }
 
   // ================= combat =================
@@ -3388,8 +3393,10 @@
             }
           } else if (!enemies.length) {
             waveActive = false;
-            runStardust += WAVES_CFG.clearBonusBase + waveNum * WAVES_CFG.clearBonusPerWave;
-            toast('★ Wave ' + waveNum + ' cleared');
+            const clearBonus = WAVES_CFG.clearBonusBase + waveNum * WAVES_CFG.clearBonusPerWave;
+            runStardust += clearBonus;
+            showBanner('★ WAVE ' + waveNum + ' CLEARED · +' + clearBonus + ' ★', true);
+            burst(player.x, player.y, '#ffd166', 30, 320, 0.8, 3.4);
             tone(880, .18, 'sine', .05, 1320);
             waveTimer = WAVES_CFG.breakSeconds;
           }
@@ -4862,7 +4869,7 @@
       // Second attempt: fresh peer, TURN-relay only — the reliable path when
       // either phone sits behind symmetric carrier NAT.
       if (preGuestPeer) { try { preGuestPeer.destroy(); } catch(e) {} preGuestPeer = null; preGuestOpen = false; }
-      guestPeer = new Peer(undefined, peerOptions(true));
+      guestPeer = new Peer(genGuestId(), peerOptions(true));
       taken = { peer: guestPeer, open: false };
     } else {
       taken = takeGuestPeer();

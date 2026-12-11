@@ -8,6 +8,8 @@ export class SignalHub {
     this.ctx = ctx;
   }
 
+
+
   socketsById() {
     const map = new Map();
     for (const ws of this.ctx.getWebSockets()) {
@@ -25,7 +27,13 @@ export class SignalHub {
       return new Response('Emberfall signaling server. Connect a PeerJS client here.', { status: 200 });
     }
     let id = url.searchParams.get('id') || '';
-    if (!id) id = 'p' + Math.random().toString(36).slice(2, 14);
+    // PeerJS clients created without an explicit id connect with id=null and
+    // expect the server to assign one (returned in the OPEN payload), exactly
+    // like the official broker. Without this, every such peer registers as
+    // the literal id "null" and collides with each other.
+    if (!id || id === 'null' || id === 'undefined') {
+      id = 'xxxxxxxxxxxxxxxx'.replace(/x/g, () => '0123456789abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 36)]);
+    }
     const existing = this.socketsById().get(id);
     if (existing) {
       // Same id reconnecting (PeerJS clients auto-reconnect signaling with the
@@ -38,7 +46,7 @@ export class SignalHub {
     const server = pair[1];
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ id });
-    try { server.send(JSON.stringify({ type: 'OPEN' })); } catch (e) {}
+    try { server.send(JSON.stringify({ type: 'OPEN', payload: { id } })); } catch (e) {}
     return new Response(null, { status: 101, webSocket: client });
   }
 
