@@ -388,7 +388,10 @@
   h1.logo{
     font-family:'Bungee',cursive; font-size:clamp(26px,6vw,48px); line-height:.95; color:#fff;
     text-shadow:0 4px 0 rgba(0,0,0,.45), 0 0 18px rgba(255,154,60,.35); letter-spacing:.05em;
+    animation:logoGlow 3.4s ease-in-out infinite alternate;
   }
+  @keyframes logoGlow{from{text-shadow:0 4px 0 rgba(0,0,0,.45), 0 0 14px rgba(255,154,60,.28);}to{text-shadow:0 4px 0 rgba(0,0,0,.45), 0 0 30px rgba(255,154,60,.5);}}
+  @media (prefers-reduced-motion: reduce){ h1.logo, #rotateOverlay .rot-ico, .draft-card{animation:none !important;} }
   h1.logo span{color:var(--ember);}
   h2{font-family:'Bungee',cursive; font-size:clamp(26px,6vw,44px); color:#fff; letter-spacing:.03em; text-shadow:0 4px 0 rgba(0,0,0,.4);}
   .sub{color:#cfe0d2; max-width:540px; margin:13px auto 0; font-size:15px; line-height:1.6; font-weight:600;}
@@ -487,6 +490,10 @@
   .draft-actions{display:flex; flex-direction:column; align-items:center; gap:9px; margin-top:16px;}
   .draft-actions .big-btn{margin-top:0; padding:12px 30px; font-size:14px;}
   .draft-actions .ghost-btn{margin-top:0; padding:8px 18px; font-size:11px;}
+  .draft-card{animation:draftIn .38s ease backwards;}
+  .draft-cards .draft-card:nth-child(2){animation-delay:.07s;}
+  .draft-cards .draft-card:nth-child(3){animation-delay:.14s;}
+  @keyframes draftIn{from{opacity:0; transform:translateY(14px);}to{opacity:1; transform:none;}}
 
   /* shop: calm two-column grid, one clear decision per card */
   .armory-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:10px; width:100%; max-width:680px; margin:20px auto 0; text-align:left;}
@@ -1434,6 +1441,7 @@
   let myNetId = 'host';
   let myIndex = 0;
   let guestRunStarted = false; // true only after the host actually starts a run for us
+  let guestRetried = false; // one auto-reconnect attempt per drop
   let roomCode = '', roomLabel = '';
   let snapT = 0, guestInputT = 0, netCounter = 0;
   // Signaling is pre-connected at page load so HOST/JOIN never wait on the broker
@@ -1441,6 +1449,8 @@
   const PEER_CONFIG = { config: { iceServers: [
     { urls:'stun:stun.l.google.com:19302' },
     { urls:'stun:stun1.l.google.com:19302' },
+    { urls:'stun:stun2.l.google.com:19302' },
+    { urls:'stun:stun3.l.google.com:19302' },
     { urls:'stun:stun.cloudflare.com:3478' },
     { urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'], username:'peerjs', credential:'peerjsp' },
     { urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'], username:'openrelayproject', credential:'openrelayproject' }
@@ -3322,6 +3332,7 @@
             waveActive = false;
             runStardust += WAVES_CFG.clearBonusBase + waveNum * WAVES_CFG.clearBonusPerWave;
             toast('★ Wave ' + waveNum + ' cleared');
+            tone(880, .18, 'sine', .05, 1320);
             waveTimer = WAVES_CFG.breakSeconds;
           }
         } else {
@@ -4648,6 +4659,7 @@
   function handleGuestData(msg) {
     if (!msg || !msg.t) return;
     if (msg.t === 'welcome') {
+      guestRetried = false;
       myNetId = msg.playerId;
       myIndex = msg.index;
       player.netId = myNetId;
@@ -4709,6 +4721,17 @@
     if (state === 'playing') {
       state = 'paused';
       showOverlay('pauseOverlay');
+    }
+    if (!guestRetried) {
+      guestRetried = true;
+      setTimeout(() => {
+        if (netRole !== 'guest') return;
+        try { if (guestPeer) guestPeer.destroy(); } catch(e) {}
+        guestPeer = null; netConn = null;
+        setMpStatus('Reconnecting…');
+        prewarmGuestPeer();
+        setTimeout(() => joinRoom(true), 700);
+      }, 4000);
     }
   }
 
