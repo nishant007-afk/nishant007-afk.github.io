@@ -781,6 +781,8 @@
   /* no visible scrollbars anywhere (scrolling still works via wheel/touch) */
   * { scrollbar-width: none; }
   *::-webkit-scrollbar { display: none; }
+  .overlay.scroll::-webkit-scrollbar, .screen-panel::-webkit-scrollbar, .site-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .overlay.scroll { overflow-x: hidden; }
   /* embedded: the stage frame fills the whole iframe height — no strip below the game */
   body.zoomed .page{height:100%;}
   body.zoomed .layout{flex:1;min-height:0;height:100%;}
@@ -1407,6 +1409,7 @@
   const AD_CONFIG = window.EMBERFALL_CONFIG.ad; // data/config.js (client must match the script tag in <head>)
   const TUNE = window.EMBERFALL_CONFIG.tuning.player;
   const ECON = window.EMBERFALL_CONFIG.tuning.economy;
+  const WAVES_CFG = window.EMBERFALL_CONFIG.tuning.waves;
   let adsSeen = 0, rewardedReady = false, rewardedShowing = false, rewardedPreloadTimer = null, adsInitialized = false;
   function adsConfigured() { return !!(AD_CONFIG.enabled && AD_CONFIG.client); }
   function rewardedConfigured() { return adsConfigured() && !!AD_CONFIG.rewardedUnit && typeof window.adBreak === 'function'; }
@@ -1586,6 +1589,7 @@
   let shake = 0, hurtFlash = 0, deathT = 0;
   let spawnTimer = 0.5, eliteTimer = 80, leafTimer = 0;
   let waveNum = 0, waveTimer = 0;
+  let waveQueue = [], waveActive = false, waveElitePending = false;
   const WAVE_PERIOD = 25;
   let bossTimer = 140, bossCount = 0, bossRef = null, rerolls = 1;
   let diffTier = 1;
@@ -2142,7 +2146,7 @@
     pendingLevels = 0; runStardust = 0;
     shake = 0; hurtFlash = 0; timeScale = 1;
     spawnTimer = 0.35; eliteTimer = rand(70, 95);
-    waveNum = 0; waveTimer = 1.2;   // first wave lands just after spawn protection fades
+    waveNum = 0; waveTimer = 1.2; waveQueue = []; waveActive = false; waveElitePending = false; // first wave lands just after spawn protection fades
     revivedOnce = false; pendingScore = null;
     boosts = { inferno:0, rapid:0, magnet:0 };
     renderBoostBar();
@@ -3412,11 +3416,12 @@
 
   function updatePickups(dt) {
     // xp gems
+    const gemTargets = allPlayers().filter(q => q.alive && !q.downed);
     for (let i=gems.length-1;i>=0;i--) {
       const g = gems[i];
       g.t += dt;
       let gtp = player, gdBest = Infinity;
-      for (const q of allPlayers()) {
+      for (const q of gemTargets) {
         if (q.downed || !q.alive) continue;
         const dd = dist2(q.x, q.y, g.x, g.y);
         if (dd < gdBest) { gdBest = dd; gtp = q; }
@@ -3495,6 +3500,26 @@
     }
   }
 
+  function startNextWave() {
+    waveNum++;
+    const count = Math.min(WAVES_CFG.baseCount + (waveNum - 1) * WAVES_CFG.countPerWave + (diffTier - 1) * WAVES_CFG.countPerTier, WAVES_CFG.maxCount);
+    const theme = waveNum % 5 === 0 ? 'chargers' : waveNum % 5 === 1 ? 'mix' : waveNum % 5 === 2 ? 'mites' : waveNum % 5 === 3 ? 'splitters' : 'mix';
+    const label = theme === 'chargers' ? 'CHARGERS INCOMING!'
+      : theme === 'mites' ? 'A SWARM RUSHES IN!'
+      : theme === 'splitters' ? 'SPLITTERS APPROACH!'
+      : 'WAVE ' + waveNum + ' INCOMING!';
+    showBanner('☠ ' + label);
+    tone(98, .5, 'sawtooth', .07, 49);
+    tone(147, .4, 'sawtooth', .05, 73, .25);
+    waveQueue = [];
+    for (let i = 0; i < count; i++) {
+      waveQueue.push(theme === 'chargers' ? 'charger' : theme === 'mites' ? 'mite' : theme === 'splitters' ? 'splitter' : null);
+    }
+    waveElitePending = waveNum % WAVES_CFG.eliteEveryWaves === 0;
+    waveActive = true;
+    spawnTimer = 0.35;
+  }
+
   function tick(dt) {
     if (state === 'playing' || state === 'dying') {
       if (state === 'playing') {
@@ -3515,45 +3540,32 @@
         const cb = 1 - Math.exp(-7*dt);
         cam.x += (tx - cam.x) * cb;
         cam.y += (ty - cam.y) * cb;
+        cam.x = Math.round(cam.x); cam.y = Math.round(cam.y); // snap camera to whole pixels to kill texture shimmer
 
-        // wave director: enemies arrive in announced bursts every ~25s.
-        // Between waves only a light trickle tops the field up, the boss owns
-        // its own longer cadence, and elites ride along on a rotation.
-        eliteTimer -= dt;
+        // wave director: ONE announced wave at a time. It trickles in, and the
+        // next wave only starts after every enemy of the current one is dead
+        // (bounded counts keep the field readable and the frame rate stable).
+        // The boss owns its own longer cadence and joins the current wave if alive.
         bossTimer -= dt;
         if (bossTimer <= 0 && !bossRef) { spawnBoss(); bossTimer = Math.max(105, 165 - bossCount * 12); }
-        const capAlive = Math.min(TUNING.capBase + (diffTier-1)*7 + elapsed*TUNING.capPerSec, 110);
-        spawnTimer -= dt;
-        if (spawnTimer <= 0) {
-          if (enemies.length < capAlive) {
-            spawnEnemy(eliteTimer <= 0);
-            if (eliteTimer <= 0) eliteTimer = rand(55, 85);
+        if (waveActive) {
+          if (waveQueue.length) {
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+              const qt = waveQueue.shift();
+              spawnEnemy(waveElitePending, qt || undefined);
+              waveElitePending = false;
+              spawnTimer = WAVES_CFG.spawnInterval * rand(0.8, 1.25);
+            }
+          } else if (!enemies.length) {
+            waveActive = false;
+            runStardust += WAVES_CFG.clearBonusBase + waveNum * WAVES_CFG.clearBonusPerWave;
+            toast('★ Wave ' + waveNum + ' cleared');
+            waveTimer = WAVES_CFG.breakSeconds;
           }
-          spawnTimer = clamp(TUNING.spawnBase * Math.pow(0.92, diffTier-1) - elapsed*0.0015, TUNING.spawnMin, TUNING.spawnBase) * rand(2.2, 3.0);
-        }
-        waveTimer -= dt;
-        if (waveTimer <= 0) {
-          waveNum++;
-          const size = Math.min(4 + waveNum * 2 + (diffTier - 1) * 2, 18);
-          const theme = waveNum % 5 === 0 ? 'chargers' : waveNum % 5 === 1 ? 'mix' : waveNum % 5 === 2 ? 'mites' : waveNum % 5 === 3 ? 'splitters' : 'mix';
-          const label = theme === 'chargers' ? 'CHARGERS INCOMING!'
-            : theme === 'mites' ? 'A SWARM RUSHES IN!'
-            : theme === 'splitters' ? 'SPLITTERS APPROACH!'
-            : 'WAVE ' + waveNum + ' INCOMING!';
-          showBanner('☠ ' + label);
-          tone(98, .5, 'sawtooth', .07, 49);
-          tone(147, .4, 'sawtooth', .05, 73, .25);
-          let spawned = 0;
-          for (let i0 = 0; i0 < size && enemies.length < capAlive; i0++) {
-            const t = theme === 'chargers' ? 'charger'
-              : theme === 'mites' ? 'mite'
-              : theme === 'splitters' ? 'splitter'
-              : pickEnemyType();
-            spawnEnemy(false, t);
-            spawned++;
-          }
-          if (!spawned) spawnEnemy(false);
-          waveTimer = WAVE_PERIOD * rand(0.92, 1.08);
+        } else {
+          waveTimer -= dt;
+          if (waveTimer <= 0) startNextWave();
         }
 
         // ambient falling leaves drifting through the clearing

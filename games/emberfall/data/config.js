@@ -43,6 +43,17 @@ window.EMBERFALL_CONFIG = {
       speedLvl: { base: 70, max: 8 },
       magnetLvl: { base: 70, max: 8 },
       greedLvl: { base: 100, max: 8 }
+    },
+    waves: {
+      breakSeconds: 2.5,
+      spawnInterval: 0.55,
+      baseCount: 7,
+      countPerWave: 2,
+      countPerTier: 2,
+      maxCount: 42,
+      eliteEveryWaves: 4,
+      clearBonusBase: 4,
+      clearBonusPerWave: 1
     }
   }
 };
