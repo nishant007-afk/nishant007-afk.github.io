@@ -115,7 +115,7 @@
     .rail-logo-card .logo-text { display: none; }
   }
   @media (max-width: 820px) {
-    .page-poki { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 8px; gap: 8px; }
+    .page-poki { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding: 8px; gap: 8px; }
     .rail-right { display: none; }
     .rail-left { flex-direction: row; }
     .rail-logo-card { flex-direction: row; align-items: center; flex: 1; }
@@ -137,7 +137,7 @@
       </div>
       <div class="gamebar-meta">
         <div class="gamebar-title">Emberfall</div>
-        <div class="gamebar-sub">Wave Survival · Solo &amp; Co-op</div>
+        <div class="gamebar-sub">Wave Survival · Solo &amp; Multiplayer</div>
       </div>
       <div class="infobar-actions">
         <button class="icon-btn-slim" id="likeBtn" type="button" title="Like" aria-label="Like">
@@ -168,6 +168,14 @@
 
 </div>
 <script>
+  // Invite links land here (?room=CODE): forward the code into the game iframe.
+  try {
+    var _q = new URLSearchParams(location.search), _r = _q.get('room');
+    if (_r) {
+      var _s = _q.get('slot');
+      document.getElementById('gameFrame').src = 'games/emberfall/index.html?room=' + encodeURIComponent(_r) + (_s ? '&slot=' + encodeURIComponent(_s) : '');
+    }
+  } catch (e) {}
   // Ad placements: right slot is filled; bottom/left stay hidden until their slot IDs are set here.
   var AD_CONFIG = {
     enabled: true,
