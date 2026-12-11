@@ -575,7 +575,9 @@
     .overlay{padding:10px;}
     .screen-panel{padding:14px 14px 12px;}
     #armoryOverlay .screen-panel, #settingsOverlay .screen-panel{padding:14px 14px 12px;}
-    .draft-card{min-height:0; width:min(340px,92vw);}
+    .draft-card{min-height:0; width:min(300px,92vw);}
+    .draft-card .dicon{width:46px; height:46px;}
+    .draft-card .ddelta{font-size:11px;}
   }
   @media (max-height:820px){
     .screen-panel{padding:16px 22px 13px;}
@@ -741,7 +743,11 @@
   @media (max-height:520px){
     .screen-panel{padding:12px 16px 10px;} #menuOverlay .menu-card{padding:12px 16px 10px;}
     #menuOverlay .main-menu{margin-top:8px; gap:16px;}
-    .draft-card{min-height:0; padding:10px 12px;}
+    .draft-card{min-height:0; padding:10px 12px; width:196px;}
+    .draft-card .dicon{width:44px; height:44px;}
+    .draft-card .dicon .svgicon{width:28px; height:28px;}
+    .draft-card .ddelta{font-size:11px;}
+    .draft-actions .big-btn{padding:10px 24px; font-size:13px;}
     .draft-actions{margin-top:10px;}
     .draft-head{padding:5px 18px;}
   }
@@ -925,7 +931,6 @@
       <div class="draft-cards" id="draftCards"></div>
       <div class="draft-actions">
         <button class="big-btn" id="draftAdBtn" style="display:none;" title="Watch a short clip to take all 3 boons">▶ TAKE ALL 3 BOONS</button>
-        <button class="ghost-btn" id="rerollBtn">↻ REROLL</button>
       </div>
       <p class="sub" id="draftPending" style="display:none;margin-top:8px;font-size:12.5px;color:var(--gold);"></p>
     </div>
@@ -2509,9 +2514,11 @@
         '<div class="dstars">' + stars + '</div>' +
         '</button>';
     }).join('');
-    const rb = $('rerollBtn');
-    rb.innerHTML = '↻ REROLL · ' + rerolls + ' left';
-    rb.disabled = rerolls <= 0 || draftTakeAll;
+    const rb = $('rerollBtn'); // button removed from UI; reroll still available via keyboard R / host sync
+    if (rb) {
+      rb.innerHTML = '↻ REROLL · ' + rerolls + ' left';
+      rb.disabled = rerolls <= 0 || draftTakeAll;
+    }
     const dab = $('draftAdBtn');
     if (dab) dab.style.display = (!draftTakeAll && netRole !== 'guest') ? '' : 'none';
     const dp = $('draftPending');
@@ -2543,7 +2550,7 @@
     if (netRole === 'host') broadcastNet({ t:'draftStart', level, choices: draftChoices.map(c=>c.id), R, rerolls, pending: pendingLevels });
     tone(600, .12, 'triangle', .06, 950);
   }
-  $('rerollBtn').addEventListener('click', doReroll);
+  // (reroll button removed from the draft UI; keyboard R still rerolls)
   $('draftAdBtn').addEventListener('click', () => {
     if (state !== 'draft' || draftTakeAll) return;
     showRewardedAd(ok => {
