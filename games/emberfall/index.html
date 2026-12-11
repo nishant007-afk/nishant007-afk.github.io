@@ -700,10 +700,14 @@
   #pauseOverlay .big-btn{width:min(300px,86vw); margin-top:0; font-size:16px; padding:14px 34px;}
   #pauseOverlay .ghost-btn{width:min(300px,86vw); margin-top:0; padding:11px 22px; font-size:13px;}
   #pauseOverlay .pause-hint{margin-top:14px; font-size:11px; font-weight:800; letter-spacing:.08em; color:#69806e; text-transform:uppercase;}
+  /* calm pause: one summary line + resume, secondary actions in a compact 2x2 grid */
+  #pauseOverlay .pause-summary{margin-top:8px; font-size:13px; font-weight:800; letter-spacing:.06em; color:var(--muted);}
+  #pauseOverlay .pause-sub{display:grid; grid-template-columns:1fr 1fr; gap:8px; width:min(300px,86vw);}
+  #pauseOverlay .pause-sub .ghost-btn{width:auto; margin-top:0; padding:10px 8px; font-size:12px; display:flex; align-items:center; justify-content:center; gap:6px;}
 
   /* menu fit pass: panels stay inside short windows, armory goes three across */
   .overlay.scroll{overflow-x:hidden;}
-  #pauseOverlay .screen-panel{width:min(540px,96%);}
+  #pauseOverlay .screen-panel{width:min(400px,94%);}
   #pauseOverlay .btn-row{margin-top:14px;}
   #overOverlay .btn-row{align-items:center;}
   #armoryOverlay .screen-panel{width:min(680px,96%);}
@@ -1007,20 +1011,16 @@
     <!-- PAUSE -->
     <div class="overlay hidden scroll" id="pauseOverlay">
     <div class="screen-panel">
-      <div class="kicker">Paused</div>
       <h2>CATCHING&nbsp;BREATH</h2>
-      <div class="stats-row">
-        <div class="stat"><div class="v" id="pauseTimeVal">0:00</div><div class="k">Survived</div></div>
-        <div class="stat"><div class="v" id="pauseKillsVal">0</div><div class="k">Burned</div></div>
-        <div class="stat"><div class="v" id="pauseLevelVal">1</div><div class="k">Level</div></div>
-        <div class="stat"><div class="v" id="pauseWaveVal">0</div><div class="k">Wave</div></div>
-      </div>
+      <div class="pause-summary" id="pauseSummary">0:00 · 0 burned · Lv 1 · Wave 0</div>
       <div class="btn-row">
         <button class="big-btn" id="resumeBtn">▶&nbsp; RESUME</button>
-        <button class="ghost-btn" id="restartBtn">RESTART RUN</button>
-        <button class="ghost-btn" id="pauseLeaderBtn"><span data-icon="trophy"></span> RANKING</button>
-        <button class="ghost-btn" id="pauseSettingsBtn">⚙ SETTINGS</button>
-        <button class="ghost-btn" id="quitBtn">MAIN MENU</button>
+        <div class="pause-sub">
+          <button class="ghost-btn" id="restartBtn">RESTART</button>
+          <button class="ghost-btn" id="pauseLeaderBtn"><span data-icon="trophy"></span> RANKING</button>
+          <button class="ghost-btn" id="pauseSettingsBtn">⚙ SETTINGS</button>
+          <button class="ghost-btn" id="quitBtn">MAIN MENU</button>
+        </div>
       </div>
       <div id="pauseAdSlot"></div>
       <div class="pause-hint">Press P or Esc to resume</div>
@@ -2230,10 +2230,8 @@
   }
 
   function updatePauseStats() {
-    $('pauseTimeVal').textContent = fmtTime(elapsed);
-    $('pauseKillsVal').textContent = fmt(kills);
-    $('pauseLevelVal').textContent = level;
-    $('pauseWaveVal').textContent = waveNum;
+    const el = $('pauseSummary');
+    if (el) el.textContent = fmtTime(elapsed) + ' · ' + fmt(kills) + ' burned · Lv ' + level + ' · Wave ' + waveNum;
   }
 
   function togglePause(force) {
@@ -4030,7 +4028,7 @@
     drawFlame(0, 0, 21, tilt, wag, cols);
     // bobbing marker over YOUR flame so you never lose yourself in a crowd
     if (isLocal && !ghost) {
-      const bob = Math.sin((player.animT || 0) * 6) * 3;
+      const bob = Math.sin(performance.now() / 850) * 2; // slow drift on wall time — not the fast flame wag
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = 'rgba(0,0,0,0.45)';
       ctx.lineWidth = 1.6;
