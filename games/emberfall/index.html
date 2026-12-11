@@ -674,6 +674,8 @@
   .hud-tc{display:none !important;}
   .hud-tr{top:var(--hud-pad); right:max(12px, env(safe-area-inset-right)); transform-origin:top right; gap:6px;}
   .wave-pill{background:none; border:none; box-shadow:none; padding:0 4px; gap:6px; align-items:baseline; font-size:20px; text-shadow:0 2px 0 rgba(0,0,0,.55);}
+  .players-pill{display:flex; align-items:center; gap:7px; background:rgba(8,14,10,.72); border:2px solid rgba(125,216,125,.4); border-radius:999px; padding:5px 12px; font-family:'Bungee',cursive; font-size:11px; letter-spacing:.1em; color:#b7e6b7;}
+  .players-pill .pp-dot{width:8px; height:8px; border-radius:50%; background:#7dd87d; box-shadow:0 0 8px #7dd87d; flex:0 0 auto;}
   .wave-pill .wv-l{font-size:10px; letter-spacing:.14em; color:var(--muted);}
   .hud-btn{width:36px; height:36px; background:rgba(10,18,13,.55); border-width:1.5px; pointer-events:auto;}
   .vignette{box-shadow:inset 0 0 110px rgba(0,0,0,.38);}
@@ -731,6 +733,9 @@
   @media (max-height:520px){
     .screen-panel{padding:12px 16px 10px;} #menuOverlay .menu-card{padding:12px 16px 10px;}
     #menuOverlay .main-menu{margin-top:8px; gap:16px;}
+    .draft-card{min-height:0; padding:10px 12px;}
+    .draft-actions{margin-top:10px;}
+    .draft-head{padding:5px 18px;}
   }
 
   /* phones: no blur layers over the canvas, no long-press menus */
@@ -772,8 +777,10 @@
     <div class="hud hud-tr" id="hudTr" style="display:none;">
       <div class="tr-row">
         <div class="wave-pill"><span class="wv-l">WAVE</span><span id="waveVal">1</span></div>
+        <button class="hud-btn fsBtn" id="hudFsBtn" title="Fullscreen (F)" aria-label="Fullscreen"><span data-icon="expand"></span></button>
         <button class="hud-btn" id="pauseBtn" title="Pause (P)" aria-label="Pause"><span data-icon="pause"></span></button>
       </div>
+      <div class="players-pill" id="playersPill" style="display:none;"><span class="pp-dot"></span><span id="playersPillText">2 IN ROOM</span></div>
       <canvas id="minimap" width="296" height="208" style="display:none;"></canvas>
       <button class="room-pill" id="roomPill" style="display:none;" title="Copy room code"><span data-icon="globe"></span><span id="roomPillText"></span></button>
     </div>
@@ -821,7 +828,7 @@
         <button class="menu-item primary" id="playBtn"><span class="mi-arrow">▶</span><span class="mi-label">PLAY</span></button>
         <div class="menu-tiles">
           <button class="menu-tile" id="armoryBtn" title="Shop" aria-label="Shop"><span class="mi-ico" data-icon="gem"></span><span class="mi-tlabel">Shop</span><span class="mi-badge" id="menuStardust">0</span></button>
-          <button class="menu-tile" id="coopToggle" title="Multiplayer" aria-label="Multiplayer"><span class="mi-ico" data-icon="globe"></span><span class="mi-tlabel">Multiplayer</span></button>
+          <button class="menu-tile" id="coopToggle" title="Multiplayer" aria-label="Multiplayer"><span class="mi-ico" data-icon="globe"></span><span class="mi-tlabel">Multiplayer</span><span class="mi-badge" id="coopBadge" style="display:none">2</span></button>
           <button class="menu-tile" id="leaderBtn" title="Ranking" aria-label="Ranking"><span class="mi-ico" data-icon="trophy"></span><span class="mi-tlabel">Ranking</span></button>
           <button class="menu-tile" id="menuSettingsBtn" title="Settings" aria-label="Settings"><span class="mi-ico" data-icon="gear"></span><span class="mi-tlabel">Settings</span></button>
         </div>
@@ -1008,7 +1015,7 @@
   function fitCanvas() {
     const cw = canvas.clientWidth || VIEW_W;
     const ch = canvas.clientHeight || VIEW_H;
-    DPR = Math.min(window.devicePixelRatio || 1, 1.25);
+    DPR = Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 2 : 1.5); // crisper on high-DPI phones without melting desktop fillrate
     // Aspect-adaptive view: world height stays 560 units, width follows the
     // screen aspect (clamped) so portrait phones zoom in instead of showing
     // a tiny letterboxed strip where the flame and HP bars vanish.
@@ -4530,7 +4537,23 @@
   });
 
   // Room label + PLAY sub-label + HUD room pill stay in sync with net state.
+  function updatePlayersPill() {
+    const pill = $('playersPill');
+    let n = 0;
+    if (netRole === 'host') n = 1 + remotes.length;
+    else if (netRole === 'guest' && myNetId) n = 2;
+    if (pill) {
+      pill.style.display = n > 1 ? 'flex' : 'none';
+      if (n > 1) { const t = $('playersPillText'); if (t) t.textContent = n + ' IN ROOM'; }
+    }
+    const badge = $('coopBadge');
+    if (badge) {
+      badge.style.display = netRole !== 'solo' && n > 0 ? 'inline-block' : 'none';
+      if (n > 0) badge.textContent = n;
+    }
+  }
   function updateRoomUI() {
+    updatePlayersPill();
     const sub = $('playSub');
     if (sub) sub.textContent = netRole === 'host' ? 'Start multiplayer run' : netRole === 'guest' ? 'Waiting for host to start…' : 'Solo run';
     const pill = $('roomPill');
@@ -4570,6 +4593,8 @@
       if (entry.remote) {
         remotes = remotes.filter(r => r !== entry.remote);
         showBanner(entry.remote.name.toUpperCase() + ' LEFT');
+        toast(entry.remote.name + ' left the room');
+        updatePlayersPill();
       }
       hostConns = hostConns.filter(e => e !== entry);
     });
@@ -4585,6 +4610,9 @@
       entry.remote = createRemotePlayer(entry.netId, idx, msg.name);
       try { entry.conn.send({ t:'welcome', playerId: entry.netId, index: idx, playing: state === 'playing' || state === 'draft' }); } catch(e) {}
       showBanner(entry.remote.name.toUpperCase() + ' JOINED!');
+      toast(entry.remote.name + ' joined your run');
+      tone(660, .12, 'triangle', .06, 990);
+      updatePlayersPill();
       setMpStatus('Partner connected as ' + entry.remote.name + '. They spawn in at your side.');
       return;
     }
