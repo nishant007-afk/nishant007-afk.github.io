@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Emberfall — Survive the Hungry Dark</title>
+<title>Emberfall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <!-- Google AdSense / H5 Games Ads (live; publisher ID matches AD_CONFIG below) -->
@@ -4572,15 +4572,16 @@
   // (optionally &slot=N for public). Opening one pre-fills the join form.
   function inviteLinkFor(label, slot) {
     if (!label) return '';
-    // Point invites at the site root page (it forwards ?room= into the game
-    // iframe) so guests land on the polished player page, not the raw game file.
+    // Invites point straight at the game page, so the shared link is
+    // game-specific (/games/emberfall/?room=CODE) instead of the site root.
+    // (Old root-style links still work: the root page forwards ?room= here.)
     let base;
     if (location.origin === 'null') {
       base = location.href.split(/[?#]/)[0];
     } else {
-      const gi = location.pathname.indexOf('/games/emberfall/');
-      const rootPath = gi >= 0 ? location.pathname.slice(0, gi) + '/' : location.pathname;
-      base = location.origin + rootPath;
+      let path = location.pathname;
+      if (path.endsWith('index.html')) path = path.slice(0, -'index.html'.length);
+      base = location.origin + path;
     }
     if (label.indexOf('PUBLIC') === 0) {
       const n = slot || publicSlot || 1;
