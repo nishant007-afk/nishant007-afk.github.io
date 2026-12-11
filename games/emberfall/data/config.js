@@ -2,7 +2,7 @@
 // Loaded before the game script; the game reads window.EMBERFALL_CONFIG only.
 window.EMBERFALL_CONFIG = {
   ad: {
-    enabled: true,
+    enabled: false, // temporarily off while Safe Browsing review is pending
     client: 'ca-pub-3803025185556307',
     testMode: false,
     slots: { menu: '', gameover: '', pause: '', right: '3050991267', bottom: '' },
