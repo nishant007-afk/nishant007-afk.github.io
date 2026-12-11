@@ -930,10 +930,6 @@
       <h2>SETTINGS</h2>
       <div class="settings-panel">
         <div class="set-row">
-          <div class="set-info"><div class="set-name">Music</div></div>
-          <label class="switch"><input type="checkbox" id="setMusic" checked><span class="slider"></span></label>
-        </div>
-        <div class="set-row">
           <div class="set-info"><div class="set-name">Music volume</div></div>
           <div class="set-control"><input type="range" class="set-range" id="setMusicVol" min="0" max="100" value="50"><span class="set-val" id="setMusicVal">50%</span></div>
         </div>
@@ -954,18 +950,11 @@
           <label class="switch"><input type="checkbox" id="setFlash"><span class="slider"></span></label>
         </div>
         <div class="set-row">
-          <div class="set-info"><div class="set-name">Frame rate meter</div></div>
-          <label class="switch"><input type="checkbox" id="setFps"><span class="slider"></span></label>
-        </div>
-        <div class="set-row">
           <div class="set-info"><div class="set-name">Particles</div></div>
           <div class="set-seg">
             <button class="seg-btn on" data-part="full">FULL</button>
             <button class="seg-btn" data-part="low">LOW</button>
           </div>
-        </div>
-        <div class="set-row">
-          <div class="set-info"><div class="set-name">Controls</div></div>
         </div>
       </div>
       <div class="btn-row"><button class="ghost-btn" id="settingsBack">← BACK</button></div>
@@ -1268,6 +1257,7 @@
       if (raw.best) best = Object.assign(best, raw.best);
       muted = !!raw.muted;
       if (raw.settings) settings = Object.assign(settings, raw.settings);
+      settings.music = true; settings.showFps = false; // music switch + FPS meter removed; volume slider is the music control
       if (Array.isArray(raw.lbEntries)) lbEntries = raw.lbEntries.filter(e => e && e.name);
       if (typeof raw.lbName === 'string') lbName = raw.lbName.slice(0, 14);
       if (typeof raw.lbSavedId === 'number') lbSavedId = raw.lbSavedId;
@@ -5138,11 +5128,9 @@
   });
   let settingsReturn = 'menu';
   function syncSettingsUI() {
-    $('setMusic').checked = settings.music;
     $('setShake').checked = settings.shake;
     $('setDmg').checked = settings.dmgNumbers;
     $('setFlash').checked = settings.reduceFlash;
-    $('setFps').checked = !!settings.showFps;
     $('setSfxVol').value = Math.round(settings.sfxVol * 100);
     $('setSfxVal').textContent = Math.round(settings.sfxVol * 100) + '%';
     $('setMusicVol').value = Math.round(settings.musicVol * 100);
@@ -5162,11 +5150,9 @@
     else if (settingsReturn === 'over') showOverlay('overOverlay');
     else showOverlay('menuOverlay');
   });
-  $('setMusic').addEventListener('change', e => { settings.music = e.target.checked; saveGame(); });
   $('setShake').addEventListener('change', e => { settings.shake = e.target.checked; saveGame(); });
   $('setDmg').addEventListener('change', e => { settings.dmgNumbers = e.target.checked; saveGame(); });
   $('setFlash').addEventListener('change', e => { settings.reduceFlash = e.target.checked; saveGame(); });
-  $('setFps').addEventListener('change', e => { settings.showFps = e.target.checked; saveGame(); });
   $('setMusicVol').addEventListener('input', e => {
     settings.musicVol = e.target.value / 100;
     $('setMusicVal').textContent = e.target.value + '%';
