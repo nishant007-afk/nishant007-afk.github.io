@@ -62,6 +62,7 @@ window.EMBERFALL_CONFIG = {
     // own signaling server instead of the public broker.
     signalHost: 'emberfall-signal.nishantdahal18.workers.dev',
     signalPath: '/',
+    leaderboardUrl: '', // '' = derive https://<signalHost>/api/scores (shared board on the same worker)
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },

@@ -1118,16 +1118,44 @@
   let playerName = 'Flame';
 
   // ================= leaderboard (local board, device-stored) =================
+  function lbCompare(a, b) {
+    if (b.wave !== a.wave) return b.wave - a.wave;
+    if (b.time !== a.time) return b.time - a.time;
+    return b.kills - a.kills;
+  }
   function saveScoreToBoard(entry) {
     lbEntries.push(entry);
-    lbEntries.sort((a, b) => {
-      if (b.wave !== a.wave) return b.wave - a.wave;
-      if (b.time !== a.time) return b.time - a.time;
-      return b.kills - a.kills;
-    });
+    lbEntries.sort(lbCompare);
     lbEntries = lbEntries.slice(0, 25);
     lbSavedId = entry.id;
     saveGame();
+    syncScoreRemote(entry);
+  }
+  // Shared board: scores also live on our signaling worker (same host serves
+  // /api/scores). The local list stays as offline fallback and merges by id.
+  function leaderboardApiUrl() {
+    const mp = (window.EMBERFALL_CONFIG && window.EMBERFALL_CONFIG.multiplayer) || {};
+    if (mp.leaderboardUrl) return mp.leaderboardUrl;
+    if (mp.signalHost) return 'https://' + mp.signalHost + '/api/scores';
+    return '';
+  }
+  function syncScoreRemote(entry) {
+    const url = leaderboardApiUrl();
+    if (!url) return;
+    try { fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) }).catch(() => {}); } catch (e) {}
+  }
+  async function fetchRemoteScores() {
+    const url = leaderboardApiUrl();
+    if (!url) return null;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      const r = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!r.ok) return null;
+      const data = await r.json();
+      return Array.isArray(data) ? data : null;
+    } catch (e) { return null; }
   }
   function qualifiesForBoard(time) {
     if (!time || time < 5) return false;
@@ -1135,17 +1163,17 @@
     const last = lbEntries[lbEntries.length - 1];
     return time > last.time || waveNum > last.wave;
   }
-  function renderLeaderboard(highlightId) {
+  function renderLbRows(list, highlightId) {
     const box = $('lbRows');
     if (!box) return;
     box.innerHTML = '';
-    if (!lbEntries.length) {
-      box.innerHTML = '<div class="lb-empty">No runs yet on this device. Survive a wave and claim the board.</div>';
+    if (!list.length) {
+      box.innerHTML = '<div class="lb-empty">No runs yet. Survive a wave and claim the board.</div>';
       return;
     }
-    lbEntries.forEach((e, i) => {
+    list.forEach((e, i) => {
       const row = document.createElement('div');
-      row.className = 'lb-row' + (e.id === highlightId ? ' mine' : '');
+      row.className = 'lb-row' + (String(e.id) === String(highlightId) ? ' mine' : '');
       const rank = document.createElement('span');
       rank.className = 'lb-rank';
       rank.textContent = (i + 1) + '.';
@@ -1157,6 +1185,18 @@
       sc.textContent = fmtTime(e.time) + ' · W' + (e.wave || 0) + ' · ' + fmt(e.kills);
       row.appendChild(rank); row.appendChild(nm); row.appendChild(sc);
       box.appendChild(row);
+    });
+  }
+  function renderLeaderboard(highlightId) {
+    renderLbRows(lbEntries, highlightId);
+    fetchRemoteScores().then(remote => {
+      if (!remote) return;
+      const seen = new Set(remote.map(e => String(e.id)));
+      const localOnly = lbEntries.filter(e => !seen.has(String(e.id)));
+      localOnly.forEach(e => syncScoreRemote(e)); // backfill older local saves to the shared board
+      const merged = remote.concat(localOnly);
+      merged.sort(lbCompare);
+      renderLbRows(merged.slice(0, 50), highlightId);
     });
   }
 
