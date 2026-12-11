@@ -778,6 +778,9 @@
   .build-bar{transform:translateX(-50%) scale(var(--ui-scale,1));transform-origin:bottom center;}
   .boss-bar{transform:translateX(-50%) scale(var(--ui-scale,1));transform-origin:top center;}
   .boost-bar{transform:scale(var(--ui-scale,1));transform-origin:bottom left;}
+  /* no visible scrollbars anywhere (scrolling still works via wheel/touch) */
+  * { scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
   /* embedded: the stage frame fills the whole iframe height — no strip below the game */
   body.zoomed .page{height:100%;}
   body.zoomed .layout{flex:1;min-height:0;height:100%;}

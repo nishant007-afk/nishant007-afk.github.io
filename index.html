@@ -84,7 +84,9 @@
   .icon-btn-slim svg { width: 17px; height: 17px; }
 
   /* right rail: ad place on top, then best-run card */
-  .rail-right { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; overflow-y: auto; padding-right: 2px; scrollbar-width: thin; }
+  .rail-right { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; overflow-y: auto; padding-right: 2px; scrollbar-width: none; }
+  * { scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
   .side-card {
     background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px;
     padding: 14px; box-shadow: var(--shadow);
