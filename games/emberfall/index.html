@@ -41,8 +41,8 @@
   *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
   html,body{height:100%; overflow:hidden;}
   body{
-    background:var(--portal-bg);
-    color:var(--portal-ink);
+    background:var(--bg);
+    color:var(--cream);
     font-family:'Nunito', system-ui, sans-serif;
     height:100vh; height:100dvh;
     padding:0;
@@ -50,154 +50,14 @@
     overflow:hidden;
     overscroll-behavior:none;
   }
-  /* website chrome (portal theme, distinct from the in-game theme) */
-  .site-header{flex:0 0 auto; display:flex; align-items:center; gap:14px; padding:10px 14px; background:#fff; border-radius:16px; box-shadow:0 6px 18px rgba(0,58,58,.12); margin-bottom:10px;}
-  .site-logo{display:flex; align-items:center; gap:9px; color:var(--portal-ink); text-decoration:none; font-family:'Bungee',cursive; font-size:20px; line-height:1;}
-  .site-logo b{color:var(--portal-deep);}
-  .site-logo .logo-badge{width:38px; height:38px; border-radius:12px; background:var(--portal-deep); color:#fff; display:flex; align-items:center; justify-content:center; font-size:15px;}
-  .site-logo .logo-badge span{color:#ffd166;}
-  .site-search{flex:1 1 auto; max-width:520px; display:flex; align-items:center; gap:8px; background:#eef7f6; border:2px solid #cfe8e4; border-radius:999px; padding:8px 16px; margin:0 auto;}
-  .site-search input{flex:1; border:none; background:transparent; outline:none; font:inherit; font-weight:700; color:var(--portal-ink); min-width:0;}
-  .site-search input::placeholder{color:#7aa39f;}
-  .site-search .svgicon{width:18px; height:18px; color:var(--portal-deep); flex:0 0 auto;}
-  .site-nav{display:flex; gap:8px; align-items:center;}
-  .site-nav a{color:var(--portal-ink); text-decoration:none; font-weight:900; font-size:13px; padding:8px 12px; border-radius:999px;}
-  .site-nav a:hover{background:#eef7f6;}
-  .gamebar{flex:0 0 auto; display:flex; align-items:center; gap:12px; background:#fff; border-radius:14px; padding:8px 12px; margin-top:10px; box-shadow:0 6px 18px rgba(0,58,58,.10);}
-  .gamebar .gicon{width:38px; height:38px; border-radius:11px; background:linear-gradient(160deg,#ff9a3c,#c25e10); display:flex; align-items:center; justify-content:center; color:#fff; font-family:'Bungee',cursive; font-size:11px; flex:0 0 auto;}
-  .gamebar .gtitles{min-width:0; flex:1;}
-  .gamebar .gtitle{font-family:'Bungee',cursive; font-size:17px; color:var(--portal-ink); line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .gamebar .gsub{font-size:11.5px; font-weight:800; color:var(--portal-muted);}
-  .rate-group{display:flex; align-items:center; gap:6px;}
-  .rate-btn{display:flex; align-items:center; gap:6px; border:2px solid #d7ece9; background:#f2faf9; color:var(--portal-ink); border-radius:999px; padding:7px 12px; cursor:pointer; font-family:'Bungee',cursive; font-size:11px;}
-  .rate-btn .svgicon{width:15px; height:15px;}
-  .rate-btn.on-like{border-color:var(--portal-deep); background:#e2f6f2;}
-  .rate-btn.on-dislike{border-color:#e8a09a; background:#fdecea;}
-  .gamebar .fsBtn{width:38px; height:38px; border-radius:11px; border:2px solid #d7ece9; background:#fff; color:var(--portal-ink); cursor:pointer; display:flex; align-items:center; justify-content:center;}
-  .gamebar .fsBtn:hover{border-color:var(--portal-deep);}
-  .gamebar .fsBtn .svgicon{width:18px; height:18px;}
-  .site-scroll{flex:1 1 0%; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#7fd8cc transparent; padding-right:2px;}
-  .site-scroll::-webkit-scrollbar{width:8px;}
-  .site-scroll::-webkit-scrollbar-thumb{background:#7fd8cc; border-radius:8px;}
-  .site-scroll::-webkit-scrollbar-track{background:transparent;}
-  .site-section{margin-top:14px;}
-  .site-section h2{font-size:20px; color:var(--portal-ink); text-shadow:none; margin:0 0 8px;}
-  .site-section p{margin:0; color:#17514d; font-weight:700; line-height:1.65; font-size:14px;}
-  .site-badges{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
-  .site-badge{background:#fff; border:2px solid #cfe8e4; border-radius:999px; padding:6px 12px; font-size:11.5px; font-weight:900; color:var(--portal-ink);}
-  .site-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px;}
-  .site-footer{margin-top:18px; padding:12px 4px 4px; color:#3d6d69; font-size:12px; font-weight:700; display:flex; gap:14px; flex-wrap:wrap;}
-  .site-footer a{color:#17514d; text-decoration:none; font-weight:900;}
-  .site-footer a:hover{text-decoration:underline;}
-  body.zoomed .site-header, body.zoomed .site-scroll, body.zoomed .gamebar{display:none !important;}
-  body.zoomed .page{padding:0;}
-  body.zoomed .layout{gap:0;}
-  body.zoomed .game-column{gap:0;}
-  body.zoomed .frame{border-radius:0;}
-  /* portal re-theme: warm light site chrome (overrides the earlier rules above) */
-  .site-header{background:#fff; border:2px solid var(--portal-line); box-shadow:0 8px 20px rgba(122,82,30,.10);}
-  .site-logo .logo-badge{background:#ff7a29; color:#fff;}
-  .site-logo .logo-badge span{color:#ffd166;}
-  .site-logo .logo-tag{font-family:'Nunito',sans-serif; font-size:9px; font-weight:900; letter-spacing:.22em; text-transform:uppercase; color:var(--portal-muted); display:block; margin-top:3px;}
-  .site-search{background:#fbf1e2; border-color:var(--portal-line);}
-  .site-search input{color:var(--portal-ink);}
-  .site-search input::placeholder{color:#b49b7c;}
-  .site-nav a:hover{background:#fbf1e2;}
-  .gamebar{background:#fff; border:2px solid var(--portal-line); box-shadow:0 8px 20px rgba(122,82,30,.10);}
-  .rate-btn{border-color:var(--portal-line); background:#fff9f1; color:var(--portal-ink);}
-  .rate-btn.on-like{border-color:var(--portal-deep); background:#fff0de;}
-  .rate-btn.on-dislike{border-color:#e8a09a; background:#fdecea;}
-  .gamebar .fsBtn{border-color:var(--portal-line); background:#fff; color:var(--portal-ink);}
-  .gamebar .fsBtn:hover{border-color:var(--portal-deep);}
-  .site-scroll{scrollbar-color:#e3c493 transparent;}
-  .site-scroll::-webkit-scrollbar-thumb{background:#e3c493;}
-  .site-section p{color:#5c4a3a;}
-  .site-badge{background:#fff; border-color:var(--portal-line); color:var(--portal-ink);}
-  .site-footer{color:var(--portal-muted);}
-  .site-footer a{color:#6b4a2f;}
-  .featured-row{flex:0 0 auto; display:flex; align-items:center; gap:10px; margin-bottom:10px;}
-  .featured-tag{background:#ff7a29; color:#fff; font-family:'Bungee',cursive; font-size:10px; letter-spacing:.08em; padding:6px 10px; border-radius:999px;}
-  .featured-row .featured-name{font-weight:900; color:var(--portal-ink); font-size:13px;}
-  .featured-row .featured-name span{color:var(--portal-muted); font-weight:700;}
-  .portal-chips{flex:0 0 auto; display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;}
-  .portal-chip{border:2px solid var(--portal-line); background:#fff; color:var(--portal-ink); border-radius:999px; padding:7px 14px; font-family:'Nunito',sans-serif; font-size:12px; font-weight:900; cursor:pointer;}
-  .portal-chip:hover{border-color:var(--portal-deep);}
-  .portal-chip.on{background:#ff7a29; border-color:#ff7a29; color:#fff;}
-  .site-grid .game-tile{color:var(--portal-ink);}
-  .ad-side, .ad-bottom{border-color:rgba(84,60,35,.28); color:#a08b6d; background:rgba(255,255,255,.55);}
-  .stat-strip{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px;}
-  .stat-card{background:#fff; border:2px solid var(--portal-line); border-radius:14px; padding:12px 14px;}
-  .stat-card .sv{font-family:'Bungee',cursive; font-size:20px; color:var(--portal-ink); line-height:1.1;}
-  .stat-card .sk{font-size:11px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:var(--portal-muted); margin-top:3px;}
-  .feat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px;}
-  .feat-card{background:#fff; border:2px solid var(--portal-line); border-radius:14px; padding:12px 14px;}
-  .feat-card b{display:block; font-size:13px; margin-bottom:4px; color:var(--portal-ink);}
-  .feat-card span{font-size:12px; color:var(--portal-muted); font-weight:700; line-height:1.5; display:block;}
-  .lib-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
-  .site-sort{border:2px solid var(--portal-line); background:#fff; color:var(--portal-ink); border-radius:999px; padding:7px 12px; font-family:'Nunito',sans-serif; font-size:12px; font-weight:900; cursor:pointer;}
-  @media (max-width:640px){ .stat-strip, .feat-grid{grid-template-columns:1fr 1fr;} }
-  body.zoomed .portal-chips, body.zoomed .featured-row{display:none !important;}
-  /* player sizes itself (stage width reserves the fixed chrome); page content takes the rest and scrolls */
-  /* Portal shell: game stage + ads + reserved right rail, page content below */
-  .page{height:100vh; height:100dvh; max-width:1500px; margin:0 auto; display:flex; flex-direction:column; overflow:hidden; padding:12px;}
-  .layout{display:flex; flex:2 1 0%; min-height:0; min-width:0; gap:12px; align-items:stretch;}
-  .side-rail{flex:0 0 64px; width:64px; display:none; flex-direction:column; align-items:center; gap:10px; padding:10px 0; border:2px solid var(--line); border-radius:18px; background:#122019; min-height:0;}
-  .side-rail .rail-logo{width:44px; height:44px; border-radius:13px; background:#1d2f24; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; color:#fff; font-family:'Bungee',cursive; font-size:15px; line-height:1;}
-  .side-rail .rail-logo span{color:var(--ember);}
-  .side-rail .rail-btn{width:44px; height:44px; border-radius:13px; border:2px solid var(--line); background:#16241b; color:#cfe0d2; cursor:pointer; display:flex; align-items:center; justify-content:center;}
-  .side-rail .rail-btn:hover{border-color:var(--ember); color:var(--ember);}
-  .side-rail .rail-btn .svgicon{width:20px; height:20px;}
-  .side-rail .rail-spacer{flex:1 1 auto;}
-  body.portal-visible .side-rail{display:flex;}
-  body.portal-visible.zoomed .side-rail{display:none !important;}
-  .game-column{display:flex; flex:1 1 auto; min-width:0; min-height:0; flex-direction:column; gap:10px;}
-  .right-rail{flex:0 0 240px; width:240px; display:none; flex-direction:column; gap:10px; min-height:0;}
-  .ad-side{flex:0 0 250px; min-height:180px; border:2px dashed rgba(255,255,255,.18); border-radius:16px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:10px; font-weight:900; letter-spacing:.16em; text-transform:uppercase; text-align:center; padding:14px; background:rgba(255,255,255,.025); overflow:hidden;}
-  .ad-bottom{flex:0 0 72px; border:2px dashed rgba(255,255,255,.18); border-radius:14px; display:none; align-items:center; justify-content:center; color:var(--muted); font-size:10px; font-weight:900; letter-spacing:.16em; text-transform:uppercase; background:rgba(255,255,255,.025); overflow:hidden;}
-  .more-games{flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#2b4234 transparent; padding-right:2px;}
-  .more-games::-webkit-scrollbar{width:6px;}
-  .more-games::-webkit-scrollbar-thumb{background:#2b4234; border-radius:6px;}
-  .more-games h3{margin:2px 0 8px; font-family:'Bungee',cursive; font-size:12px; letter-spacing:.08em; color:#fff;}
-  .games-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
-  .game-tile{display:block; border-radius:14px; overflow:hidden; border:2px solid rgba(255,255,255,.12); background:#16241b; color:var(--cream); text-decoration:none;}
-  .game-tile:hover{border-color:var(--ember);}
-  .game-tile .thumb{aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; font-family:'Bungee',cursive; font-size:13px; color:#fff; text-align:center; padding:8px;}
-  .game-tile .tname{display:block; padding:7px 9px; font-size:11px; font-weight:900; line-height:1.25;}
-  .game-tile.soon{opacity:.55; cursor:default;}
-  body.ads-visible .ad-rail, body.portal-visible .right-rail{display:flex;}
-  body.ads-visible .ad-bottom, body.portal-visible .ad-bottom{display:flex;}
-  body.ads-visible.zoomed .ad-rail, body.ads-visible.zoomed .ad-bottom,
-  body.portal-visible.zoomed .right-rail{display:none !important;}
-  @media (max-width:1050px){ .right-rail{flex-basis:200px; width:200px;} }
-  @media (max-width:900px){ .side-rail{display:none !important;} .right-rail{flex-basis:180px; width:180px;} }
-  @media (max-width:620px){
-    .layout{flex-direction:column;}
-    .game-column{max-width:100%;}
-    .right-rail{order:2; flex:0 0 auto; width:100%;}
-    .ad-side{flex:0 0 72px; min-height:64px;}
-    .more-games{display:none;}
-  }
-  header.topbar{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;}
-  .brand{display:flex; align-items:center; gap:10px; margin-right:auto;}
-  .brand-badge{
-    width:44px; height:44px; border-radius:13px; background:#1d2f24; border:2px solid var(--line);
-    display:flex; align-items:center; justify-content:center; box-shadow:0 4px 0 #060a08;
-  }
-  .brand-badge .svgicon{width:30px; height:30px;}
-  .brand .bname{font-family:'Bungee',cursive; font-size:20px; letter-spacing:.04em; color:var(--cream); line-height:1;}
-  .brand .bname span{color:var(--ember);}
-  .brand small{display:block; font-family:'Nunito',sans-serif; font-size:9px; font-weight:800; letter-spacing:.24em; color:var(--muted); text-transform:uppercase; margin-top:3px;}
-  .icon-btn{
-    width:40px; height:40px; border-radius:50%; border:2px solid var(--line); background:#16241b;
-    cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 0 #060a08;
-  }
-  .icon-btn:active{transform:translateY(2px); box-shadow:none;}
-  .icon-btn .svgicon{width:20px; height:20px;}
+  /* layout: the game fills the whole viewport; the website lives in the parent page */
+  .page,.layout,.game-column{display:flex; flex-direction:column; flex:1 1 auto; width:100%; height:100%; min-width:0; min-height:0;}
+  .page{height:100vh; height:100dvh; overflow:hidden;}
 
   .frame{
     flex:1 1 auto; min-height:0;
     display:flex; align-items:center; justify-content:center;
-    position:relative; border-radius:20px; overflow:hidden; background:#0d1712;
+    position:relative; border-radius:0; overflow:hidden; background:#0d1712;
     border:none; box-shadow:none;
     touch-action:none;
   }
@@ -423,7 +283,6 @@
   #menuOverlay .kicker{margin-bottom:6px;}
   #bestStats{margin-top:12px;}
   #bestStats .stat{padding:8px 16px; min-width:96px;}
-  #armoryBtn{margin-top:12px; padding:10px 22px;}
   .menu-card{
     position:relative;
     transform-origin:center center;
@@ -798,24 +657,88 @@
   #pauseOverlay .big-btn{padding:11px 30px;font-size:14px;}
   #pauseOverlay .ghost-btn{padding:9px 18px;font-size:12px;}
   #pauseOverlay .pause-hint{margin-top:8px;font-size:10px;}
+
+  /* ===== Clean HUD pass: minimal, no panels, mobile-first ===== */
+  :root{--hud-pad:max(10px, env(safe-area-inset-top)); --hud-side:max(12px, env(safe-area-inset-left));}
+  .hud{font-family:'Nunito',sans-serif; text-shadow:0 1px 3px rgba(0,0,0,.7);}
+  .hud-tl{top:var(--hud-pad); left:var(--hud-side); display:flex; flex-direction:column; gap:6px; transform-origin:top left;}
+  .hud-tl .hp-row{display:flex; align-items:center; gap:7px; width:min(210px, 44vw);}
+  .hud-tl .hp-ico{width:22px; height:22px; flex:0 0 auto; display:flex; line-height:0; filter:drop-shadow(0 0 6px rgba(255,140,40,.6));}
+  .hud-tl .hp-ico .svgicon{width:22px; height:22px;}
+  .hud-tl .hp-bar{height:12px; border-width:1.5px; background:rgba(0,0,0,.5);}
+  .hud-tl .hp-text{min-width:0;}
+  .hud-tl .lv-row{display:flex; align-items:center; gap:7px; width:min(210px, 44vw); padding-left:1px;}
+  .hud-tl .lvl-text{font-family:'Bungee',cursive; font-size:11px; letter-spacing:.04em; color:#fff; min-width:30px; white-space:nowrap;}
+  .hud-tl .xp-bar{flex:1; height:6px;}
+  .hud-tl .xp-text{display:none;}
+  .hud-tc{display:none !important;}
+  .hud-tr{top:var(--hud-pad); right:max(12px, env(safe-area-inset-right)); transform-origin:top right; gap:6px;}
+  .wave-pill{background:none; border:none; box-shadow:none; padding:0 4px; gap:6px; align-items:baseline; font-size:20px; text-shadow:0 2px 0 rgba(0,0,0,.55);}
+  .wave-pill .wv-l{font-size:10px; letter-spacing:.14em; color:var(--muted);}
+  .hud-btn{width:36px; height:36px; background:rgba(10,18,13,.55); border-width:1.5px; pointer-events:auto;}
+  .vignette{box-shadow:inset 0 0 110px rgba(0,0,0,.38);}
+  .build-bar{bottom:max(12px, env(safe-area-inset-bottom)); gap:5px; opacity:.9;}
+  .build-slot{width:30px; height:30px; border-radius:9px;}
+  .build-slot .svgicon{width:18px; height:18px;}
+  .boss-bar{top:54px; width:min(420px,60%); padding:6px 12px 8px; background:rgba(8,14,10,.6);}
+  .boss-name{font-size:10px; margin-bottom:5px;}
+  .boost-bar{bottom:64px;}
+  /* one dash control: ring+key hint on desktop, single thumb button on touch */
+  .dash-meter{left:var(--hud-side); bottom:max(12px, env(safe-area-inset-bottom));}
+  .dash-touch{right:max(16px, env(safe-area-inset-right)); bottom:max(18px, env(safe-area-inset-bottom)); width:68px; height:68px; background:rgba(20,12,4,.4); border-width:2px; backdrop-filter:none;}
+  .dash-touch.cd{opacity:.35;}
+  @media (pointer:coarse){ .dash-meter{display:none !important;} .build-bar{bottom:max(12px, env(safe-area-inset-bottom)); } }
+  .dash-touch{visibility:hidden;}
+  @media (pointer:fine){ .dash-touch{display:none !important;} }
+  @media (max-height:430px){
+    .hud-tl .hp-row, .hud-tl .lv-row{width:150px;}
+    .wave-pill{font-size:16px;}
+    .dash-touch{width:58px; height:58px;}
+    .build-bar{display:none !important;}
+  }
+
+  /* ===== Clean overlay pass ===== */
+  .overlay{background:rgba(6,11,8,.7); padding:max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));}
+  .screen-panel{width:min(460px, 100%); padding:22px 22px 18px; border-radius:22px;}
+  .screen-panel h2{margin:0 0 4px;}
+  .screen-panel .btn-row{margin-top:16px;}
+  /* main menu */
+  #menuOverlay .menu-card{width:min(400px, 100%); padding:26px 22px 20px;}
+  #menuOverlay .main-menu{width:100%; margin-top:18px; gap:10px;}
+  #menuOverlay .menu-tiles{grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; margin-top:0;}
+  #menuOverlay .menu-tile{min-width:0; padding:10px 2px 8px;}
+  #menuOverlay .mi-tlabel{font-size:10px; letter-spacing:.04em; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  #menuOverlay .welcome-ad:empty{display:none;}
+  /* pause + game over: few words, big buttons */
+  #pauseOverlay .pause-summary{margin:2px 0 6px; font-weight:800; font-size:13px; color:var(--muted); letter-spacing:.04em;}
+  #pauseOverlay .btn-row{display:flex; flex-direction:column; align-items:center; gap:10px;}
+  #pauseOverlay .pause-sub{display:grid; grid-template-columns:1fr 1fr; gap:8px; width:min(360px,100%);}
+  #pauseOverlay .pause-sub .ghost-btn{width:100%; padding:10px 6px; font-size:12px;}
+  #overOverlay .stats-row{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px;}
+  #overOverlay .stat{min-width:0; padding:10px 6px;}
+  #overOverlay .stat-hide{display:none;}
+  #overOverlay .btn-row{display:flex; flex-wrap:wrap; justify-content:center; gap:8px;}
+  #overOverlay .btn-row .big-btn{flex:1 0 100%; margin:0;}
+  #overOverlay .btn-row .ghost-btn{flex:1 1 0; min-width:0; margin:0;}
+  @media (max-height:520px){
+    .screen-panel{padding:12px 16px 10px;} #menuOverlay .menu-card{padding:12px 16px 10px;}
+    #menuOverlay .main-menu{margin-top:8px; gap:6px;}
+  }
+
+  /* phones: no blur layers over the canvas, no long-press menus */
+  @media (pointer:coarse){ .overlay, .screen-panel{backdrop-filter:none !important;} .overlay{background:rgba(6,11,8,.82);} }
+  html,body,.frame{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
+
+  #armoryOverlay .acard{padding:10px 12px; gap:10px; align-items:center;}
+  #armoryOverlay .adesc{font-size:12.5px; margin-top:2px; color:#c3d6c7;}
+  #armoryOverlay .alvl{margin-left:8px;}
+  #armoryOverlay .buy-btn{min-width:74px; padding:10px 8px; font-size:13px;}
+  #armoryOverlay .armory-grid{gap:8px;}
 </style>
 </head>
 <body>
 <script>try{if(window.self!==window.top)document.body.classList.add('zoomed');}catch(e){document.body.classList.add('zoomed');}</script>
 <div class="page">
-  <header class="site-header">
-    <a class="site-logo" href="#" aria-label="Emberfall home"><span class="logo-badge"><svg viewBox="0 0 64 64" style="width:22px;height:22px"><path d="M32 4c3 11 15 16 15 29a15 15 0 0 1-30 0c0-8 5-12 8-17 1 4 2 7 5 9-2-8-1-15 2-21Z" fill="#ffffff"/><path d="M32 39c-4-3-6-7-4-12 1-3 4-5 4-9 3 4 7 8 7 13a7 7 0 0 1-7 8Z" fill="#ffd166"/></svg></span><span>EMBER<b>FALL</b><span class="logo-tag">Survive the waves</span></span></a>
-    <label class="site-search"><span data-icon="play"></span><input id="siteSearch" type="search" placeholder="Search games" aria-label="Search games"></label>
-    <nav class="site-nav" aria-label="Site">
-      <a href="#more-games">Games</a>
-      <a href="#about-game">About Emberfall</a>
-      <a href="#controls-game">How to play</a>
-    </nav>
-  </header>
-  <div class="featured-row">
-    <span class="featured-tag">Featured game</span>
-    <span class="featured-name">Emberfall <span>— survive the waves, solo or multiplayer. Free in your browser, no downloads.</span></span>
-  </div>
   <div class="layout" id="game-player">
   <div class="game-column">
   <div class="frame" id="frame">
@@ -825,22 +748,22 @@
     <div class="lowhp" id="lowHp"></div>
 
     <div class="hud hud-tl" id="hudTl" style="display:none;">
-      <div class="player-plate" id="playerPlate">
-        <div class="avatar-disc"><span data-icon="flame"></span></div>
-        <div class="hp-row">
-          <div class="hp-bar"><div class="hp-ghost" id="hpGhost"></div><div class="hp-fill" id="hpFill"></div><i></i><i></i><i></i></div>
-          <span class="hp-text" id="hpText">100</span>
-        </div>
+      <div class="hp-row">
+        <span class="hp-ico" data-icon="flame"></span>
+        <div class="hp-bar"><div class="hp-ghost" id="hpGhost"></div><div class="hp-fill" id="hpFill"></div></div>
+        <span class="hp-text" id="hpText">100</span>
+      </div>
+      <div class="lv-row">
+        <span class="lvl-text">LV <span id="levelVal">1</span></span>
+        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        <span class="xp-text" id="xpText">0/18</span>
       </div>
     </div>
-
-    <div class="hud hud-tc" id="hudTc" style="display:none;">
-      <div class="level-bar"><span class="lvl-ico" data-icon="gem"></span><span class="lvl-text">LV <span id="levelVal">1</span></span><div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div><span class="xp-text" id="xpText">0/18</span></div>
-    </div>
+    <div class="hud hud-tc" id="hudTc" style="display:none;"></div>
 
     <div class="hud hud-tr" id="hudTr" style="display:none;">
       <div class="tr-row">
-        <div class="wave-pill"><span data-icon="skull"></span><span id="waveVal">WAVE 1</span></div>
+        <div class="wave-pill"><span class="wv-l">WAVE</span><span id="waveVal">1</span></div>
         <button class="hud-btn" id="pauseBtn" title="Pause (P)" aria-label="Pause"><span data-icon="pause"></span></button>
       </div>
       <canvas id="minimap" width="296" height="208" style="display:none;"></canvas>
@@ -872,12 +795,11 @@
       <div class="boss-track"><div class="boss-fill" id="bossFill"></div></div>
     </div>
 
-    <button class="dash-touch" id="dashTouch"><span data-icon="dash"></span>DASH</button>
+    <button class="dash-touch" id="dashTouch" aria-label="Dash"><span data-icon="dash"></span></button>
 
     <!-- MENU -->
     <div class="overlay" id="menuOverlay">
     <div class="menu-screen menu-card" id="menuCard">
-      <div class="kicker">Survive the waves</div>
       <h1 class="logo">EMBER<span>FALL</span></h1>
       <div class="best-line" id="bestLine" style="display:none;"></div>
       <nav class="main-menu" aria-label="Main menu">
@@ -896,9 +818,7 @@
     <!-- MULTIPLAYER -->
     <div class="overlay hidden scroll" id="coopOverlay">
     <div class="screen-panel">
-      <div class="kicker">Play together</div>
       <h2>MULTIPLAYER</h2>
-      <p class="sub">Host a private room, share the link, or drop into a public game.</p>
       <div class="mp-box">
         <div class="mp-row">
           <button class="ghost-btn mp-btn" id="hostBtn">⌂ HOST</button>
@@ -922,7 +842,6 @@
     <!-- SETTINGS -->
     <div class="overlay hidden scroll" id="settingsOverlay">
     <div class="screen-panel">
-      <div class="kicker">Options</div>
       <h2>SETTINGS</h2>
       <div class="settings-panel">
         <div class="set-row">
@@ -960,11 +879,9 @@
     <!-- ARMORY -->
     <div class="overlay hidden scroll" id="armoryOverlay">
     <div class="screen-panel">
-      <div class="kicker" style="color:var(--cyan)">Permanent upgrades</div>
       <h2>SHOP</h2>
-      <p class="sub">Permanent upgrades. Pick one level at a time.</p>
-      <div class="balance"><span data-icon="gem"></span><span id="stardustVal">0</span><span style="font-size:12px; color:var(--muted);">Stardust</span></div>
-      <div class="armory-total" id="armoryTotal"></div>
+      <div class="balance"><span data-icon="gem"></span><span id="stardustVal">0</span></div>
+      <div class="armory-total" id="armoryTotal" style="display:none"></div>
       <div class="armory-grid" id="armoryCards"></div>
       <div class="btn-row"><button class="ghost-btn" id="armoryBack">← BACK</button></div>
     </div>
@@ -986,8 +903,8 @@
     <!-- PAUSE -->
     <div class="overlay hidden scroll" id="pauseOverlay">
     <div class="screen-panel">
-      <h2>CATCHING&nbsp;BREATH</h2>
-      <div class="pause-summary" id="pauseSummary">0:00 · 0 burned · Lv 1 · Wave 0</div>
+      <h2>PAUSED</h2>
+      <div class="pause-summary" id="pauseSummary">0:00 · Wave 0</div>
       <div class="btn-row">
         <button class="big-btn" id="resumeBtn">▶&nbsp; RESUME</button>
         <div class="pause-sub">
@@ -998,23 +915,21 @@
         </div>
       </div>
       <div id="pauseAdSlot"></div>
-      <div class="pause-hint">Press P or Esc to resume</div>
+      
     </div>
     </div>
 
     <!-- GAME OVER -->
     <div class="overlay hidden scroll" id="overOverlay">
     <div class="screen-panel">
-      <div class="kicker" style="color:var(--red)">The flame fades…</div>
-      <h2>GAME&nbsp;OVER</h2>
-      <p class="sub" style="margin-top:8px;">The forest grows quiet again. Your light will kindle anew.</p>
-      <span class="new-record" id="newRecord">★ NEW BEST TIME ★</span>
+      <h2>FLAME OUT</h2>
+      <span class="new-record" id="newRecord">★ NEW BEST ★</span>
       <div class="stats-row">
         <div class="stat"><div class="v" id="finalTime">0:00</div><div class="k">Survived</div></div>
-        <div class="stat"><div class="v" id="finalKills">0</div><div class="k">Shadows burned</div></div>
-        <div class="stat"><div class="v" id="finalLevel">1</div><div class="k">Level reached</div></div>
-        <div class="stat"><div class="v" id="finalWave">0</div><div class="k">Wave</div></div>
-        <div class="stat"><div class="v" id="finalStardust" style="color:var(--cyan)">+0</div><div class="k">Stardust earned</div></div>
+        <div class="stat"><div class="v" id="finalKills">0</div><div class="k">Burned</div></div>
+        <div class="stat stat-hide"><div class="v" id="finalLevel">1</div><div class="k">Level</div></div>
+        <div class="stat stat-hide"><div class="v" id="finalWave">0</div><div class="k">Wave</div></div>
+        <div class="stat"><div class="v" id="finalStardust" style="color:var(--cyan)">+0</div><div class="k">Stardust</div></div>
       </div>
       <div id="overLbEntry" style="display:none;">
         <div style="font-size:12px; font-weight:900; letter-spacing:.12em; color:var(--gold); margin-top:14px;">NEW RANKING ENTRY</div>
@@ -1025,10 +940,10 @@
       </div>
       <div id="overAdSlot"></div>
       <div class="btn-row">
-        <button class="big-btn" id="retryBtn">↻&nbsp; BURN AGAIN</button>
-        <button class="ghost-btn" id="overArmoryBtn">✦ ARMORY</button>
+        <button class="big-btn" id="retryBtn">↻&nbsp; PLAY AGAIN</button>
+        <button class="ghost-btn" id="overArmoryBtn">✦ SHOP</button>
         <button class="ghost-btn" id="overLeaderBtn"><span data-icon="trophy"></span> RANKING</button>
-        <button class="ghost-btn" id="overMenuBtn">MAIN MENU</button>
+        <button class="ghost-btn" id="overMenuBtn">MENU</button>
         <button class="ghost-btn" id="reviveBtn" style="display:none;"><span data-icon="video"></span> WATCH AD · REVIVE</button>
       </div>
     </div>
@@ -1037,9 +952,7 @@
     <!-- LEADERBOARD -->
     <div class="overlay hidden scroll" id="leaderOverlay">
     <div class="screen-panel">
-      <div class="kicker" style="color:var(--gold)">Hall of flames</div>
       <h2>RANKING</h2>
-      <p class="sub">Best runs on this device. Survive more waves to climb.</p>
       <div id="lbRows" style="margin-top:14px; width:min(560px,94vw);"></div>
       <div class="btn-row"><button class="ghost-btn" id="lbBack">← BACK</button></div>
     </div>
@@ -1047,97 +960,9 @@
   </div><!-- /.frame -->
   </div><!-- /.stage-wrap -->
 
-  <!-- page-owned game bar: title, ratings and fullscreen live on the website -->
-  <div class="gamebar" aria-label="Emberfall game bar">
-    <div class="gicon">EF</div>
-    <div class="gtitles">
-      <div class="gtitle">Emberfall</div>
-      <div class="gsub">by Nishant Dahal · Wave survival · Solo &amp; Multiplayer</div>
-    </div>
-    <div class="rate-group" role="group" aria-label="Rate this game">
-      <button class="rate-btn" id="likeBtn" aria-pressed="false"><span data-icon="thumbsUp"></span><span id="likeCount">0</span></button>
-      <button class="rate-btn" id="dislikeBtn" aria-pressed="false"><span data-icon="thumbsDown"></span><span id="dislikeCount">0</span></button>
-    </div>
-  </div>
-
-  <!-- bottom rail: directly under the game only, inside the game column -->
-  <div class="ad-bottom" data-ad-slot="bottom">Advertisement</div>
   </div><!-- /.game-column -->
-
-  <!-- right rail: tall ad slot beside the whole game column -->
-  <aside class="right-rail" aria-label="Advertisement space">
-    <div class="ad-side" data-ad-slot="right">Advertisement</div>
-  </aside>
-  </div>
-
-  <div class="site-scroll" id="siteScroll">
-    <section class="site-section" id="your-stats">
-      <h2>Your Emberfall stats</h2>
-      <div class="stat-strip">
-        <div class="stat-card"><div class="sv" id="statBestTime">0:00</div><div class="sk">Best survival</div></div>
-        <div class="stat-card"><div class="sv" id="statBestWave">0</div><div class="sk">Wave reached</div></div>
-        <div class="stat-card"><div class="sv" id="statBestKills">0</div><div class="sk">Shadows burned</div></div>
-        <div class="stat-card"><div class="sv" id="statStardust">0</div><div class="sk">Stardust banked</div></div>
-      </div>
-      <p style="margin-top:8px; font-size:12.5px;">Saved on this device. Spend Stardust in the Shop inside the game for permanent upgrades.</p>
-    </section>
-
-    <section class="site-section" id="about-game">
-      <h2>About Emberfall</h2>
-      <p>Emberfall is a fast wave-survival game about keeping the last little flame alive in a hungry forest. Shadows rush in from every side — your flames attack on their own, so your job is positioning, collecting starlight diamonds, drafting boons, and surviving longer every run. Play solo, or invite a friend with a link or code and burn back the dark together. Permanent upgrades in the Shop make every next run stronger.</p>
-      <div class="site-badges">
-        <span class="site-badge">Action</span><span class="site-badge">Survival</span><span class="site-badge">Multiplayer</span><span class="site-badge">Waves</span><span class="site-badge">Desktop &amp; Mobile</span>
-      </div>
-    </section>
-
-    <section class="site-section" id="controls-game">
-      <h2>How to play</h2>
-      <p><b>Move:</b> WASD, arrow keys, or drag anywhere. <b>Dash:</b> Space or Shift (brief invulnerability). <b>Pause:</b> P or Esc. <b>Fullscreen:</b> F or the button under the game. <b>Mute:</b> M. Collect starlight to level up, then press 1, 2, or 3 (or tap a card) to draft a boon — R rerolls. Survive the announced waves; elites and the Hungry Dark boss get tougher every minute.</p>
-    </section>
-
-    <section class="site-section" id="why-emberfall">
-      <h2>Why play Emberfall</h2>
-      <div class="feat-grid">
-        <div class="feat-card"><b>No downloads</b><span>Every game runs right in your browser. Click and play in seconds.</span></div>
-        <div class="feat-card"><b>Free to play</b><span>Free to play. Optional rewarded ads are only for taking all 3 boons and revives.</span></div>
-        <div class="feat-card"><b>Play with friends</b><span>Share a link or room code and survive waves together in Emberfall multiplayer.</span></div>
-        <div class="feat-card"><b>Progress saves here</b><span>Upgrades, rankings and ratings stay on this device — no account needed.</span></div>
-      </div>
-    </section>
-
-    <section class="site-section" id="more-games">
-      <div class="lib-head">
-        <h2 style="margin:0;">More games</h2>
-        <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:900; color:var(--portal-muted);">Sort
-          <select class="site-sort" id="siteSort" aria-label="Sort games">
-            <option value="featured">Featured</option>
-            <option value="rating">Top rated</option>
-            <option value="name">Name A-Z</option>
-          </select>
-        </label>
-      </div>
-      <div class="portal-chips" role="group" aria-label="Game categories" style="margin-bottom:12px;">
-        <button class="portal-chip on" data-cat="all">All games</button>
-        <button class="portal-chip" data-cat="action">Action</button>
-        <button class="portal-chip" data-cat="survival">Survival</button>
-        <button class="portal-chip" data-cat="coop">Multiplayer</button>
-        <button class="portal-chip" data-cat="puzzle">Puzzle</button>
-        <button class="portal-chip" data-cat="racing">Racing</button>
-        <button class="portal-chip" data-cat="strategy">Strategy</button>
-      </div>
-      <div class="site-grid" id="siteGamesGrid"></div>
-      <p style="margin-top:10px;">More free games are on the way. Emberfall is live now — invite a friend and survive the waves together.</p>
-    </section>
-
-    <footer class="site-footer">
-      <span>Emberfall — survive the hungry dark</span>
-      <a href="#about-game">About</a>
-      <a href="#controls-game">Controls</a>
-      <a href="#more-games">Games</a>
-      <span>Play in your browser. Progress and upgrades save on this device.</span>
-    </footer>
-  </div>
-</div>
+  </div><!-- /.layout -->
+</div><!-- /.page -->
 
 <div id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -1177,7 +1002,7 @@
     VIEW_H = 560;
     canvas.width = Math.max(320, Math.round(cw * DPR));
     canvas.height = Math.max(200, Math.round(ch * DPR));
-    document.documentElement.style.setProperty('--ui-scale', Math.max(0.62, Math.min(1, Math.min(cw / 900, ch / 560))).toFixed(3));
+    document.documentElement.style.setProperty('--ui-scale', Math.max(0.88, Math.min(1, Math.min(cw / 900, ch / 560))).toFixed(3));
   }
   fitCanvas();
   window.addEventListener('resize', fitCanvas);
@@ -1238,19 +1063,9 @@
   let best = { time:0, kills:0, level:1, wave:0 };
   let lbEntries = [], lbName = '', lbSavedId = 0;
   let leaderReturn = 'menu';
-  let siteRating = { like:0, dislike:0, mine:'' };
-  const RATING_KEY = 'emberfallRatingV1';
-  const SITE_GAMES = [
-    { name:'Emberfall', tag:'Wave survival · Solo & Multiplayer', href:'#game-player', grad:'linear-gradient(160deg,#3a2a12,#7a3c00)', live:true, cats:['action','survival','coop'] },
-    { name:'Pixel Drift', tag:'Racing · Coming soon', href:'', grad:'linear-gradient(160deg,#173a2e,#0e5a43)', live:false, cats:['racing','action'] },
-    { name:'Brain Blocks', tag:'Puzzle · Coming soon', href:'', grad:'linear-gradient(160deg,#2e2a4a,#4a3a7a)', live:false, cats:['puzzle','strategy'] },
-    { name:'Tower Tactics', tag:'Strategy · Coming soon', href:'', grad:'linear-gradient(160deg,#4a1f2e,#7a2340)', live:false, cats:['strategy','action'] },
-    { name:'Zombie Yard', tag:'Action · Coming soon', href:'', grad:'linear-gradient(160deg,#3a3a12,#5a6b00)', live:false, cats:['action','survival'] },
-    { name:'Duo Dash', tag:'Multiplayer · Coming soon', href:'', grad:'linear-gradient(160deg,#123243,#0e6b8a)', live:false, cats:['coop','racing'] }
-  ];
-  let siteCat = 'all';
   let muted = false;
   let settings = { music:true, musicVol:0.5, sfxVol:0.8, shake:true, dmgNumbers:true, reduceFlash:false, showFps:false, particles:'full' };
+  try { if (window.matchMedia('(pointer:coarse)').matches) settings.particles = 'low'; } catch (e) {} // phones default to lighter effects; a saved choice still wins
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (raw) {
@@ -1264,91 +1079,12 @@
       if (typeof raw.lbSavedId === 'number') lbSavedId = raw.lbSavedId;
       if (muted) settings.sfxVol = 0;
     }
-    try {
-      const rr = JSON.parse(localStorage.getItem(RATING_KEY) || 'null');
-      if (rr && typeof rr.like === 'number' && typeof rr.dislike === 'number') {
-        siteRating.like = Math.max(0, rr.like);
-        siteRating.dislike = Math.max(0, rr.dislike);
-        siteRating.mine = (rr.mine === 'like' || rr.mine === 'dislike') ? rr.mine : '';
-      }
-    } catch (e) {}
   } catch (e) {}
   function saveGame() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify({ meta, best, lbEntries, lbName, lbSavedId, muted, settings })); } catch(e) {}
   }
 
   let playerName = 'Flame';
-
-  function saveRating() {
-    try { localStorage.setItem(RATING_KEY, JSON.stringify(siteRating)); } catch(e) {}
-  }
-  function renderRating() {
-    const likeBtn = $('likeBtn'), dislikeBtn = $('dislikeBtn');
-    if (!likeBtn || !dislikeBtn) return;
-    $('likeCount').textContent = fmt(siteRating.like);
-    $('dislikeCount').textContent = fmt(siteRating.dislike);
-    likeBtn.classList.toggle('on-like', siteRating.mine === 'like');
-    dislikeBtn.classList.toggle('on-dislike', siteRating.mine === 'dislike');
-    likeBtn.setAttribute('aria-pressed', siteRating.mine === 'like' ? 'true' : 'false');
-    dislikeBtn.setAttribute('aria-pressed', siteRating.mine === 'dislike' ? 'true' : 'false');
-  }
-  function vote(kind) {
-    if (siteRating.mine === kind) {
-      siteRating[kind] = Math.max(0, siteRating[kind] - 1);
-      siteRating.mine = '';
-    } else {
-      if (siteRating.mine) siteRating[siteRating.mine] = Math.max(0, siteRating[siteRating.mine] - 1);
-      siteRating[kind]++;
-      siteRating.mine = kind;
-    }
-    saveRating();
-    renderRating();
-    renderSiteGames($('siteSearch').value, siteCat, $('siteSort').value);
-  }
-  function ratingScore(g) {
-    if (!g.live) return -1;
-    const total = siteRating.like + siteRating.dislike;
-    return total ? siteRating.like / total : 0;
-  }
-  function ratingMeta(g) {
-    if (!g.live) return 'Coming soon';
-    const total = siteRating.like + siteRating.dislike;
-    if (!total) return 'No ratings yet';
-    return Math.round(siteRating.like / total * 100) + '% liked · ' + total + (total === 1 ? ' rating' : ' ratings') + ' on this device';
-  }
-  function renderSiteGames(filter, cat, sort) {
-    const grid = $('siteGamesGrid');
-    if (!grid) return;
-    const q = (filter || '').trim().toLowerCase();
-    const c = cat || siteCat || 'all';
-    const mode = sort || 'featured';
-    const list = SITE_GAMES.filter(g => (c === 'all' || g.cats.includes(c)) && (!q || g.name.toLowerCase().includes(q) || g.tag.toLowerCase().includes(q)));
-    if (mode === 'rating') list.sort((a, b) => ratingScore(b) - ratingScore(a));
-    else if (mode === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
-    grid.innerHTML = list.length ? list.map(g => {
-      const meta = ratingMeta(g);
-      const thumb = '<span class="thumb" style="background:' + g.grad + '">' + (g.live ? 'EMBERFALL' : 'COMING SOON') + '</span><span class="tname">' + g.name + '<br><span style="color:var(--portal-muted); font-weight:700;">' + g.tag + '</span><br><span style="color:var(--portal-muted); font-weight:800;">' + meta + '</span></span>';
-      return g.live
-        ? '<a class="game-tile" href="' + g.href + '" style="background:#fff; border-color:var(--portal-line);">' + thumb + '</a>'
-        : '<span class="game-tile soon" style="background:#fff; border-color:var(--portal-line);">' + thumb + '</span>';
-    }).join('') : '<p style="margin:0; color:#5c4a3a; font-weight:800;">No games match that search yet. New games are coming soon.</p>';
-    updateChipCounts();
-  }
-  function updateChipCounts() {
-    document.querySelectorAll('.portal-chip').forEach(chip => {
-      const cat = chip.dataset.cat || 'all';
-      if (!chip.dataset.label) chip.dataset.label = chip.textContent.trim();
-      const n = cat === 'all' ? SITE_GAMES.length : SITE_GAMES.filter(g => g.cats.includes(cat)).length;
-      chip.textContent = chip.dataset.label + ' · ' + n;
-    });
-  }
-  function renderSiteStats() {
-    const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-    set('statBestTime', fmtTime(best.time));
-    set('statBestWave', String(best.wave || 0));
-    set('statBestKills', fmt(best.kills));
-    set('statStardust', fmt(meta.stardust));
-  }
 
   // ================= leaderboard (local board, device-stored) =================
   function saveScoreToBoard(entry) {
@@ -2173,7 +1909,7 @@
   }
   function setHudVisible(on) {
     const d = on ? '' : 'none';
-    $('hudTl').style.display = d; $('hudTc').style.display = d; $('hudTr').style.display = d; $('dashMeter').style.display = d; $('buildBar').style.display = d;
+    $('hudTl').style.display = d; $('hudTc').style.display = d; $('hudTr').style.display = d; $('dashMeter').style.display = d; $('buildBar').style.display = d; $('dashTouch').style.visibility = on ? 'visible' : 'hidden';
   }
 
   function startGame() {
@@ -2300,7 +2036,6 @@
     el.style.display = has ? 'block' : 'none';
     if (has) el.textContent = '★ BEST ' + fmtTime(best.time) + ' · ' + fmt(best.kills) + ' BURNED · LV ' + best.level + ' · WAVE ' + (best.wave || 0) + ' ★';
     $('menuStardust').textContent = fmt(meta.stardust);
-    renderSiteStats();
     fitMenuCard();
   }
 
@@ -2688,7 +2423,7 @@
     if (dab) dab.style.display = (!draftTakeAll && netRole !== 'guest') ? '' : 'none';
     const dp = $('draftPending');
     dp.style.display = pendingLevels > 1 ? 'block' : 'none';
-    if (pendingLevels > 1) dp.textContent = '+' + (pendingLevels - 1) + ' more level-up' + (pendingLevels > 2 ? 's' : '') + ' queued after this pick';
+    if (pendingLevels > 1) dp.textContent = '+' + (pendingLevels - 1) + ' more';
   }
 
   function openDraft() {
@@ -2721,7 +2456,7 @@
     showRewardedAd(ok => {
       if (!ok) return;
       draftTakeAll = true;
-      toast('All 3 boons are yours — pick them!');
+      toast('Pick all 3!');
       renderDraftCards();
     });
   });
@@ -2769,7 +2504,7 @@
         }
       } else {
         renderDraftCards();
-        toast('Boon taken — ' + draftTaken.size + ' of 3. Pick the rest!');
+        toast(draftTaken.size + ' / 3');
       }
       return;
     }
@@ -4634,7 +4369,7 @@
     setText('levelVal', level + '');
     $('xpFill').style.transform = 'scaleX(' + clamp(xp / xpNextVal, 0, 1).toFixed(3) + ')';
     setText('xpText', Math.floor(xp) + '/' + xpNextVal);
-    setText('waveVal', 'WAVE ' + Math.max(1, waveNum));
+    setText('waveVal', String(Math.max(1, waveNum)));
     const ready = player.dashCdT <= 0;
     const frac = ready ? 1 : 1 - player.dashCdT / S.dashCdMax;
     const dp = $('dashProg');
@@ -5228,18 +4963,6 @@
   $('playBtn').addEventListener('click', startGame);
   $('retryBtn').addEventListener('click', startGame);
   $('armoryBtn').addEventListener('click', () => { ensureAudio(); openArmory('menu'); });
-  $('likeBtn').addEventListener('click', () => { ensureAudio(); vote('like'); });
-  $('dislikeBtn').addEventListener('click', () => { ensureAudio(); vote('dislike'); });
-  $('siteSearch').addEventListener('input', e => renderSiteGames(e.target.value, siteCat, $('siteSort').value));
-  $('siteSort').addEventListener('change', e => renderSiteGames($('siteSearch').value, siteCat, e.target.value));
-  document.querySelectorAll('.portal-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('.portal-chip').forEach(c => c.classList.remove('on'));
-      chip.classList.add('on');
-      siteCat = chip.dataset.cat || 'all';
-      renderSiteGames($('siteSearch').value, siteCat, $('siteSort').value);
-    });
-  });
   $('overArmoryBtn').addEventListener('click', () => { ensureAudio(); openArmory('over'); });
   $('resumeBtn').addEventListener('click', () => togglePause(false));
   $('restartBtn').addEventListener('click', startGame);
@@ -5289,9 +5012,6 @@
   initAds();
   syncAdLayout();
   syncBoostButtons();
-  renderRating();
-  renderSiteGames('');
-  renderSiteStats();
   fitMenuCard();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitMenuCard());
 

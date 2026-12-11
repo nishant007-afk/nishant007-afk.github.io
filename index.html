@@ -122,6 +122,13 @@
     .rail-icons { margin-left: auto; }
     .ad-left { display: none !important; }
   }
+  /* phones and short landscape screens: the game takes the whole viewport, no site chrome around it */
+  @media (max-width: 820px), (max-height: 520px) and (pointer: coarse) {
+    .page-poki { padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+    .rail-left, .rail-right, .game-infobar, .ad-bottom { display: none !important; }
+    .game-center { gap: 0; }
+    .player-frame { max-height: none; border-radius: 0; border: none; }
+  }
 </style>
 </head>
 <body>
