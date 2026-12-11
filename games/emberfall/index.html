@@ -1411,6 +1411,7 @@
   let viewProjectiles = [];
   let myNetId = 'host';
   let myIndex = 0;
+  let guestRunStarted = false; // true only after the host actually starts a run for us
   let roomCode = '', roomLabel = '';
   let snapT = 0, guestInputT = 0, netCounter = 0;
   // Signaling is pre-connected at page load so HOST/JOIN never wait on the broker
@@ -1454,6 +1455,7 @@
         if (hostWanted) roomReady();
       });
       p.on('connection', conn => { if (preHostPeer === p || hostPeer === p) setupHostConnection(conn); });
+      p.on('disconnected', () => { try { p.reconnect(); } catch(e) {} });
       p.on('error', err => {
         if (preHostPeer !== p) return;
         preHostPeer = null; preHostOpen = false;
@@ -1915,6 +1917,13 @@
   function startGame() {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     ensureAudio();
+    if (netRole === 'guest' && !guestRunStarted) {
+      // A waiting guest tapping PLAY must not silently start a desynced solo run.
+      toast('You are in! Waiting for the host to hit PLAY…');
+      showOverlay('coopOverlay');
+      setMpStatus('Connected! Waiting for the host to hit PLAY — your run starts automatically.');
+      return;
+    }
     keys.clear(); joy.active = false;
     resetRun();
     state = 'playing';
@@ -1927,6 +1936,7 @@
 
   function goMenu() {
     if (netRole === 'host') broadcastNet({ t:'hostMenu' });
+    if (netRole === 'guest') guestRunStarted = false;
     state = 'menu';
     enemies = []; projectiles = []; gems = []; pickups = []; popups = []; rings = []; enemyBullets = []; bossRef = null;
     player.alive = true; player.hp = S ? S.maxHp : 100;
@@ -4507,7 +4517,7 @@
   // Room label + PLAY sub-label + HUD room pill stay in sync with net state.
   function updateRoomUI() {
     const sub = $('playSub');
-    if (sub) sub.textContent = netRole === 'host' ? 'Start multiplayer run' : 'Solo run';
+    if (sub) sub.textContent = netRole === 'host' ? 'Start multiplayer run' : netRole === 'guest' ? 'Waiting for host to start…' : 'Solo run';
     const pill = $('roomPill');
     if (pill) {
       const show = netRole !== 'solo' && roomLabel;
@@ -4603,11 +4613,13 @@
         setMpStatus('Connected! You are player ' + (myIndex + 1) + '. Waiting for the host to hit PLAY...');
         updateRoomUI();
       } else {
+        guestRunStarted = true;
         startGame();
         updateRoomUI();
         toast('Connected! You are player ' + (myIndex + 1) + '. Good luck in there.');
       }
     } else if (msg.t === 'runStart') {
+      guestRunStarted = true;
       startGame();
       updateRoomUI();
     } else if (msg.t === 'hostMenu') {
@@ -4676,7 +4688,7 @@
     myNetId = 'host'; myIndex = 0;
     player.netId = 'host'; player.netIndex = 0;
     hostWanted = true;
-    if (preHostPeer && !preHostPeer.destroyed) {
+    if (preHostPeer && !preHostPeer.destroyed && !preHostPeer.disconnected) {
       // already registered with the broker since page load: hosting is instant
       roomCode = preHostCode;
       hostPeer = preHostPeer;
@@ -4710,7 +4722,7 @@
     });
   }
 
-  function joinRoom() {
+  function joinRoom(isRetry) {
     ensureAudio();
     if (typeof Peer === 'undefined') { setMpStatus('Multiplayer library failed to load. Check your internet connection, then refresh.'); return; }
     const code = ($('joinCode').value || '').trim().toUpperCase().replace(/\s/g, '');
@@ -4734,17 +4746,24 @@
         if ((st === 'failed' || st === 'disconnected') && !myNetId) setMpStatus('Connection to room ' + code + ' failed (network). Tap JOIN to retry.');
       });
       // Phones on carrier NAT can leave this hanging forever with no error
-      // event: if the host never welcomes us, fail loudly so JOIN can retry.
+      // event: if the host never welcomes us, retry once with a fresh peer,
+      // then fail loudly so JOIN can be tapped again.
       setTimeout(() => {
         if (myNetId || netRole !== 'guest') return;
         try { netConn.close(); } catch(e) {}
         try { guestPeer.destroy(); } catch(e) {}
         guestPeer = null;
         netRole = 'solo'; roomLabel = '';
+        if (!isRetry) {
+          setMpStatus('Connection is slow — retrying room ' + code + '…');
+          prewarmGuestPeer();
+          setTimeout(() => joinRoom(true), 700);
+          return;
+        }
         setMpStatus('Could not reach room ' + code + '. Check the code, make sure the host still has the room open, then tap JOIN again.');
         updateRoomUI();
         prewarmGuestPeer();
-      }, 15000);
+      }, 18000);
     };
     if (taken.open) beginConnect();
     else guestPeer.on('open', beginConnect);
@@ -4757,7 +4776,7 @@
   }
 
   $('hostBtn').addEventListener('click', hostRoom);
-  $('joinBtn').addEventListener('click', joinRoom);
+  $('joinBtn').addEventListener('click', () => joinRoom(false));
   $('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); joinRoom(); } });
   $('mpCodeBig').addEventListener('click', () => {
     const txt = ($('mpCodeBig').textContent || '').trim();
