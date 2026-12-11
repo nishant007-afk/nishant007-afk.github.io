@@ -128,12 +128,8 @@
     .rail-left, .rail-right, .game-infobar, .ad-bottom { display: none !important; }
     .game-center { gap: 0; }
     .player-frame { max-height: none; border-radius: 0; border: none; }
-    .fs-float { display: flex !important; }
   }
-  /* floating fullscreen button: the infobar (with its button) is hidden on phones */
-  .fs-float { display: none; position: absolute; right: 12px; bottom: 12px; z-index: 30; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: rgba(10,15,12,.55); color: #fff; align-items: center; justify-content: center; cursor: pointer; }
-  .fs-float svg { width: 20px; height: 20px; }
-  @media (pointer: coarse) { .fs-float { display: flex; } }
+  /* fullscreen lives in-game (HUD button, top-right); no floating button here - it collided with the touch dash button */
   .player-frame.fs-fake { position: fixed; inset: 0; z-index: 999; max-height: none !important; border-radius: 0; border: none; }
 </style>
 </head>
@@ -143,9 +139,6 @@
   <main class="game-center">
     <div class="player-frame" id="playerFrame">
       <iframe id="gameFrame" src="games/emberfall/index.html?v=5f11a3b" title="Emberfall" allow="autoplay; fullscreen" allowfullscreen></iframe>
-      <button class="fs-float" id="fsFloatBtn" type="button" title="Fullscreen" aria-label="Fullscreen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-      </button>
     </div>
     <div class="game-infobar">
       <div class="gamebar-badge" aria-hidden="true">
@@ -234,7 +227,7 @@
     } else pf.classList.add('fs-fake');
   }
   document.getElementById('fsBtn').addEventListener('click', toggleRootFs);
-  document.getElementById('fsFloatBtn').addEventListener('click', toggleRootFs);
+
 
   // Best-run card from the game's own save (only shows once a run exists)
   function renderBest() {
