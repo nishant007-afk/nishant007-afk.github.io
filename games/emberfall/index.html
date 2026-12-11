@@ -224,23 +224,16 @@
   /* HUD */
   .hud{position:absolute; z-index:20; pointer-events:none; font-family:'Nunito',sans-serif;}
   .hud-tl{top:12px; left:12px;}
-  /* layout adapted from Zombie Rush's arrangement; styling stays Emberfall's own */
-  .player-plate{
-    display:flex; align-items:center; gap:10px; min-width:264px;
-    background:rgba(8,14,10,.74); border:2px solid rgba(255,255,255,.13); border-radius:16px;
-    padding:8px 14px 8px 8px; box-shadow:0 6px 18px rgba(0,0,0,.35);
-  }
+  /* decluttered three-bar HUD: HP floats top-left, level top-center, wave+pause top-right (arrangement only; Emberfall styling) */
+  .player-plate{display:flex; align-items:center; gap:8px;}
   .avatar-disc{
-    width:44px; height:44px; flex:0 0 auto; border-radius:50%; background:#ff9a3c;
+    width:40px; height:40px; flex:0 0 auto; border-radius:50%; background:#ff9a3c;
     border:2px solid #ffd166; box-shadow:0 0 12px rgba(255,154,60,.55);
     display:flex; align-items:center; justify-content:center; line-height:0;
   }
-  .avatar-disc .svgicon{width:27px; height:27px;}
-  .plate-bars{flex:1; display:flex; flex-direction:column; gap:6px; min-width:174px;}
-  .hp-row{display:flex; align-items:center; gap:8px;}
-  .hp-row .hicon{display:flex; line-height:0;}
-  .hp-row .hicon .svgicon{width:18px; height:18px;}
-  .hp-bar{flex:1; height:13px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden; position:relative; box-shadow:inset 0 2px 3px rgba(0,0,0,.35);}
+  .avatar-disc .svgicon{width:24px; height:24px;}
+  .hp-row{display:flex; align-items:center; gap:8px; width:196px;}
+  .hp-bar{flex:1; height:15px; background:rgba(0,0,0,.45); border:2px solid rgba(255,255,255,.16); border-radius:999px; overflow:hidden; position:relative; box-shadow:inset 0 2px 3px rgba(0,0,0,.4);}
   .hp-bar i{position:absolute; top:0; bottom:0; width:2px; background:rgba(0,0,0,.35); z-index:2;}
   .hp-bar i:nth-of-type(1){left:25%;}
   .hp-bar i:nth-of-type(2){left:50%;}
@@ -248,37 +241,29 @@
   .hp-ghost{position:absolute; inset:0; background:rgba(255,255,255,.55); border-radius:999px; transform-origin:left center; transition:transform .9s ease .2s; will-change:transform;}
   .hp-fill{height:100%; width:100%; background:var(--ember); border-radius:999px; transition:width .15s ease; position:relative; z-index:1; overflow:hidden; transform-origin:left center; will-change:transform;}
   .hp-fill::after{content:""; position:absolute; left:0; right:0; top:1px; height:38%; background:rgba(255,255,255,.28); border-radius:999px;}
-  .hp-text{font-family:'Bungee',cursive; font-size:13px; color:#fff; min-width:76px; text-align:right;}
-  .level-row{display:flex; align-items:center; gap:8px;}
-  .level-badge{background:var(--cyan); color:#06323d; font-family:'Bungee',cursive; font-size:11px; padding:2px 8px; border-radius:999px;}
-  .xp-text{font-size:11px; font-weight:900; color:var(--cyan); min-width:56px; text-align:right;}
+  .hp-text{font-family:'Bungee',cursive; font-size:13px; color:#fff; min-width:72px; text-shadow:0 2px 0 rgba(0,0,0,.45), 0 0 10px rgba(0,0,0,.45);}
+  .level-bar{display:flex; align-items:center; gap:8px; background:rgba(8,14,10,.72); border:2px solid rgba(255,255,255,.14); border-radius:999px; padding:5px 14px 5px 6px; min-width:210px; box-shadow:0 6px 18px rgba(0,0,0,.35);}
+  .lvl-ico{width:26px; height:26px; flex:0 0 auto; border-radius:50%; background:rgba(103,232,249,.16); display:flex; align-items:center; justify-content:center; line-height:0;}
+  .lvl-ico .svgicon{width:16px; height:16px;}
+  .lvl-text{font-family:'Bungee',cursive; font-size:13px; color:#fff; letter-spacing:.04em; white-space:nowrap;}
+  .xp-text{font-size:11px; font-weight:900; color:var(--cyan); min-width:48px; text-align:right;}
   .xp-bar{flex:1; height:9px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden;}
   .xp-fill{height:100%; width:100%; transform:scaleX(0); background:var(--cyan); border-radius:999px; box-shadow:0 0 8px rgba(103,232,249,.8); transition:transform .2s ease; transform-origin:left center; will-change:transform;}
   .hud-tc{top:10px; left:50%; transform:translateX(-50%); text-align:center;}
-  .wave-plate{display:flex; align-items:center; justify-content:center; font-family:'Bungee',cursive; font-size:clamp(17px,2.5vw,23px); letter-spacing:.06em; color:var(--gold); line-height:1; text-shadow:0 2px 0 rgba(0,0,0,.45), 0 0 16px rgba(255,154,60,.25);}
-  .tc-row{display:flex; align-items:center; justify-content:center; gap:8px; margin-top:6px;}
-  .timer-plate{display:flex; align-items:center; gap:9px; background:rgba(8,14,10,.72); border:2px solid rgba(255,255,255,.13); border-radius:999px; padding:6px 18px 6px 12px; box-shadow:0 6px 18px rgba(0,0,0,.35);}
-  .timer-plate .ticon{display:flex; line-height:0;}
-  .timer-plate .ticon .svgicon{width:18px; height:18px;}
-  .timer{font-family:'Bungee',cursive; font-size:clamp(17px,2.6vw,23px); color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.45), 0 0 18px rgba(255,154,60,.35); line-height:1;}
-  .diff-pill{display:inline-flex; align-items:center; background:rgba(8,14,10,.72); border:2px solid rgba(255,90,77,.4); color:#ffb3ab; font-family:'Bungee',cursive; font-size:10px; letter-spacing:.16em; border-radius:999px; padding:5px 12px; box-shadow:0 6px 18px rgba(0,0,0,.35);}
   .hud-tr{top:12px; right:12px; display:flex; flex-direction:column; align-items:flex-end; gap:7px;}
-  .kills-pill{display:flex; align-items:center; gap:7px; background:rgba(8,14,10,.72); border:2px solid rgba(255,255,255,.14); border-radius:999px; padding:6px 13px; font-family:'Bungee',cursive; font-size:13px; color:#fff;}
-  .kills-pill .svgicon{width:17px; height:17px;}
-  .gem-pill{display:flex; align-items:center; gap:7px; background:rgba(8,14,10,.72); border:2px solid rgba(103,232,249,.35); border-radius:999px; padding:6px 13px; font-family:'Bungee',cursive; font-size:13px; color:#fff;}
-  .gem-pill .svgicon{width:17px; height:17px;}
+  .tr-row{display:flex; align-items:center; gap:8px;}
+  .wave-pill{display:flex; align-items:center; gap:7px; background:rgba(8,14,10,.72); border:2px solid rgba(255,255,255,.14); border-radius:999px; padding:7px 14px; font-family:'Bungee',cursive; font-size:14px; letter-spacing:.04em; color:#fff; box-shadow:0 6px 18px rgba(0,0,0,.35); white-space:nowrap;}
+  .wave-pill .svgicon{width:18px; height:18px;}
   @media (max-width:560px){
-    .player-plate{min-width:0; padding:7px 11px 7px 7px; gap:8px;}
-    .avatar-disc{width:40px; height:40px;}
-    .avatar-disc .svgicon{width:24px; height:24px;}
-    .plate-bars{min-width:152px;}
+    .avatar-disc{width:36px; height:36px;}
+    .avatar-disc .svgicon{width:22px; height:22px;}
+    .hp-row{width:148px;}
     .hp-bar{height:13px;}
     .hp-text{font-size:11.5px; min-width:60px;}
-    .wave-plate{font-size:18px;}
-    .hud-tc{top:72px;}
-    .boss-bar{top:122px;}
-    #minimap{width:104px; height:76px;}
-    .kills-pill,.gem-pill{font-size:12px; padding:5px 11px;}
+    .level-bar{min-width:168px; padding:4px 11px 4px 5px;}
+    .hud-tc{top:64px;}
+    .boss-bar{top:112px;}
+    .wave-pill{font-size:12.5px; padding:6px 11px;}
   }
   .room-pill{display:flex; align-items:center; gap:7px; background:rgba(8,14,10,.72); border:2px solid rgba(255,209,102,.35); border-radius:999px; padding:6px 13px; font-family:'Bungee',cursive; font-size:12px; letter-spacing:.14em; color:var(--gold);  cursor:pointer;}
   .room-pill:hover{border-color:var(--gold);}
@@ -307,9 +292,9 @@
   #minimap{width:148px; height:104px; border:2px solid rgba(255,255,255,.16); border-radius:10px; background:rgba(8,14,10,.75); box-shadow:0 6px 16px rgba(0,0,0,.35);}
   .dash-meter{
     position:absolute; left:12px; bottom:12px; z-index:20; pointer-events:none;
-    background:rgba(8,14,10,.74); border:2px solid rgba(255,255,255,.13); border-radius:999px; padding:6px 16px 6px 7px;
-    display:flex; align-items:center; gap:10px; box-shadow:0 6px 18px rgba(0,0,0,.35);
+    display:flex; align-items:center;
   }
+  .dash-meter .dwrap{display:none;}
   .dash-ring{position:relative; width:48px; height:48px; flex:0 0 auto;}
   .dash-svg{width:48px; height:48px; transform:rotate(-90deg);}
   .dash-svg circle{fill:none; stroke-width:5;}
@@ -344,14 +329,14 @@
   .boost-all{width:100%; margin-top:8px;}
   @media (max-width:560px){ .boost-grid{grid-template-columns:1fr;} }
   .build-slot{
-    width:44px; height:44px; border-radius:12px; background:rgba(8,14,10,.74);
-    border:2px solid rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center;
-    position:relative; box-shadow:0 5px 14px rgba(0,0,0,.3);
+    width:38px; height:38px; border-radius:11px; background:rgba(8,14,10,.6);
+    border:2px solid rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center;
+    position:relative;
   }
-  .build-slot .svgicon{width:26px; height:26px;}
+  .build-slot .svgicon{width:22px; height:22px;}
   .build-slot .blvl{
     position:absolute; right:-5px; bottom:-5px; background:var(--ember); color:#2a1400;
-    font-family:'Bungee',cursive; font-size:10px; border-radius:999px; padding:1px 6px; border:1.5px solid #0a0f0c;
+    font-family:'Bungee',cursive; font-size:9px; border-radius:999px; padding:1px 5px; border:1.5px solid #0a0f0c;
   }
   .banner{
     position:absolute; top:24%; left:50%; transform:translate(-50%,-50%) scale(.9); z-index:30;
@@ -369,7 +354,7 @@
   .toast.out{opacity:0; transition:opacity .4s;}
   @keyframes toastIn{from{transform:translateY(16px) scale(.9); opacity:0;}to{transform:none; opacity:1;}}
   .boss-bar{
-    position:absolute; top:88px; left:50%; transform:translateX(-50%); z-index:22;
+    position:absolute; top:56px; left:50%; transform:translateX(-50%); z-index:22;
     width:min(520px,62%); background:rgba(8,14,10,.78); border:2px solid rgba(255,90,77,.45);
     border-radius:14px; padding:8px 16px 10px; pointer-events:none;
   }
@@ -840,36 +825,23 @@
     <div class="hud hud-tl" id="hudTl" style="display:none;">
       <div class="player-plate" id="playerPlate">
         <div class="avatar-disc"><span data-icon="flame"></span></div>
-        <div class="plate-bars">
-          <div class="hp-row">
-            <div class="hicon"><span data-icon="heart"></span></div>
-            <div class="hp-bar"><div class="hp-ghost" id="hpGhost"></div><div class="hp-fill" id="hpFill"></div><i></i><i></i><i></i></div>
-            <span class="hp-text" id="hpText">100</span>
-          </div>
-          <div class="level-row">
-            <span class="level-badge">LV <span id="levelVal">1</span></span>
-            <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
-            <span class="xp-text" id="xpText">0/18</span>
-          </div>
+        <div class="hp-row">
+          <div class="hp-bar"><div class="hp-ghost" id="hpGhost"></div><div class="hp-fill" id="hpFill"></div><i></i><i></i><i></i></div>
+          <span class="hp-text" id="hpText">100</span>
         </div>
       </div>
     </div>
 
     <div class="hud hud-tc" id="hudTc" style="display:none;">
-      <div class="wave-plate"><span id="waveVal">WAVE 1</span></div>
-      <div class="tc-row">
-        <div class="timer-plate"><span class="ticon" data-icon="clock"></span><div class="timer" id="timerVal">0:00</div></div>
-        <div class="diff-pill" id="diffPill">TIER 1 · WAVE 0</div>
-      </div>
+      <div class="level-bar"><span class="lvl-ico" data-icon="gem"></span><span class="lvl-text">LV <span id="levelVal">1</span></span><div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div><span class="xp-text" id="xpText">0/18</span></div>
     </div>
 
     <div class="hud hud-tr" id="hudTr" style="display:none;">
-      <div class="hud-btns">
+      <div class="tr-row">
+        <div class="wave-pill"><span data-icon="skull"></span><span id="waveVal">WAVE 1</span></div>
         <button class="hud-btn" id="pauseBtn" title="Pause (P)" aria-label="Pause"><span data-icon="pause"></span></button>
       </div>
-      <div class="kills-pill"><span data-icon="skull"></span><span id="killsVal">0</span></div>
-      <div class="gem-pill"><span data-icon="gem"></span><span id="runStardustVal">0</span></div>
-      <canvas id="minimap" width="296" height="208"></canvas>
+      <canvas id="minimap" width="296" height="208" style="display:none;"></canvas>
       <button class="room-pill" id="roomPill" style="display:none;" title="Copy room code"><span data-icon="globe"></span><span id="roomPillText"></span></button>
     </div>
 
@@ -4505,6 +4477,7 @@
 
   function drawMinimap() {
     if (state !== 'playing' && state !== 'draft' && state !== 'paused') return;
+    if (!minimap.offsetParent) return; // minimap is hidden (decluttered HUD); keep the canvas element for multiplayer room pill layout stability
     const mw = minimap.width / 2, mh = minimap.height / 2;
     mmctx.setTransform(2, 0, 0, 2, 0, 0);
     mmctx.clearRect(0, 0, mw, mh);
@@ -4625,7 +4598,7 @@
   // ================= HUD =================
   const hudCache = {};
   function setText(id, val) {
-    if (hudCache[id] !== val) { hudCache[id] = val; $(id).textContent = val; }
+    if (hudCache[id] !== val) { hudCache[id] = val; const el = $(id); if (el) el.textContent = val; }
   }
   function updateBossBar() {
     const bar = $('bossBar');
@@ -4659,12 +4632,7 @@
     setText('levelVal', level + '');
     $('xpFill').style.transform = 'scaleX(' + clamp(xp / xpNextVal, 0, 1).toFixed(3) + ')';
     setText('xpText', Math.floor(xp) + '/' + xpNextVal);
-    setText('timerVal', fmtTime(elapsed));
     setText('waveVal', 'WAVE ' + Math.max(1, waveNum));
-    const leftCount = waveActive ? enemies.length + waveQueue.length : 0;
-    setText('diffPill', 'TIER ' + diffTier + ' · ' + (leftCount > 0 ? leftCount + ' LEFT' : 'CLEAR'));
-    setText('killsVal', kills + '');
-    setText('runStardustVal', fmt(runStardust));
     const ready = player.dashCdT <= 0;
     const frac = ready ? 1 : 1 - player.dashCdT / S.dashCdMax;
     const dp = $('dashProg');
