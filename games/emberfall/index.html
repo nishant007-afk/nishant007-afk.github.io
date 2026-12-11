@@ -3993,13 +3993,6 @@
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(px, py);
-    if (!ghost) {
-      ctx.strokeStyle = 'rgba(103,232,249,0.10)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([6, 8]);
-      ctx.beginPath(); ctx.arc(0, 0, S.magnetR, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-    }
     const stretch = 1 + clamp(Math.hypot(player.vx, player.vy) / 3200, 0, 0.13);
     ctx.scale(1 / Math.sqrt(stretch), stretch);
     // shadow
