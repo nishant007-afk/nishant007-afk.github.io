@@ -47,9 +47,9 @@
   .rail-icons svg { width: 18px; height: 18px; }
 
   /* center: player + info bar + bottom ad place */
-  .game-center { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+  .game-center { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; overflow: hidden; }
   .player-frame {
-    flex: 1; min-height: 0; max-height: calc(100% - 64px); position: relative;
+    flex: 1; min-height: 0; max-height: calc(100% - 58px); position: relative;
     background: #0a0f0c; border-radius: 18px; overflow: hidden;
     border: 1.5px solid #2b2620; box-shadow: 0 18px 44px rgba(38,28,16,.20);
   }
@@ -66,6 +66,11 @@
     display: grid; place-items: center; overflow: hidden;
   }
   .gamebar-badge svg { width: 24px; height: 24px; }
+  @media (max-height: 640px) {
+    .game-infobar { padding: 5px 10px; }
+    .gamebar-badge { width: 32px; height: 32px; }
+    .icon-btn-slim { width: 32px; height: 32px; }
+  }
   .gamebar-meta { flex: 1; min-width: 0; }
   .gamebar-title { font-family: 'Bungee', cursive; font-size: 15px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gamebar-sub { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
