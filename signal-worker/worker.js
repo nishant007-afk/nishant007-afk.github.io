@@ -26,8 +26,12 @@ export class SignalHub {
     }
     let id = url.searchParams.get('id') || '';
     if (!id) id = 'p' + Math.random().toString(36).slice(2, 14);
-    if (this.socketsById().has(id)) {
-      return new Response('ID is taken', { status: 409 });
+    const existing = this.socketsById().get(id);
+    if (existing) {
+      // Same id reconnecting (PeerJS clients auto-reconnect signaling with the
+      // same id after a drop): take over from the stale socket, like the
+      // public broker's token reconnect, instead of rejecting the handshake.
+      try { existing.close(4000, 'replaced'); } catch (e) {}
     }
     const pair = new WebSocketPair();
     const client = pair[0];
@@ -114,6 +118,10 @@ export class SignalHub {
     try { att = ws.deserializeAttachment(); } catch (e) {}
     const gone = att && att.id;
     if (!gone) return;
+    // A stale socket replaced by a same-id reconnect must not broadcast LEAVE
+    // for the live registration.
+    const current = this.socketsById().get(gone);
+    if (current && current !== ws) return;
     for (const other of this.ctx.getWebSockets()) {
       if (other !== ws) {
         try { other.send(JSON.stringify({ type: 'LEAVE', src: gone })); } catch (e) {}
