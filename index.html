@@ -47,7 +47,7 @@
   .rail-icons svg { width: 18px; height: 18px; }
 
   /* center: player + info bar + bottom ad place */
-  .game-center { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; overflow: hidden; }
+  .game-center { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
   .player-frame {
     flex: 1; min-height: 0; max-height: calc(100% - 58px); position: relative;
     background: #0a0f0c; border-radius: 18px; overflow: hidden;
@@ -58,7 +58,7 @@
   .game-infobar {
     display: flex; align-items: center; gap: 10px;
     background: var(--surface); border: 1.5px solid var(--line);
-    border-radius: 14px; padding: 7px 12px; box-shadow: var(--shadow);
+    border-radius: 14px; padding: 7px 12px; box-shadow: none;
   }
   .gamebar-badge {
     width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
