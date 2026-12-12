@@ -4640,16 +4640,16 @@
   // (optionally &slot=N for public). Opening one pre-fills the join form.
   function inviteLinkFor(label, slot) {
     if (!label) return '';
-    // Invites point straight at the game page, so the shared link is
-    // game-specific (/games/emberfall/?room=CODE) instead of the site root.
-    // (Old root-style links still work: the root page forwards ?room= here.)
+    // Invites use only the site root URL (https://<host>/?room=CODE); the root
+    // page forwards ?room= into the game iframe. Game-direct links also work
+    // (applyInviteLink reads the same param on the game page itself).
     let base;
     if (location.origin === 'null') {
       base = location.href.split(/[?#]/)[0];
     } else {
-      let path = location.pathname;
-      if (path.endsWith('index.html')) path = path.slice(0, -'index.html'.length);
-      base = location.origin + path;
+      const gi = location.pathname.indexOf('/games/emberfall/');
+      const rootPath = gi >= 0 ? location.pathname.slice(0, gi) + '/' : location.pathname;
+      base = location.origin + rootPath;
     }
     if (label.indexOf('PUBLIC') === 0) {
       const n = slot || publicSlot || 1;
