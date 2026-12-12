@@ -140,6 +140,10 @@
   .lb-table .lb-name{font-weight:900; color:#fff; max-width:min(240px, 38vw); overflow:hidden; text-overflow:ellipsis;}
   .lb-table .lb-num{text-align:right; font-variant-numeric:tabular-nums; font-weight:800;}
   .lb-table th.lb-num{text-align:right;}
+  .lb-pager{display:flex; align-items:center; justify-content:space-between; margin-top:8px;}
+  .lb-page-btn{background:transparent; border:none; color:var(--gold); font-family:'Bungee',cursive; font-size:11px; letter-spacing:.1em; cursor:pointer; padding:6px 4px;}
+  .lb-page-btn:disabled{opacity:.35; cursor:default;}
+  .lb-page-lab{font-size:10.5px; color:var(--muted); font-weight:800; letter-spacing:.12em; font-variant-numeric:tabular-nums;}
   .lb-empty{padding:16px 10px; color:var(--muted); font-weight:700; font-size:12.5px; line-height:1.6;}
   .lb-entry-row{display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px;}
   .lb-name-input{width:150px; text-align:center; text-transform:none; font-family:'Bungee',cursive; font-size:13px; letter-spacing:.08em; background:rgba(255,255,255,.06); border:2px solid rgba(255,255,255,.18); border-radius:12px; color:#fff; padding:9px 8px; outline:none;}
@@ -1352,6 +1356,8 @@
       if (raw.settings) settings = Object.assign(settings, raw.settings);
       settings.music = true; settings.showFps = false; // music switch + FPS meter removed; volume slider is the music control
       if (Array.isArray(raw.lbEntries)) lbEntries = raw.lbEntries.filter(e => e && e.name);
+      lbEntries = lbEntries.filter(e => String(e.id) !== '1796969325830'); // owner-requested removal of this record (also deleted server-side; never re-backfills)
+      if (String(lbSavedId) === '1796969325830') lbSavedId = 0;
       if (typeof raw.lbName === 'string') lbName = raw.lbName.slice(0, 14);
       if (typeof raw.playerName === 'string' && raw.playerName.trim()) playerName = raw.playerName.trim().slice(0, 14);
       else if (lbName) playerName = lbName;
@@ -1410,14 +1416,21 @@
     wave = wave === undefined ? waveNum : wave;
     return wave > last.wave || (wave === last.wave && time > last.time); // matches the wave-first board sort
   }
+  const LB_PAGE_SIZE = 8;
+  let lbPage = 1, lbCurrentList = null, lbHighlight = null;
   function renderLbRows(list, highlightId) {
     const box = $('lbRows');
     if (!box) return;
+    lbCurrentList = list; lbHighlight = highlightId;
     box.innerHTML = '';
     if (!list.length) {
       box.innerHTML = '<div class="lb-empty">No runs yet. Survive a wave and claim the board.</div>';
       return;
     }
+    const totalPages = Math.max(1, Math.ceil(list.length / LB_PAGE_SIZE));
+    if (lbPage > totalPages) lbPage = totalPages;
+    if (lbPage < 1) lbPage = 1;
+    const pageList = list.slice((lbPage - 1) * LB_PAGE_SIZE, lbPage * LB_PAGE_SIZE);
     const table = document.createElement('table');
     table.className = 'lb-table';
     const thead = document.createElement('thead');
@@ -1431,7 +1444,8 @@
     thead.appendChild(hrow);
     table.appendChild(thead);
     const tbody = document.createElement('tbody');
-    list.forEach((e, i) => {
+    pageList.forEach((e, j) => {
+      const i = (lbPage - 1) * LB_PAGE_SIZE + j;
       const tr = document.createElement('tr');
       tr.className = (i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '') + (String(e.id) === String(highlightId) ? ' mine' : '');
       const cells = [
@@ -1453,6 +1467,16 @@
     });
     table.appendChild(tbody);
     box.appendChild(table);
+    if (totalPages > 1) {
+      const pager = document.createElement('div'); pager.className = 'lb-pager';
+      const prev = document.createElement('button'); prev.className = 'lb-page-btn'; prev.textContent = '‹ PREV'; prev.disabled = lbPage <= 1;
+      const lab = document.createElement('span'); lab.className = 'lb-page-lab'; lab.textContent = 'PAGE ' + lbPage + ' / ' + totalPages;
+      const next = document.createElement('button'); next.className = 'lb-page-btn'; next.textContent = 'NEXT ›'; next.disabled = lbPage >= totalPages;
+      prev.addEventListener('click', () => { if (lbPage > 1) { lbPage--; renderLbRows(lbCurrentList, lbHighlight); } });
+      next.addEventListener('click', () => { if (lbPage < totalPages) { lbPage++; renderLbRows(lbCurrentList, lbHighlight); } });
+      pager.appendChild(prev); pager.appendChild(lab); pager.appendChild(next);
+      box.appendChild(pager);
+    }
   }
   let lbRemoteCache = null, lbRemoteAt = 0, lbRenderSig = '';
   function renderLeaderboard(highlightId) {
@@ -1469,6 +1493,8 @@
       const sig = list.map(e => String(e.id)).join(',') + '|' + highlightId;
       if (sig === lbRenderSig) return; // unchanged board: no DOM rebuild, no layout jump
       lbRenderSig = sig;
+      if (highlightId) { const hi = list.findIndex(e => String(e.id) === String(highlightId)); if (hi >= 0) lbPage = Math.floor(hi / LB_PAGE_SIZE) + 1; }
+      else lbPage = 1;
       renderLbRows(list, highlightId);
     };
     if (lbRemoteCache && Date.now() - lbRemoteAt < 30000) { paint(lbRemoteCache, false); return; } // instant paint from cache
