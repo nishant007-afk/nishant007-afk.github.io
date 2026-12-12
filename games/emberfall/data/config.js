@@ -61,6 +61,10 @@ window.EMBERFALL_CONFIG = {
     // its hostname (e.g. 'emberfall-signal.<account>.workers.dev') to use your
     // own signaling server instead of the public broker.
     signalHost: 'emberfall-signal.nishantdahal18.workers.dev',
+    // Xirsys free TURN: dynamic credentials are fetched directly by the
+    // browser (they are IP-bound to the fetcher; worker-proxied creds fail
+    // allocation everywhere except the worker's own egress IP).
+    xirsys: { channel: 'channel495fbac6', ident: 'nishant', secret: '47371dfc-f5e2-11f1-a02e-0242ac140002' },
     signalPath: '/',
     leaderboardUrl: '', // '' = derive https://<signalHost>/api/scores (shared board on the same worker)
     iceServers: [

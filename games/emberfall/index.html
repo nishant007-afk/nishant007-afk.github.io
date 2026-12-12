@@ -1541,23 +1541,41 @@
     if (mp.signalHost) return 'https://' + mp.signalHost;
     return '';
   }
+  function settleTurnServers(servers) {
+    const hadTurn = !!turnCache;
+    turnCache = servers;
+    if (!hadTurn) {
+      // Peers prewarmed before credentials arrived lack relay candidates:
+      // replace them so HOST/JOIN attempts start with working TURN.
+      if (preGuestPeer && !guestPeer) { try { preGuestPeer.destroy(); } catch (e) {} preGuestPeer = null; preGuestOpen = false; prewarmGuestPeer(); }
+      if (preHostPeer && !hostWanted && netRole !== 'host') { try { preHostPeer.destroy(); } catch (e) {} preHostPeer = null; preHostOpen = false; prewarmHostPeer(); }
+    }
+  }
   async function fetchTurnServers() {
+    const mp = (window.EMBERFALL_CONFIG && window.EMBERFALL_CONFIG.multiplayer) || {};
+    // Preferred: Xirsys dynamic credentials fetched DIRECTLY by this browser.
+    // (Verified live: creds fetched via our worker are IP-bound to the
+    // worker's egress IP and allocate zero candidates in browsers, while
+    // direct fetches connect over pure TURN relay.)
+    if (mp.xirsys && mp.xirsys.channel && mp.xirsys.ident && mp.xirsys.secret) {
+      try {
+        const r = await fetch('https://global.xirsys.net/_turn/' + encodeURIComponent(mp.xirsys.channel) + '?webrtc=1', {
+          method: 'PUT',
+          headers: { Authorization: 'Basic ' + btoa(mp.xirsys.ident + ':' + mp.xirsys.secret), 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        const d = await r.json();
+        const servers = (d && d.v && d.v.iceServers) || (d && d.o && d.o.iceServers) || null;
+        if (servers && servers.length) { settleTurnServers(servers); return; }
+      } catch (e) {}
+    }
     const base = signalBaseUrl();
     if (!base) return;
     try {
       const r = await fetch(base + '/api/turn');
       if (!r.ok) return;
       const d = await r.json();
-      if (d && Array.isArray(d.iceServers) && d.iceServers.length) {
-        const hadTurn = !!turnCache;
-        turnCache = d.iceServers;
-        if (!hadTurn) {
-          // Peers prewarmed before credentials arrived lack relay candidates:
-          // replace them so HOST/JOIN attempts start with working TURN.
-          if (preGuestPeer && !guestPeer) { try { preGuestPeer.destroy(); } catch (e) {} preGuestPeer = null; preGuestOpen = false; prewarmGuestPeer(); }
-          if (preHostPeer && !hostWanted && netRole !== 'host') { try { preHostPeer.destroy(); } catch (e) {} preHostPeer = null; preHostOpen = false; prewarmHostPeer(); }
-        }
-      }
+      if (d && Array.isArray(d.iceServers) && d.iceServers.length) settleTurnServers(d.iceServers);
     } catch (e) {}
   }
   function peerOptions(relayOnly, forceCloud) {
