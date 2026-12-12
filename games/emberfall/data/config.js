@@ -68,9 +68,9 @@ window.EMBERFALL_CONFIG = {
       { urls: 'stun:stun1.l.google.com:19302' },
       { urls: 'stun:stun2.l.google.com:19302' },
       { urls: 'stun:stun3.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' },
-      { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
-      { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
+      { urls: 'stun:stun.cloudflare.com:3478' }
+      // Real TURN comes from /api/turn (Xirsys via our worker, see signal-worker/).
+      // Demo relays removed: PeerJS/Metered demo TURN hosts don't resolve from this region.
     ]
   }
 };
