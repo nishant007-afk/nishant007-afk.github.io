@@ -140,7 +140,6 @@
   .lb-table .lb-name{font-weight:900; color:#fff; max-width:min(240px, 38vw); overflow:hidden; text-overflow:ellipsis;}
   .lb-table .lb-num{text-align:right; font-variant-numeric:tabular-nums; font-weight:800;}
   .lb-table th.lb-num{text-align:right;}
-  .lb-yourbest{margin-top:8px; font-size:11px; font-weight:800; letter-spacing:.1em; color:var(--muted); text-align:left; font-variant-numeric:tabular-nums;}
   .lb-controls{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; flex-wrap:wrap;}
   .lb-sort{display:flex; gap:14px;}
   .lb-sort-btn{background:transparent; border:none; border-bottom:2px solid transparent; color:var(--muted); font-family:'Bungee',cursive; font-size:10px; letter-spacing:.1em; cursor:pointer; padding:4px 0;}
@@ -1283,7 +1282,6 @@
     <div class="overlay hidden scroll" id="leaderOverlay">
     <div class="screen-panel">
       <h2>RANKING</h2>
-      <div class="lb-yourbest" id="lbYourBest"></div>
       <div class="lb-controls">
         <div class="lb-sort" role="group" aria-label="Sort ranking">
           <button class="lb-sort-btn on" data-sort="wave">WAVE</button>
@@ -1514,8 +1512,6 @@
     return arr;
   }
   function renderLeaderboard(highlightId) {
-    const yb = $('lbYourBest');
-    if (yb) yb.textContent = best.time > 0 ? 'YOUR BEST · WAVE ' + (best.wave || 0) + ' · ' + fmtTime(best.time) + ' · ' + fmt(best.kills) + ' KILLS' : '';
     const paint = (remote, backfill) => {
       let list = lbEntries;
       if (remote) {
