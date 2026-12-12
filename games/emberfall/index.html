@@ -735,35 +735,211 @@
     .build-bar{display:none !important;}
   }
 
-  /* ===== Clean overlay pass ===== */
-  .overlay{background:rgba(6,11,8,.7); padding:max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));}
-  .screen-panel{width:min(460px, 100%); padding:22px 22px 18px; border-radius:22px;}
+  /* ===== Clean overlay & UI polish pass ===== */
+  .overlay{background:rgba(6,11,8,.72); padding:max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));}
+  .screen-panel{width:min(480px, 100%); padding:22px 22px 18px; border-radius:22px;}
   .screen-panel h2{margin:0 0 4px;}
   .screen-panel .btn-row{margin-top:16px;}
+  .hp-text,.xp-text,.lvl-text,.hud-tc,.wave-pill,.stat .v,.lb-score{font-variant-numeric:tabular-nums;}
+
   /* main menu */
-  #menuOverlay .menu-card{width:min(440px, 100%); padding:26px 26px 20px;}
-  #bestLine{display:none !important;}
-  #menuOverlay .main-menu{width:100%; margin-top:18px; gap:24px;}
-  #menuOverlay .menu-tiles{grid-template-columns:repeat(4, minmax(0,1fr)); gap:13px; margin-top:0;}
-  #menuOverlay .menu-tile{min-width:0; padding:10px 2px 8px;}
+  #menuOverlay .menu-card{
+    width:min(450px, 100%); padding:24px 24px 18px;
+    background:radial-gradient(120% 70% at 50% 0%, rgba(255,154,60,.14), transparent 55%), linear-gradient(180deg,#14241a,#0c1710);
+  }
+  #bestLine{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    margin:10px auto 0; padding:5px 13px; border-radius:999px;
+    background:rgba(255,209,102,.08); border:1.5px solid rgba(255,209,102,.24);
+    font-family:'Bungee',cursive; font-size:10.5px; letter-spacing:.08em; color:var(--gold);
+    max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #menuOverlay .main-menu{width:100%; margin-top:16px; gap:18px;}
+  #menuOverlay .menu-item.primary{flex-direction:column; gap:2px; padding:13px 20px 11px;}
+  .menu-item.primary .mi-top{display:flex; align-items:center; justify-content:center; gap:10px;}
+  .menu-item.primary .mi-sub{font-size:11px; font-weight:800; letter-spacing:.06em; color:#5a2b00; text-transform:uppercase;}
+  #menuOverlay .menu-tiles{grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-top:0;}
+  #menuOverlay .menu-tile{min-width:0; padding:11px 4px 9px; background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.12);}
+  #menuOverlay .menu-tile:hover{background:rgba(255,154,60,.15); border-color:rgba(255,154,60,.55); box-shadow:0 6px 16px rgba(0,0,0,.28);}
   #menuOverlay .mi-tlabel{font-size:10px; letter-spacing:.04em; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   #menuOverlay .welcome-ad:empty{display:none;}
-  /* pause + game over: few words, big buttons */
+
+  /* HUD tactical minimap + party roster + campfire indicator */
+  .map-wrap{
+    display:flex; flex-direction:column; gap:4px; align-items:stretch;
+    background:rgba(8,14,10,.82); border:1.5px solid rgba(255,209,102,.24);
+    border-radius:12px; padding:5px 6px 6px; box-shadow:0 10px 24px rgba(0,0,0,.42);
+    pointer-events:auto;
+  }
+  .map-wrap.collapsed{display:none;}
+  .map-head{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:0 2px; font-family:'Bungee',cursive; font-size:9px; letter-spacing:.14em; color:var(--muted);
+  }
+  .map-head .map-key{
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
+    border-radius:5px; padding:1px 5px; font-size:8.5px; color:var(--cream);
+  }
+  #minimap{width:148px; height:104px; border:1px solid rgba(255,255,255,.1); border-radius:8px; background:#0d1812; box-shadow:none; display:block;}
+  .hud-btn.active{color:var(--gold); border-color:rgba(255,209,102,.55); background:rgba(255,209,102,.12);}
+  @media (max-width:680px), (max-height:460px){
+    #minimap{width:124px; height:88px;}
+    .map-head .map-key{display:none;}
+  }
+  .campfire-chip{
+    display:none; align-items:center; gap:5px; margin-top:4px;
+    background:rgba(125,216,125,.14); border:1.5px solid rgba(125,216,125,.45); border-radius:999px;
+    padding:3px 10px; font-family:'Bungee',cursive; font-size:9.5px; letter-spacing:.1em; color:#a7f3a0;
+    box-shadow:0 4px 12px rgba(0,0,0,.35);
+  }
+  .campfire-chip.on{display:inline-flex;}
+  .hud-tc-wrap{position:absolute; top:var(--hud-pad); left:50%; transform:translateX(-50%) scale(var(--ui-scale,1)); transform-origin:top center; z-index:20; pointer-events:none; display:flex; flex-direction:column; align-items:center;}
+  .hud-tc-wrap .hud-tc{position:static; transform:none;}
+
+  /* in-game multiplayer party HUD */
+  .party-hud{display:none; flex-direction:column; gap:5px; margin-top:4px;}
+  .party-hud.on{display:flex;}
+  .party-card{
+    display:flex; align-items:center; gap:7px; min-width:152px; max-width:205px;
+    background:rgba(8,14,10,.72); border:1.5px solid rgba(255,255,255,.14);
+    border-radius:10px; padding:4px 8px; box-shadow:0 4px 12px rgba(0,0,0,.3);
+  }
+  .party-card.downed{border-color:rgba(255,90,77,.55); background:rgba(38,12,12,.78);}
+  .party-dot{width:9px; height:9px; border-radius:50%; flex:0 0 auto; box-shadow:0 0 8px currentColor;}
+  .party-info{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+  .party-top{display:flex; align-items:center; justify-content:space-between; gap:6px;}
+  .party-name{font-size:11px; font-weight:800; color:var(--cream); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .party-state{font-family:'Bungee',cursive; font-size:9px; color:#ffb3ab; letter-spacing:.04em; flex:0 0 auto;}
+  .party-hp{height:4px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden;}
+  .party-hp-fill{height:100%; border-radius:999px; background:#7dd87d; transition:width .18s ease;}
+  .bond-badge{
+    display:none; align-items:center; gap:5px; align-self:flex-start;
+    background:rgba(255,209,102,.14); border:1.5px solid rgba(255,209,102,.45);
+    border-radius:999px; padding:3px 9px; font-family:'Bungee',cursive; font-size:9.5px; letter-spacing:.08em; color:var(--gold);
+  }
+  .bond-badge.on{display:inline-flex;}
+
+  /* multiplayer lobby hub */
+  #coopOverlay .screen-panel{
+    width:min(580px, 100%); padding:20px 22px 18px;
+    background:radial-gradient(110% 60% at 50% 0%, rgba(103,232,249,.09), transparent 55%), linear-gradient(180deg,#14241a,#0c1710);
+    border:2px solid rgba(103,232,249,.22);
+  }
+  .mp-hub-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+  .mp-hub-head h2{margin:0; font-size:clamp(22px,4.5vw,32px);}
+  .mp-conn-badge{
+    display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px;
+    background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.15);
+    font-family:'Bungee',cursive; font-size:10px; letter-spacing:.1em; color:var(--muted);
+  }
+  .mp-conn-badge .dot{width:7px; height:7px; border-radius:50%; background:#69806e;}
+  .mp-conn-badge.live{border-color:rgba(125,216,125,.5); background:rgba(125,216,125,.12); color:#a7f3a0;}
+  .mp-conn-badge.live .dot{background:#7dd87d; box-shadow:0 0 8px #7dd87d;}
+  .mp-conn-badge.busy{border-color:rgba(103,232,249,.5); background:rgba(103,232,249,.12); color:var(--cyan);}
+  .mp-conn-badge.busy .dot{background:var(--cyan); box-shadow:0 0 8px var(--cyan);}
+  .mp-name-bar{
+    display:flex; align-items:center; gap:8px; margin-top:12px;
+    background:rgba(255,255,255,.04); border:1.5px solid rgba(255,255,255,.11);
+    border-radius:14px; padding:7px 10px;
+  }
+  .mp-name-lbl{font-family:'Bungee',cursive; font-size:10px; letter-spacing:.12em; color:var(--muted); white-space:nowrap;}
+  .mp-name-input{
+    flex:1; min-width:0; background:rgba(0,0,0,.28); border:1.5px solid rgba(255,255,255,.14);
+    border-radius:9px; color:#fff; font-family:'Nunito',sans-serif; font-weight:800; font-size:13.5px;
+    padding:6px 10px; outline:none;
+  }
+  .mp-name-input:focus{border-color:var(--cyan);}
+  .mp-rank-pill{
+    font-family:'Bungee',cursive; font-size:10px; letter-spacing:.08em; color:var(--gold);
+    background:rgba(255,209,102,.1); border:1px solid rgba(255,209,102,.3);
+    border-radius:999px; padding:4px 9px; white-space:nowrap;
+  }
+  .mp-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; text-align:left;}
+  .mp-grid.hidden{display:none;}
+  @media (max-width:560px){ .mp-grid{grid-template-columns:1fr;} }
+  .mp-card{
+    background:rgba(255,255,255,.04); border:1.5px solid rgba(255,255,255,.11);
+    border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:8px;
+  }
+  .mp-card-head{display:flex; align-items:center; justify-content:space-between; gap:6px;}
+  .mp-card-desc{font-size:11.5px; color:var(--muted); font-weight:700; line-height:1.4;}
+  .mp-card .mp-row{justify-content:flex-start; margin-top:2px; gap:7px;}
+  .mp-card .mp-btn{padding:9px 13px; font-size:11.5px; flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; gap:6px;}
+  .mp-join-row{display:flex; gap:6px; align-items:center; margin-top:2px;}
+  .mp-join-row .mp-code-wide{width:auto; flex:1; min-width:0; padding:8px 9px; font-size:12px; text-align:left; letter-spacing:.08em;}
+  .mp-join-row .mp-btn{flex:0 0 auto; padding:9px 14px;}
+  .mp-ticket{
+    display:none; flex-direction:column; align-items:center; gap:7px; margin-top:10px;
+    background:linear-gradient(180deg, rgba(255,209,102,.1), rgba(255,154,60,.05));
+    border:1.5px solid rgba(255,209,102,.35); border-radius:15px; padding:11px 12px;
+  }
+  .mp-ticket.on{display:flex;}
+  .mp-ticket-top{display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px;}
+  .mp-ticket-lbl{font-family:'Bungee',cursive; font-size:9.5px; letter-spacing:.16em; color:var(--gold);}
+  .mp-ticket .mp-code-big{margin-top:0; font-size:26px; letter-spacing:.26em;}
+  .mp-ticket-actions{display:flex; gap:7px; flex-wrap:wrap; justify-content:center; width:100%;}
+  .mp-ticket-actions .mp-btn{padding:7px 12px; font-size:11px;}
+  .mp-close-btn{
+    background:rgba(255,90,77,.12); border:1.5px solid rgba(255,90,77,.35); color:#ffb3ab;
+    border-radius:9px; padding:4px 9px; font-family:'Bungee',cursive; font-size:9.5px; letter-spacing:.06em; cursor:pointer;
+  }
+  .mp-close-btn:hover{background:rgba(255,90,77,.24); border-color:var(--red);}
+  .mp-roster-box{margin-top:10px; background:rgba(0,0,0,.22); border:1.5px solid rgba(255,255,255,.09); border-radius:15px; padding:10px 12px;}
+  .mp-roster-box.empty{display:none;}
+  .mp-players{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:7px; margin-top:7px;}
+  @media (max-width:480px){ .mp-players{grid-template-columns:1fr;} }
+  .mp-prow{
+    justify-content:flex-start; background:rgba(255,255,255,.05); border:1.5px solid rgba(255,255,255,.11);
+    border-radius:11px; padding:7px 9px; font-size:12px; text-align:left;
+  }
+  .mp-prow.wait{background:transparent; border-style:dashed; border-color:rgba(255,255,255,.14); color:#6e8876;}
+  .mp-prow .pp-dot{width:10px; height:10px;}
+  .mp-prow .pp-meta{flex:1; min-width:0; display:flex; flex-direction:column;}
+  .mp-prow .pp-nm{color:#fff; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .mp-prow.wait .pp-nm{color:#789280; font-weight:700;}
+  .mp-prow .pp-rk{font-size:10px; color:var(--muted); font-weight:700;}
+  .mp-prow .pp-tag{font-family:'Bungee',cursive; font-size:8.5px; letter-spacing:.08em; padding:2px 6px; border-radius:999px; background:rgba(255,209,102,.16); color:var(--gold); flex:0 0 auto;}
+  .mp-prow .pp-tag.partner{background:rgba(103,232,249,.14); color:var(--cyan);}
+  .mp-guest-wait{
+    display:none; align-items:center; justify-content:center; gap:8px; margin-top:10px;
+    padding:9px 14px; border-radius:12px; background:rgba(103,232,249,.1); border:1.5px solid rgba(103,232,249,.35);
+    font-family:'Bungee',cursive; font-size:11px; letter-spacing:.08em; color:var(--cyan);
+  }
+  .mp-guest-wait.on{display:flex;}
+  .mp-status{background:rgba(255,255,255,.03); border-radius:10px; padding:7px 10px; margin-top:10px; font-size:11.5px;}
+  #coopOverlay .btn-row{margin-top:12px; align-items:center;}
+  #coopOverlay .mp-play{padding:12px 26px;}
+
+  /* pause + game over + draft + armory polish */
   #pauseOverlay .pause-summary{margin:2px 0 6px; font-weight:800; font-size:13px; color:var(--muted); letter-spacing:.04em;}
   #pauseOverlay .btn-row{display:flex; flex-direction:column; align-items:center; gap:10px;}
   #pauseOverlay .pause-sub{display:grid; grid-template-columns:1fr 1fr; gap:8px; width:min(360px,100%);}
   #pauseOverlay .pause-sub .ghost-btn{width:100%; padding:10px 6px; font-size:12px;}
-  #overOverlay .stats-row{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px;}
-  #overOverlay .stat{min-width:0; padding:10px 6px;}
-  #overOverlay .stat-hide{display:none;}
+  #overOverlay .stats-row{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:12px;}
+  #overOverlay .stat{min-width:0; padding:10px 8px;}
+  #overOverlay .stat.wide{grid-column:1 / -1;}
   #overOverlay .btn-row{display:flex; flex-wrap:wrap; justify-content:center; gap:8px;}
   #overOverlay .btn-row .big-btn{flex:1 0 100%; margin:0;}
   #overOverlay .btn-row .ghost-btn{flex:1 1 0; min-width:0; margin:0;}
+  .draft-card{padding:12px 12px 10px; border-width:2px; background:linear-gradient(180deg,#1a2c20,#111d15);}
+  .draft-card.cat-offense{border-color:rgba(255,154,60,.36);}
+  .draft-card.cat-offense .dicon{background:rgba(255,154,60,.14); border-color:rgba(255,154,60,.45);}
+  .draft-card.cat-weapon{border-color:rgba(103,232,249,.36);}
+  .draft-card.cat-survival{border-color:rgba(255,176,32,.36);}
+  .draft-card.cat-utility{border-color:rgba(125,216,125,.32);}
+  .draft-card .dmeta{display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;}
+  .draft-card .dcat{font-family:'Bungee',cursive; font-size:8.5px; letter-spacing:.12em; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,.08); color:var(--muted);}
+  .draft-card.cat-offense .dcat{color:var(--ember); background:rgba(255,154,60,.14);}
+  .draft-card.cat-weapon .dcat{color:var(--cyan); background:rgba(103,232,249,.14);}
+  .draft-card.cat-survival .dcat{color:var(--gold); background:rgba(255,209,102,.14);}
+  .draft-card.cat-utility .dcat{color:var(--green); background:rgba(125,216,125,.14);}
+  .draft-card .dkey{font-family:'Bungee',cursive; font-size:9px; color:rgba(255,255,255,.45); border:1px solid rgba(255,255,255,.16); border-radius:5px; padding:1px 5px;}
+  @media (pointer:coarse){ .draft-card .dkey{display:none;} }
   @media (max-height:520px){
     .screen-panel{padding:12px 16px 10px;} #menuOverlay .menu-card{padding:12px 16px 10px;}
-    #menuOverlay .main-menu{margin-top:8px; gap:16px;}
+    #menuOverlay .main-menu{margin-top:8px; gap:12px;}
     .draft-cards{flex-wrap:nowrap; gap:8px; width:min(640px,96vw); margin-top:10px;}
-    .draft-card{aspect-ratio:auto; flex:1 1 0; min-width:0; width:auto; padding:2% 2% 1.8%;}
+    .draft-card{aspect-ratio:auto; flex:1 1 0; min-width:0; width:auto; padding:8px;}
     .draft-card .ddelta{white-space:normal;}
     .draft-actions .big-btn{padding:10px 24px; font-size:13px;}
     .draft-actions{margin-top:10px; flex-direction:row; justify-content:center; flex-wrap:wrap;}
@@ -774,11 +950,23 @@
   @media (pointer:coarse){ .overlay, .screen-panel{backdrop-filter:none !important;} .overlay{background:rgba(6,11,8,.82);} }
   html,body,.frame{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
 
-  #armoryOverlay .acard{padding:10px 12px; gap:10px; align-items:center;}
-  #armoryOverlay .adesc{font-size:12.5px; margin-top:2px; color:#c3d6c7;}
-  #armoryOverlay .alvl{margin-left:8px;}
-  #armoryOverlay .buy-btn{min-width:74px; padding:10px 8px; font-size:13px;}
-  #armoryOverlay .armory-grid{gap:8px;}
+  @media (min-width:621px){ #armoryOverlay .armory-grid{grid-template-columns:repeat(2, minmax(0,1fr));} }
+  #armoryOverlay .screen-panel{width:min(760px,96%); padding:18px 20px 14px;}
+  #armoryOverlay .balance{margin-top:8px; padding:6px 20px; font-size:18px;}
+  #armoryOverlay .armory-total{margin-top:6px;}
+  #armoryOverlay .armory-grid{margin-top:12px; gap:8px;}
+  #armoryOverlay .acard{padding:9px 11px; gap:9px; align-items:center;}
+  #armoryOverlay .aicon-box{width:38px; height:38px;}
+  #armoryOverlay .aicon-box .svgicon{width:21px; height:21px;}
+  #armoryOverlay .aname{font-size:13px; gap:6px;}
+  #armoryOverlay .adesc{font-size:11.5px; line-height:1.35; margin-top:2px; color:#c3d6c7;}
+  #armoryOverlay .aeffect{font-size:11.5px; margin-top:3px;}
+  #armoryOverlay .alvl{margin-left:4px;}
+  #armoryOverlay .apips{display:flex; gap:3px; margin-top:5px;}
+  #armoryOverlay .apip{height:4px; flex:1; border-radius:999px; background:rgba(255,255,255,.12);}
+  #armoryOverlay .apip.on{background:var(--cyan); box-shadow:0 0 6px rgba(103,232,249,.5);}
+  #armoryOverlay .buy-btn{min-width:74px; padding:8px 9px; font-size:11px;}
+  #armoryOverlay .btn-row{margin-top:12px;}
   #lbRows{width:100% !important;}
 </style>
 </head>
@@ -804,19 +992,28 @@
         <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
         <span class="xp-text" id="xpText">0/18</span>
       </div>
+      <div class="party-hud" id="partyHud"></div>
+      <div class="bond-badge" id="bondBadge">✦ EMBER BOND +15% DMG</div>
     </div>
-    <div class="hud hud-tc" id="hudTc" style="display:none;">0:00 · 0</div>
+    <div class="hud-tc-wrap" id="hudTcWrap" style="display:none;">
+      <div class="hud hud-tc" id="hudTc">0:00 · 0</div>
+      <div class="campfire-chip" id="campfireChip">🔥 WARMING AT HEARTH</div>
+    </div>
 
     <div class="hud hud-tr" id="hudTr" style="display:none;">
       <div class="tr-row">
         <div class="wave-pill"><span class="wv-l">WAVE</span><span id="waveVal">1</span></div>
+        <button class="hud-btn active" id="mapToggleBtn" title="Toggle Map (Tab)" aria-label="Toggle Map"><span data-icon="map"></span></button>
         <button class="hud-btn fsBtn" id="hudFsBtn" title="Fullscreen (F)" aria-label="Fullscreen"><span data-icon="expand"></span></button>
         <button class="hud-btn" id="pauseBtn" title="Pause (P)" aria-label="Pause"><span data-icon="pause"></span></button>
       </div>
       <div class="players-pill" id="playersPill" style="display:none;"><span class="pp-dot"></span><span id="playersPillText">2 IN ROOM</span></div>
       <div class="next-wave" id="nextWaveHint" style="display:none;">NEXT WAVE 3</div>
-      <canvas id="minimap" width="296" height="208" style="display:none;"></canvas>
-      <button class="room-pill" id="roomPill" style="display:none;" title="Copy room code"><span data-icon="globe"></span><span id="roomPillText"></span></button>
+      <div class="map-wrap" id="mapWrap">
+        <div class="map-head"><span>FOREST MAP</span><span class="map-key">TAB</span></div>
+        <canvas id="minimap" width="296" height="208"></canvas>
+      </div>
+      <button class="room-pill" id="roomPill" style="display:none;" title="Copy invite link"><span data-icon="globe"></span><span id="roomPillText"></span></button>
     </div>
 
     <div class="dash-meter" id="dashMeter" style="display:none;">
@@ -860,7 +1057,7 @@
       <h1 class="logo">EMBER<span>FALL</span></h1>
       <div class="best-line" id="bestLine" style="display:none;"></div>
       <nav class="main-menu" aria-label="Main menu">
-        <button class="menu-item primary" id="playBtn"><span class="mi-arrow">▶</span><span class="mi-label">PLAY</span></button>
+        <button class="menu-item primary" id="playBtn"><div class="mi-top"><span class="mi-arrow">▶</span><span class="mi-label">PLAY</span></div><span class="mi-sub" id="playSub">Solo run</span></button>
         <div class="menu-tiles">
           <button class="menu-tile" id="armoryBtn" title="Shop" aria-label="Shop"><span class="mi-ico" data-icon="gem"></span><span class="mi-tlabel">Shop</span><span class="mi-badge" id="menuStardust">0</span></button>
           <button class="menu-tile" id="coopToggle" title="Multiplayer" aria-label="Multiplayer"><span class="mi-ico" data-icon="globe"></span><span class="mi-tlabel">Multiplayer</span><span class="mi-badge" id="coopBadge" style="display:none">2</span></button>
@@ -875,37 +1072,66 @@
     <!-- MULTIPLAYER -->
     <div class="overlay hidden scroll" id="coopOverlay">
     <div class="screen-panel">
-      <h2>MULTIPLAYER</h2>
-      <div class="mp-box">
-        <div class="mp-sec">
-          <div class="mp-sec-t">Your room</div>
-          <div class="mp-row">
-            <button class="ghost-btn mp-btn" id="hostBtn">⌂ HOST A ROOM</button>
-            <button class="big-btn mp-play" id="hostPlayBtn" style="display:none;">▶ START RUN</button>
-          </div>
-          <div class="mp-code-big" id="mpCodeBig" style="display:none;"></div>
-          <div class="mp-row" id="inviteRow" style="display:none;">
-            <button class="ghost-btn mp-btn" id="copyInviteBtn" title="Copy a link friends can open to join this room"><span data-icon="globe"></span> COPY INVITE LINK</button>
-          </div>
+      <div class="mp-hub-head">
+        <h2>MULTIPLAYER</h2>
+        <div class="mp-conn-badge" id="mpConnBadge"><span class="dot"></span><span id="mpConnText">SOLO</span></div>
+      </div>
+
+      <div class="mp-name-bar">
+        <span class="mp-name-lbl">FLAME NAME</span>
+        <input id="mpNameInput" class="mp-name-input" maxlength="14" placeholder="Flame" autocomplete="off" spellcheck="false">
+        <span class="mp-rank-pill" id="mpRankBadge">Wick</span>
+      </div>
+
+      <div class="mp-ticket" id="mpTicket">
+        <div class="mp-ticket-top">
+          <span class="mp-ticket-lbl">ACTIVE ROOM CODE</span>
+          <button class="mp-close-btn" id="mpCloseRoomBtn" style="display:none;" title="Close this room">CLOSE ROOM</button>
         </div>
+        <div class="mp-code-big" id="mpCodeBig" style="display:none;" title="Click to copy invite link"></div>
+        <div class="mp-ticket-actions" id="inviteRow" style="display:none;">
+          <button class="ghost-btn mp-btn" id="copyCodeBtn">COPY CODE</button>
+          <button class="ghost-btn mp-btn" id="copyInviteBtn" title="Copy a link friends can open to join this room"><span data-icon="globe"></span> COPY INVITE LINK</button>
+        </div>
+      </div>
+
+      <div class="mp-roster-box empty" id="mpRosterBox">
+        <div class="mp-sec-t">Party roster</div>
         <div class="mp-players" id="mpPlayers"></div>
-        <div class="mp-sec">
-          <div class="mp-sec-t">Join a friend</div>
+      </div>
+
+      <div class="mp-guest-wait" id="mpGuestWait">Connected — waiting for host to start the run…</div>
+
+      <div class="mp-grid" id="mpGrid">
+        <div class="mp-card">
+          <div class="mp-card-head"><span class="mp-sec-t">Private room</span></div>
+          <div class="mp-card-desc">Share a 6-letter code or invite link with friends.</div>
           <div class="mp-row">
-            <input id="joinCode" class="mp-code mp-code-wide" placeholder="CODE OR INVITE LINK" autocomplete="off" spellcheck="false">
+            <button class="ghost-btn mp-btn" id="hostBtn">⌂ HOST PRIVATE</button>
+          </div>
+          <div class="mp-join-row">
+            <input id="joinCode" class="mp-code mp-code-wide" placeholder="CODE OR LINK" autocomplete="off" spellcheck="false">
             <button class="ghost-btn mp-btn" id="joinBtn">JOIN</button>
           </div>
         </div>
-        <div class="mp-sec">
-          <div class="mp-sec-t">Public rooms</div>
+
+        <div class="mp-card">
+          <div class="mp-card-head"><span class="mp-sec-t">Public arena</span></div>
+          <div class="mp-card-desc">Drop into an open room or host for anyone to join.</div>
           <div class="mp-row">
             <button class="ghost-btn mp-btn" id="hostPublicBtn" title="Open a public room anyone can join"><span data-icon="globe"></span> HOST PUBLIC</button>
-            <button class="ghost-btn mp-btn" id="joinPublicBtn"><span data-icon="globe"></span> JOIN PUBLIC</button>
+          </div>
+          <div class="mp-row">
+            <button class="ghost-btn mp-btn" id="joinPublicBtn"><span data-icon="globe"></span> QUICK JOIN</button>
           </div>
         </div>
-        <div class="mp-status" id="mpStatus">Private code rooms, or public rooms anyone can drop into.</div>
       </div>
-      <div class="btn-row"><button class="ghost-btn" id="coopBack">← BACK</button></div>
+
+      <div class="mp-status" id="mpStatus">Private code rooms, or public rooms anyone can drop into.</div>
+      <div class="btn-row">
+        <button class="big-btn mp-play" id="hostPlayBtn" style="display:none;">▶ START RUN</button>
+        <button class="ghost-btn" id="coopBack">← BACK</button>
+      </div>
     </div>
     </div>
 
@@ -963,6 +1189,7 @@
       <div class="draft-head"><span>★</span><span>LEVEL <span id="draftLevel">2</span> · CHOOSE A BOON</span><span>★</span></div>
       <div class="draft-cards" id="draftCards"></div>
       <div class="draft-actions">
+        <button class="ghost-btn" id="rerollBtn" title="Reroll these boons (R)">↻ REROLL</button>
         <button class="big-btn" id="draftAdBtn" style="display:none;" title="Watch a short clip to take all 3 boons">▶ TAKE ALL 3 BOONS</button>
       </div>
       <p class="sub" id="draftPending" style="display:none;margin-top:8px;font-size:12.5px;color:var(--gold);"></p>
@@ -996,9 +1223,9 @@
       <div class="stats-row">
         <div class="stat"><div class="v" id="finalTime">0:00</div><div class="k">Survived</div></div>
         <div class="stat"><div class="v" id="finalKills">0</div><div class="k">Burned</div></div>
-        <div class="stat stat-hide"><div class="v" id="finalLevel">1</div><div class="k">Level</div></div>
-        <div class="stat stat-hide"><div class="v" id="finalWave">0</div><div class="k">Wave</div></div>
-        <div class="stat"><div class="v" id="finalStardust" style="color:var(--cyan)">+0</div><div class="k">Stardust</div></div>
+        <div class="stat"><div class="v" id="finalLevel">1</div><div class="k">Level</div></div>
+        <div class="stat"><div class="v" id="finalWave">0</div><div class="k">Wave</div></div>
+        <div class="stat wide"><div class="v" id="finalStardust" style="color:var(--cyan)">+0</div><div class="k">Stardust</div></div>
       </div>
       <div id="overLbEntry" style="display:none;">
         <div style="font-size:12px; font-weight:900; letter-spacing:.12em; color:var(--gold); margin-top:14px;">NEW RANKING ENTRY</div>
@@ -1129,7 +1356,8 @@
     trophy: svgWrap(G('<path d="M16 10h32v14a16 16 0 0 1-32 0Z" fill="#ffd166"/><path d="M16 14H8a8 8 0 0 0 9 14M48 14h8a8 8 0 0 1-9 14" fill="none" stroke="#ffd166" stroke-width="4"/><path d="M32 40v8M22 54h20M28 48h8v6h-8Z" fill="#ffb020"/>'), 'trophy-icon'),
     thumbsUp: svgWrap(G('<path d="M18 38h10V56H14V32h6l6-18c5 0 8 3 8 8l-2 8h18a6 6 0 0 1 6 7l-3 13a6 6 0 0 1-6 5H24" fill="none" stroke="currentColor" stroke-width="3.4"/>')),
     thumbsDown: svgWrap(G('<path d="M46 26H36V8h14v24h-6l-6 18c-5 0-8-3-8-8l2-8H14a6 6 0 0 1-6-7l3-13a6 6 0 0 1 6-5h13" fill="none" stroke="currentColor" stroke-width="3.4" transform="rotate(180 32 32)"/>')),
-    video: svgWrap(G('<rect x="8" y="14" width="36" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><path d="M44 28l14-8v24l-14-8" fill="none" stroke="currentColor" stroke-width="4"/>'))
+    video: svgWrap(G('<rect x="8" y="14" width="36" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><path d="M44 28l14-8v24l-14-8" fill="none" stroke="currentColor" stroke-width="4"/>')),
+    map: svgWrap(G('<path d="M8 14l16-5 16 6 16-5v40l-16 5-16-6-16 5Z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M24 9v40M40 15v40" fill="none" stroke="currentColor" stroke-width="3.2"/>'))
   };
 
   // ================= save / meta =================
@@ -1141,6 +1369,7 @@
   let muted = false;
   let settings = { music:true, musicVol:0.5, sfxVol:0.8, shake:true, dmgNumbers:true, reduceFlash:false, showFps:false, particles:'full' };
   try { if (window.matchMedia('(pointer:coarse)').matches) settings.particles = 'low'; } catch (e) {} // phones default to lighter effects; a saved choice still wins
+  let playerName = 'Flame';
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (raw) {
@@ -1151,15 +1380,15 @@
       settings.music = true; settings.showFps = false; // music switch + FPS meter removed; volume slider is the music control
       if (Array.isArray(raw.lbEntries)) lbEntries = raw.lbEntries.filter(e => e && e.name);
       if (typeof raw.lbName === 'string') lbName = raw.lbName.slice(0, 14);
+      if (typeof raw.playerName === 'string' && raw.playerName.trim()) playerName = raw.playerName.trim().slice(0, 14);
+      else if (lbName) playerName = lbName;
       if (typeof raw.lbSavedId === 'number') lbSavedId = raw.lbSavedId;
       if (muted) settings.sfxVol = 0;
     }
   } catch (e) {}
   function saveGame() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ meta, best, lbEntries, lbName, lbSavedId, muted, settings })); } catch(e) {}
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ meta, best, lbEntries, lbName, playerName, lbSavedId, muted, settings })); } catch(e) {}
   }
-
-  let playerName = 'Flame';
 
   // ================= leaderboard (local board, device-stored) =================
   function lbCompare(a, b) {
@@ -1266,6 +1495,7 @@
   const TUNE = window.EMBERFALL_CONFIG.tuning.player;
   const ECON = window.EMBERFALL_CONFIG.tuning.economy;
   const WAVES_CFG = window.EMBERFALL_CONFIG.tuning.waves;
+  const WORLD_CFG = window.EMBERFALL_CONFIG.world || { shrineChargeSec: 0.8, shrineCdSec: 40, shrineHeal: 30, shrineShieldSec: 4, shrineXp: 25, mudSlowMul: 0.72, brazier: { litSec: 25, lightR: 150, igniteR: 52, shootR: 34, scorchR: 115, scorchDps: 14 }, braziers: [], kindling: { perDrop: 1, stokeSec: 25, stokeLightBonus: 70, stokeHealMul: 2, shockwaveR: 420 }, biomes: [] };
   let adsSeen = 0, rewardedReady = false, rewardedShowing = false, rewardedPreloadTimer = null, adsInitialized = false;
   function adsConfigured() { return !!(AD_CONFIG.enabled && AD_CONFIG.client); }
   function rewardedConfigured() { return adsConfigured() && !!AD_CONFIG.rewardedUnit && typeof window.adBreak === 'function'; }
@@ -1675,7 +1905,7 @@
 
   let enemies = [], projectiles = [], gems = [], pickups = [], particles = [], popups = [], rings = [], fireflies = [], indicators = [], enemyBullets = [];
   let nextId = 1;
-  let decoys = [], trees = [], borderTrees = [], lanterns = [], paths = [], ponds = [], fogs = [], pathStones = [], leafClusters = [], landmarks = [], butterflies = [];
+  let decoys = [], trees = [], borderTrees = [], lanterns = [], paths = [], ponds = [], fogs = [], pathStones = [], leafClusters = [], landmarks = [], butterflies = [], braziers = [];
 
   function makeGroundTexture() {
     const c = document.createElement('canvas');
@@ -1736,6 +1966,7 @@
       paths.push(pts);
     }
     ponds = [ { x: 520*WX, y: 420*WY, rx: 130*WX, ry: 74*WY }, { x: 1840*WX, y: 1270*WY, rx: 150*WX, ry: 84*WY } ];
+    braziers = (WORLD_CFG.braziers || []).map(b => ({ x: b.fx * WORLD.w, y: b.fy * WORLD.h, litT: 0 }));
     // mist belongs over the ponds and the north-west grove, nowhere else
     fogs = [
       { x: 520*WX, y: 420*WY, rx: 260*WX, vx: 7 },
@@ -1877,6 +2108,15 @@
       g.fillStyle = rg;
       g.beginPath(); g.ellipse(z[0], z[1], z[2], z[3], 0, 0, Math.PI * 2); g.fill();
     }
+    // regional sanctuary & biome ambiance (gives each quadrant clear visual identity)
+    const biomeGlows = (WORLD_CFG.biomes || []).map(b => [b.x*WX, b.y*WY, b.rx*WX, b.ry*WY, b.col]);
+    for (const bg of biomeGlows) {
+      const rg = g.createRadialGradient(bg[0], bg[1], 18, bg[0], bg[1], Math.max(bg[2], bg[3]));
+      rg.addColorStop(0, bg[4]);
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg;
+      g.beginPath(); g.ellipse(bg[0], bg[1], bg[2], bg[3], 0, 0, Math.PI * 2); g.fill();
+    }
     // ember field (SE quadrant): warm glow + cracked glowing seams
     const eg = g.createRadialGradient(1950*WX, 1380*WY, 20, 1950*WX, 1380*WY, 280*WX);
     eg.addColorStop(0, 'rgba(255,120,40,0.13)');
@@ -1931,7 +2171,7 @@
       }
     }
 
-    // campfire clearing: worn dirt where the spokes meet
+    // campfire clearing: worn dirt + subtle hearth flagstones & N/E/S/W compass pavers
     g.fillStyle = 'rgba(122,96,62,0.34)';
     g.beginPath();
     for (let i = 0; i < 14; i++) {
@@ -1941,6 +2181,28 @@
       i === 0 ? g.moveTo(px, py) : g.lineTo(px, py);
     }
     g.closePath(); g.fill();
+    // subtle carved stone ring around the campfire + 4 cardinal stones
+    g.strokeStyle = 'rgba(154,142,118,0.22)';
+    g.lineWidth = 2;
+    g.beginPath(); g.ellipse(WORLD.w / 2, WORLD.h / 2 + 4, 92, 72, 0, 0, Math.PI * 2); g.stroke();
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2;
+      const sx = WORLD.w / 2 + Math.cos(a) * 98, sy = WORLD.h / 2 + 4 + Math.sin(a) * 78;
+      g.fillStyle = '#4e5d66';
+      g.beginPath(); g.ellipse(sx, sy, 8, 5.5, a, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#6c7e89';
+      g.beginPath(); g.ellipse(sx - 1.5, sy - 1.5, 4.5, 2.8, a, 0, Math.PI * 2); g.fill();
+    }
+    // ancient sanctuary flagstones under NE stones & SW pillars
+    for (const [fx, fy, col] of [[WORLD.w - 370*WX, 360*WY, 'rgba(125,216,125,0.12)'], [430*WX, WORLD.h - 330*WY, 'rgba(103,232,249,0.12)']]) {
+      g.fillStyle = col;
+      g.beginPath(); g.ellipse(fx, fy + 6, 56, 38, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(100,116,126,0.34)';
+      for (let k = 0; k < 7; k++) {
+        const ka = (k / 7) * Math.PI * 2 + 0.3;
+        g.beginPath(); g.ellipse(fx + Math.cos(ka) * 44, fy + 6 + Math.sin(ka) * 29, 7, 4.5, ka, 0, Math.PI * 2); g.fill();
+      }
+    }
     // trails: narrow, faint, worn with gaps so they read as old paths, not roads
     g.lineCap = 'round';
     g.lineJoin = 'round';
@@ -2052,15 +2314,27 @@
     { action: 'draft2', keys: ['2'] },
     { action: 'draft3', keys: ['3'] },
     { action: 'reroll', keys: ['r'] },
+    { action: 'toggleMap', keys: ['tab'] },
     { action: 'fullscreen', keys: ['f'] },
     { action: 'mute', keys: ['m'] },
     { action: 'pause', keys: ['p', 'escape'] }
   ];
+  let mapVisible = !(window.innerWidth <= 680 || window.innerHeight <= 460);
+  function syncMapToggle() {
+    const wrap = $('mapWrap'), btn = $('mapToggleBtn');
+    if (wrap) wrap.classList.toggle('collapsed', !mapVisible);
+    if (btn) btn.classList.toggle('active', mapVisible);
+    if (mapVisible) drawMinimap();
+  }
+  function toggleMap() {
+    mapVisible = !mapVisible;
+    syncMapToggle();
+  }
   const joy = { active:false, id:null, sx:0, sy:0, dx:0, dy:0 };
   window.addEventListener('keydown', e => {
     if (e.target && e.target.tagName === 'INPUT') return;
     const k = e.key.toLowerCase();
-    if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+    if (['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k)) e.preventDefault();
     keys.add(k);
     ensureAudio();
     const act = (KEY_ACTIONS.find(a => a.keys.includes(k)) || {}).action;
@@ -2074,6 +2348,7 @@
       else if (act === 'reroll') doReroll();
       return;
     }
+    if (act === 'toggleMap' && !e.repeat && (state === 'playing' || state === 'paused')) { toggleMap(); return; }
     if (act === 'fullscreen' && !e.repeat) { toggleFullscreen(); return; }
     if (act === 'mute') { toggleMute(); return; }
     if (k === 'escape' && frameEl.classList.contains('fake-fs')) {
@@ -2141,7 +2416,7 @@
     boosts = { inferno:0, rapid:0, magnet:0 };
     renderBoostBar();
     syncBoostButtons();
-    bossTimer = 140; bossCount = 0; bossRef = null; rerolls = 1; enemyBullets = []; diffTier = 1;
+    bossTimer = 140; bossCount = 0; bossRef = null; rerolls = 1; enemyBullets = []; diffTier = 1; for (const b of braziers) b.litT = 0; player.kindling = 0; player.stokeT = 0; player.shrineCharge = [0, 0, 0];
     enemies = []; projectiles = []; viewProjectiles = []; gems = []; pickups = []; particles = []; popups = []; rings = []; indicators = []; snapSeq = 0; lastSnapSeq = 0;
     player.x = WORLD.w/2; player.y = WORLD.h/2;
     player.vx = 0; player.vy = 0; player.hp = S.maxHp;
@@ -2152,6 +2427,7 @@
     cam.x = clamp(player.x - VIEW_W/2, 0, WORLD.w - VIEW_W);
     cam.y = clamp(player.y - VIEW_H/2, 0, WORLD.h - VIEW_H);
     pickupStreak = 0;
+    player.name = playerName || 'Flame';
     renderBuildBar();
   }
 
@@ -2166,7 +2442,10 @@
   }
   function setHudVisible(on) {
     const d = on ? '' : 'none';
-    $('hudTl').style.display = d; $('hudTc').style.display = d; $('hudTr').style.display = d; $('dashMeter').style.display = d; $('buildBar').style.display = d; $('dashTouch').style.visibility = on ? 'visible' : 'hidden';
+    $('hudTl').style.display = d;
+    if ($('hudTcWrap')) $('hudTcWrap').style.display = d;
+    $('hudTr').style.display = d; $('dashMeter').style.display = d; $('buildBar').style.display = d; $('dashTouch').style.visibility = on ? 'visible' : 'hidden';
+    if (on) syncMapToggle();
   }
 
   function startGame() {
@@ -2307,8 +2586,8 @@
   function updateBestLine() {
     const has = best.time > 0;
     const el = $('bestLine');
-    el.style.display = has ? 'block' : 'none';
-    if (has) el.textContent = '★ BEST ' + fmtTime(best.time) + ' · ' + fmt(best.kills) + ' BURNED · LV ' + best.level + ' · WAVE ' + (best.wave || 0) + ' ★';
+    el.style.display = has ? 'inline-flex' : 'none';
+    if (has) el.textContent = '★ BEST ' + fmtTime(best.time) + ' · W' + (best.wave || 0) + ' · ' + fmt(best.kills) + ' BURNED';
     $('menuStardust').textContent = fmt(meta.stardust);
     fitMenuCard();
   }
@@ -2517,6 +2796,7 @@
       runStardust += 5;
       addPopup(e.x, e.y-30, '+5 ✦', '#67e8f9', true);
       if (Math.random() < 0.65) pickups.push({ id: nextId++, x:e.x, y:e.y, type:'heart', t:0 });
+      pickups.push({ id: nextId++, x:e.x + rand(-14, 14), y:e.y + rand(-14, 14), type:'kindling', t:0 });
     } else if (e.type === 'brute' && Math.random() < 0.18) {
       pickups.push({ id: nextId++, x:e.x, y:e.y, type:'heart', t:0 });
     }
@@ -2685,8 +2965,10 @@
         stars += '<span class="st ' + cls + '">★</span>';
       }
       const cat = DRAFT_CAT[it.id] || 'utility';
+      const catLabel = cat === 'offense' ? 'OFFENSE' : cat === 'weapon' ? 'WEAPON' : cat === 'survival' ? 'SURVIVAL' : 'UTILITY';
       const taken = draftTaken.has(idx);
       return '<button class="draft-card cat-' + cat + (taken ? ' taken' : '') + '" data-draft="' + idx + '"' + (taken ? ' disabled' : '') + '>' +
+        '<div class="dmeta"><span class="dcat">' + catLabel + '</span><span class="dkey">' + (idx + 1) + '</span></div>' +
         '<div class="dtop"><div class="dicon">' + ICONS[it.icon] + '</div><div class="ddesc">' + it.desc(lvl) + '</div></div>' +
         '<div class="ddelta"><span class="dnm">' + it.name + '</span> · ' + (taken ? 'TAKEN ✓' : (it.max < 90 ? 'LV ' + lvl + ' → <b>' + (lvl+1) + '</b>' : 'ONE-TIME')) + '</div>' +
         '<div class="dstars">' + stars + '</div>' +
@@ -2728,7 +3010,7 @@
     if (netRole === 'host') broadcastNet({ t:'draftStart', level, choices: draftChoices.map(c=>c.id), R, rerolls, pending: pendingLevels });
     tone(600, .12, 'triangle', .06, 950);
   }
-  // (reroll button removed from the draft UI; keyboard R still rerolls)
+  $('rerollBtn').addEventListener('click', () => doReroll());
   $('draftAdBtn').addEventListener('click', () => {
     if (state !== 'draft' || draftTakeAll) return;
     showRewardedAd(ok => {
@@ -2858,22 +3140,42 @@
   ];
   function applyShrines(p, dt) {
     if (!p.shrineCd) p.shrineCd = [0, 0, 0];
+    if (!p.shrineCharge) p.shrineCharge = [0, 0, 0];
     for (let i = 0; i < 3; i++) {
-      if (p.shrineCd[i] > 0) { p.shrineCd[i] -= dt; continue; }
+      if (p.shrineCd[i] > 0) { p.shrineCd[i] -= dt; p.shrineCharge[i] = 0; continue; }
       const s = SHRINES[i];
       if (Math.hypot(p.x - s.x, p.y - s.y) < s.r) {
-        p.shrineCd[i] = 40;
-        if (s.type === 'heal') { p.hp = Math.min(S.maxHp, p.hp + 30); addPopup(p.x, p.y - 34, '+30', '#7dd87d', true); }
-        else if (s.type === 'shield') { p.invulnT = Math.max(p.invulnT || 0, 4); addPopup(p.x, p.y - 34, 'SHIELDED', '#67e8f9', true); }
-        else { addXP(25); addPopup(p.x, p.y - 34, '+25 XP', '#ffd166', true); }
-        burst(p.x, p.y, '#ffd166', 18, 240, 0.6, 3);
-        tone(740, .2, 'sine', .05, 1180);
+        // Charge by standing in the ring (prevents accidental waste at near-full HP).
+        p.shrineCharge[i] += dt;
+        if (p.shrineCharge[i] >= WORLD_CFG.shrineChargeSec) {
+          p.shrineCharge[i] = 0;
+          p.shrineCd[i] = WORLD_CFG.shrineCdSec;
+          if (s.type === 'heal') { p.hp = Math.min(S.maxHp, p.hp + WORLD_CFG.shrineHeal); addPopup(p.x, p.y - 34, '+' + WORLD_CFG.shrineHeal, '#7dd87d', true); }
+          else if (s.type === 'shield') { p.invulnT = Math.max(p.invulnT || 0, WORLD_CFG.shrineShieldSec); addPopup(p.x, p.y - 34, 'SHIELDED', '#67e8f9', true); }
+          else { if (p === player) addXP(WORLD_CFG.shrineXp); addPopup(p.x, p.y - 34, '+' + WORLD_CFG.shrineXp + ' XP', '#ffd166', true); }
+          burst(p.x, p.y, '#ffd166', 18, 240, 0.6, 3);
+          tone(740, .2, 'sine', .05, 1180);
+        }
+      } else {
+        p.shrineCharge[i] = 0;
       }
     }
+    if (p.stokeT > 0) p.stokeT -= dt;
     // Campfire rest: slow heal near the fire when untouched for a few seconds.
+    // Carrying Kindling home stokes the hearth: stronger heal, wider light,
+    // and a shockwave that burns away nearby shadow bolts.
     const dc = Math.hypot(p.x - WORLD.w / 2, p.y - WORLD.h / 2);
+    if (dc < 130 && (p.kindling || 0) > 0 && !(p.stokeT > 0)) {
+      const n = p.kindling; p.kindling = 0; p.stokeT = WORLD_CFG.kindling.stokeSec;
+      rings.push({ x: WORLD.w / 2, y: WORLD.h / 2, r: 10, maxR: WORLD_CFG.kindling.shockwaveR, life: 0.55, maxLife: 0.55, color: '#ffd166' });
+      burst(WORLD.w / 2, WORLD.h / 2, '#ff9a3c', 30, 340, 0.7, 3.6);
+      for (let i = enemyBullets.length - 1; i >= 0; i--) {
+        if (Math.hypot(enemyBullets[i].x - WORLD.w / 2, enemyBullets[i].y - WORLD.h / 2) < WORLD_CFG.kindling.shockwaveR) enemyBullets.splice(i, 1);
+      }
+      if (p === player) { addPopup(WORLD.w / 2, WORLD.h / 2 - 60, 'HEARTH STOKED ×' + n, '#ffd166', true); tone(392, .3, 'sine', .07, 784); }
+    }
     if (dc < 130 && p.hp < S.maxHp && elapsed - lastHurtAt > 4) {
-      p.hp = Math.min(S.maxHp, p.hp + 3 * dt);
+      p.hp = Math.min(S.maxHp, p.hp + 3 * (p.stokeT > 0 ? WORLD_CFG.kindling.stokeHealMul : 1) * dt);
       if (p === player) campfireHealing = true;
     }
   }
@@ -2912,7 +3214,7 @@
     } else {
       campfireHealing = false;
       if (netRole !== 'guest') applyShrines(player, dt);
-      const mudF = inMud(player.x, player.y) ? 0.72 : 1;
+      const mudF = inMud(player.x, player.y) ? WORLD_CFG.mudSlowMul : 1;
       const tx = iv.x * S.speed * mudF, ty = iv.y * S.speed * mudF;
       const blend = 1 - Math.exp(-11 * dt);
       player.vx += (tx - player.vx) * blend;
@@ -3123,7 +3425,7 @@
       p.vx = p.dashDX * 900; p.vy = p.dashDY * 900;
     } else {
       applyShrines(p, dt);
-      const mudF = inMud(p.x, p.y) ? 0.72 : 1;
+      const mudF = inMud(p.x, p.y) ? WORLD_CFG.mudSlowMul : 1;
       const blend = 1 - Math.exp(-11*dt);
       p.vx += (p.input.x * S.speed * mudF - p.vx) * blend;
       p.vy += (p.input.y * S.speed * mudF - p.vy) * blend;
@@ -3277,7 +3579,7 @@
         remotes.push(r);
       }
       r.tx = sp.x; r.ty = sp.y; r.vx = sp.vx || 0; r.vy = sp.vy || 0;
-      r.hp = sp.hp; r.invulnT = sp.invulnT || 0; r.downed = !!sp.downed; r.respawnT = sp.respawnT || 0;
+      r.hp = sp.hp; r.maxHp = sp.maxHp || (S && S.maxHp) || 100; r.invulnT = sp.invulnT || 0; r.downed = !!sp.downed; r.respawnT = sp.respawnT || 0;
       r.faceDir = sp.face || 1; r.netIndex = sp.idx;
       if (sp.name) r.name = sp.name;
     }
@@ -3478,7 +3780,7 @@
       }
 
       // knockback decay
-      const mudF = inMud(e.x, e.y) ? 0.72 : 1;
+      const mudF = inMud(e.x, e.y) ? WORLD_CFG.mudSlowMul : 1;
       const darkF = Math.hypot(e.x - player.x, e.y - player.y) > playerLightR() + 60 ? 1.18 : 1; // shadows emboldened beyond your light
       e.x += (e.vx + e.kbx) * dt * mudF * darkF;
       e.y += (e.vy + e.kby) * dt * mudF * darkF;
@@ -3567,6 +3869,34 @@
     for (let i=enemies.length-1;i>=0;i--) if (enemies[i].dead) enemies.splice(i,1);
   }
 
+  // Braziers: dashing past or shooting an unlit brazier ignites it for 25s.
+  // Lit braziers scorch shadows that linger in their light (host-simulated).
+  function updateBraziers(dt) {
+    if (netRole === 'guest') return;
+    const BC = WORLD_CFG.brazier;
+    for (const b of braziers) {
+      if (b.litT > 0) { b.litT -= dt; continue; }
+      let ignite = player.dashT > 0 && Math.hypot(player.x - b.x, player.y - b.y) < BC.igniteR;
+      if (!ignite) {
+        for (const pr of projectiles) {
+          if (Math.hypot(pr.x - b.x, pr.y - b.y) < BC.shootR) { ignite = true; break; }
+        }
+      }
+      if (ignite) {
+        b.litT = BC.litSec;
+        burst(b.x, b.y - 6, '#ffb020', 16, 220, 0.5, 3);
+        tone(520, .18, 'triangle', .05, 880);
+      }
+    }
+    for (const b of braziers) {
+      if (b.litT <= 0) continue;
+      for (const e of enemies) {
+        if (e.dead) continue;
+        if (Math.hypot(e.x - b.x, e.y - b.y) < BC.scorchR) damageEnemy(e, BC.scorchDps * dt, 0, 0);
+      }
+    }
+  }
+
   function updatePickups(dt) {
     // xp gems
     const gemTargets = allPlayers().filter(q => q.alive && !q.downed);
@@ -3597,7 +3927,7 @@
         gems.splice(i,1);
       }
     }
-    // heart pickups
+    // heart + kindling pickups
     for (let i=pickups.length-1;i>=0;i--) {
       const p = pickups[i];
       p.t += dt;
@@ -3606,11 +3936,18 @@
         if (q.alive && !q.downed && dist2(p.x, p.y, q.x, q.y) < (q.r + 18) ** 2) { hpT = q; break; }
       }
       if (hpT) {
-        const heal = Math.round(S.maxHp * 0.25);
-        hpT.hp = Math.min(S.maxHp, hpT.hp + heal);
-        addPopup(hpT.x, hpT.y - 30, '+' + heal, '#7dd87d', true);
-        burst(p.x, p.y, '#7dd87d', 12, 180, 0.5, 3);
-        tone(660,.15,'sine',.06,990);
+        if (p.type === 'kindling') {
+          hpT.kindling = (hpT.kindling || 0) + WORLD_CFG.kindling.perDrop;
+          addPopup(hpT.x, hpT.y - 30, '+1 KINDLING', '#ff9a3c', true);
+          burst(p.x, p.y, '#ff9a3c', 12, 180, 0.5, 3);
+          tone(880,.12,'triangle',.06,1320);
+        } else {
+          const heal = Math.round(S.maxHp * 0.25);
+          hpT.hp = Math.min(S.maxHp, hpT.hp + heal);
+          addPopup(hpT.x, hpT.y - 30, '+' + heal, '#7dd87d', true);
+          burst(p.x, p.y, '#7dd87d', 12, 180, 0.5, 3);
+          tone(660,.15,'sine',.06,990);
+        }
         pickups.splice(i,1);
         updateHud(true);
       }
@@ -3778,6 +4115,7 @@
           updateEnemies(dt);
           updateProjectiles(dt);
           updatePickups(dt);
+      updateBraziers(dt);
           updateEnemyBullets(dt);
         }
         if (shake > 0) shake = Math.max(0, shake - dt*38);
@@ -4373,7 +4711,7 @@
   }
 
   function playerLightR() {
-    let r = Math.max(205, 300 - (diffTier - 1) * 10);
+    let r = Math.max(205, 300 - (diffTier - 1) * 10) + ((player.stokeT > 0) ? WORLD_CFG.kindling.stokeLightBonus : 0);
     const dc = Math.hypot(player.x - WORLD.w / 2, player.y - WORLD.h / 2);
     if (dc < 260) r += 55 * (1 - dc / 260);
     return r;
@@ -4434,22 +4772,76 @@
       cg.addColorStop(1, 'rgba(255,170,70,0)');
       ctx.fillStyle = cg;
       ctx.beginPath(); ctx.arc(cx, cy, 170, 0, Math.PI*2); ctx.fill();
+      if (state === 'playing' && (campfireHealing || (S && player.hp < S.maxHp && Math.hypot(player.x - cx, player.y - cy) < 320))) {
+        ctx.save();
+        ctx.strokeStyle = campfireHealing ? 'rgba(125,216,125,0.42)' : 'rgba(255,209,102,0.22)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([7, 9]);
+        ctx.lineDashOffset = -performance.now() / 65;
+        ctx.beginPath(); ctx.arc(cx, cy, 130, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
     }
     // shrine rings: stones heal, pillars shield, crystal grants starlight
+    const SHRINE_STYLE = {
+      heal:   { col: '#7dd87d', glow: 'rgba(125,216,125,0.14)', tag: '+' + WORLD_CFG.shrineHeal + ' HP' },
+      shield: { col: '#67e8f9', glow: 'rgba(103,232,249,0.14)', tag: 'SHIELD' },
+      xp:     { col: '#c084fc', glow: 'rgba(192,132,252,0.15)', tag: '+' + WORLD_CFG.shrineXp + ' XP' }
+    };
     for (let i = 0; i < SHRINES.length; i++) {
       const s = SHRINES[i];
-      if (!inView(s.x, s.y, 160)) continue;
-      const ready = !(player.shrineCd && player.shrineCd[i] > 0);
-      ctx.strokeStyle = ready ? 'rgba(255,209,102,0.5)' : 'rgba(255,255,255,0.13)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 8]);
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
+      if (!inView(s.x, s.y, 180)) continue;
+      const st = SHRINE_STYLE[s.type] || SHRINE_STYLE.heal;
+      const cdLeft = (player.shrineCd && player.shrineCd[i]) || 0;
+      const ready = cdLeft <= 0;
+      const near = Math.hypot(player.x - s.x, player.y - s.y) < s.r * 2.2;
+      ctx.save();
       if (ready) {
-        ctx.strokeStyle = 'rgba(255,209,102,0.25)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.55, 0, Math.PI * 2); ctx.stroke();
+        const sg = ctx.createRadialGradient(s.x, s.y, 6, s.x, s.y, s.r);
+        sg.addColorStop(0, st.glow);
+        sg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = st.col;
+        ctx.globalAlpha = 0.68;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 7]);
+        ctx.lineDashOffset = -performance.now() / 55;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.56, 0, Math.PI * 2); ctx.stroke();
+        const chg = (player.shrineCharge && player.shrineCharge[i]) || 0;
+        if (chg > 0) {
+          const cp = clamp(chg / WORLD_CFG.shrineChargeSec, 0, 1);
+          ctx.globalAlpha = 0.95;
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = st.col;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.78, -Math.PI / 2, -Math.PI / 2 + cp * Math.PI * 2); ctx.stroke();
+        }
+      } else {
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+        const prog = clamp(1 - cdLeft / WORLD_CFG.shrineCdSec, 0, 1);
+        ctx.strokeStyle = st.col;
+        ctx.globalAlpha = 0.48;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); ctx.stroke();
       }
+      if (ready || near) {
+        ctx.globalAlpha = ready ? 0.9 : 0.7;
+        ctx.font = '800 10.5px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(0,0,0,0.68)';
+        const txt = ready ? st.tag : (Math.ceil(cdLeft) + 's');
+        ctx.strokeText(txt, s.x, s.y + s.r + 14);
+        ctx.fillStyle = ready ? st.col : '#9db3a4';
+        ctx.fillText(txt, s.x, s.y + s.r + 14);
+      }
+      ctx.restore();
     }
     // border forest silhouettes just outside the arena
     for (const bt of borderTrees) if (inView(bt.x, bt.y, 200)) drawTree(bt, true);
@@ -4510,13 +4902,58 @@
       ctx.beginPath(); ctx.arc(-s*0.25, -s*0.3, s*0.22, 0, Math.PI*2); ctx.fill();
       ctx.restore();
     }
-    // heart pickups
+    // lantern braziers: unlit stone bowls, or warm safe light pools when lit
+    for (const b of braziers) {
+      if (!inView(b.x, b.y, 220)) continue;
+      ctx.save();
+      if (b.litT > 0) {
+        const bg2 = ctx.createRadialGradient(b.x, b.y, 10, b.x, b.y, WORLD_CFG.brazier.lightR);
+        bg2.addColorStop(0, 'rgba(255,180,90,0.20)');
+        bg2.addColorStop(1, 'rgba(255,170,70,0)');
+        ctx.fillStyle = bg2;
+        ctx.beginPath(); ctx.arc(b.x, b.y, WORLD_CFG.brazier.lightR, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#4a4238'; // stone post + bowl
+      ctx.fillRect(b.x - 3, b.y - 2, 6, 16);
+      ctx.fillStyle = '#6b5f4c';
+      ctx.beginPath(); ctx.ellipse(b.x, b.y - 4, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2c241a';
+      ctx.beginPath(); ctx.ellipse(b.x, b.y - 6, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
+      if (b.litT > 0) {
+        const fl = 1 + Math.sin(performance.now() / 90 + b.x) * 0.18;
+        ctx.save();
+        ctx.translate(b.x, b.y - 8);
+        ctx.scale(fl, fl);
+        ctx.fillStyle = '#ff9a3c';
+        ctx.beginPath(); ctx.moveTo(0, -16); ctx.quadraticCurveTo(8, -4, 5, 3); ctx.quadraticCurveTo(0, 7, -5, 3); ctx.quadraticCurveTo(-8, -4, 0, -16); ctx.fill();
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath(); ctx.moveTo(0, -9); ctx.quadraticCurveTo(4, -2, 2, 3); ctx.quadraticCurveTo(0, 5, -2, 3); ctx.quadraticCurveTo(-4, -2, 0, -9); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // heart + kindling pickups
     for (const p of pickups) {
       if (!inView(p.x, p.y, 40)) continue;
       const pulse = 1 + Math.sin(p.t * 5) * 0.14;
       ctx.save();
       ctx.translate(p.x, p.y + Math.sin(p.t*3)*2);
       ctx.scale(pulse, pulse);
+      if (p.type === 'kindling') {
+        ctx.fillStyle = 'rgba(255,154,60,0.25)';
+        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#7a5230'; // crossed logs
+        ctx.fillRect(-11, -2, 22, 5);
+        ctx.fillStyle = '#96683c';
+        ctx.fillRect(-11, 3, 22, 5);
+        ctx.fillStyle = '#ff9a3c'; // flame
+        ctx.beginPath(); ctx.moveTo(0, -15); ctx.quadraticCurveTo(7, -4, 4, 3); ctx.quadraticCurveTo(0, 6, -4, 3); ctx.quadraticCurveTo(-7, -4, 0, -15); ctx.fill();
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath(); ctx.moveTo(0, -8); ctx.quadraticCurveTo(3, -1, 2, 3); ctx.quadraticCurveTo(0, 4, -2, 3); ctx.quadraticCurveTo(-3, -1, 0, -8); ctx.fill();
+        ctx.restore();
+        continue;
+      }
       ctx.fillStyle = '#ff5a6e';
       ctx.strokeStyle = 'rgba(0,0,0,0.35)';
       ctx.lineWidth = 2;
@@ -4570,26 +5007,17 @@
     }
 
     // ember bond: golden link when partners stay close
-    if (bondOn && remotes.length && remotes[0].alive && !remotes[0].downed) {
-      const r0 = remotes[0];
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,209,102,0.55)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 7]);
-      ctx.lineDashOffset = -performance.now() / 40;
-      ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(r0.x, r0.y); ctx.stroke();
-      ctx.restore();
-    }
-    // ember bond: golden link when partners stay close
-    if (bondOn && remotes.length && remotes[0].alive && !remotes[0].downed) {
-      const r0 = remotes[0];
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,209,102,0.55)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 7]);
-      ctx.lineDashOffset = -performance.now() / 40;
-      ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(r0.x, r0.y); ctx.stroke();
-      ctx.restore();
+    if (bondOn && remotes.length) {
+      for (const r0 of remotes) {
+        if (!r0.alive || r0.downed || dist2(player.x, player.y, r0.x, r0.y) > 260 * 260) continue;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,209,102,0.58)';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 7]);
+        ctx.lineDashOffset = -performance.now() / 40;
+        ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(r0.x, r0.y); ctx.stroke();
+        ctx.restore();
+      }
     }
     // orbit embers
     if (R && R.orbit > 0 && player.alive) {
@@ -4767,7 +5195,7 @@
         const sx = r.x - cam.x, sy = r.y - cam.y;
         if (sx >= 16 && sx <= VIEW_W - 16 && sy >= 16 && sy <= VIEW_H - 16) continue;
         const ang = Math.atan2(sy - VIEW_H / 2, sx - VIEW_W / 2);
-        const ex = clamp(sx, 26, VIEW_W - 26), ey = clamp(sy, 26, VIEW_H - 26);
+        const ex = clamp(sx, 28, VIEW_W - 28), ey = clamp(sy, 28, VIEW_H - 28);
         const rCols = FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1];
         ctx.save();
         ctx.translate(ex, ey);
@@ -4778,6 +5206,19 @@
         ctx.beginPath();
         ctx.moveTo(11, 0); ctx.lineTo(-7, -7); ctx.lineTo(-4, 0); ctx.lineTo(-7, 7);
         ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        // compact name/status tag beside edge arrow
+        ctx.save();
+        const lx = clamp(ex - Math.cos(ang) * 20, 38, VIEW_W - 38);
+        const ly = clamp(ey - Math.sin(ang) * 16 + 4, 22, VIEW_H - 14);
+        ctx.font = '800 10px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(0,0,0,0.72)';
+        const tag = r.downed ? ('↻ ' + Math.ceil(r.respawnT || 0) + 's') : (r.name || 'Flame');
+        ctx.strokeText(tag, lx, ly);
+        ctx.fillStyle = r.downed ? '#ffb3ab' : rCols.inner;
+        ctx.fillText(tag, lx, ly);
         ctx.restore();
       }
       if (bossRef && !bossRef.dead && typeof bossRef.x === 'number') {
@@ -4818,23 +5259,34 @@
 
   function drawMinimap() {
     if (state !== 'playing' && state !== 'draft' && state !== 'paused') return;
-    if (!minimap.offsetParent) return; // minimap is hidden (decluttered HUD); keep the canvas element for multiplayer room pill layout stability
+    if (!mapVisible || !minimap.offsetParent) return;
     const mw = minimap.width / 2, mh = minimap.height / 2;
     mmctx.setTransform(2, 0, 0, 2, 0, 0);
     mmctx.clearRect(0, 0, mw, mh);
-    mmctx.fillStyle = '#13211a';
+    mmctx.fillStyle = '#0f1c15';
     mmctx.fillRect(0, 0, mw, mh);
     const sx = mw / WORLD.w, sy = mh / WORLD.h;
+    // subtle regional biome washes on the minimap
+    const mmZones = [
+      [520*WX, 420*WY, 28, 'rgba(56,142,138,0.18)'],
+      [2030*WX, 360*WY, 24, 'rgba(125,216,125,0.15)'],
+      [430*WX, 1370*WY, 24, 'rgba(103,232,249,0.14)'],
+      [1680*WX, 1000*WY, 26, 'rgba(168,85,247,0.15)']
+    ];
+    for (const z of mmZones) {
+      mmctx.fillStyle = z[3];
+      mmctx.beginPath(); mmctx.arc(z[0]*sx, z[1]*sy, z[2], 0, Math.PI * 2); mmctx.fill();
+    }
     // border forest band
-    mmctx.strokeStyle = '#0a1a11';
-    mmctx.lineWidth = 7;
-    mmctx.strokeRect(3.5, 3.5, mw-7, mh-7);
+    mmctx.strokeStyle = '#08130d';
+    mmctx.lineWidth = 6;
+    mmctx.strokeRect(3, 3, mw-6, mh-6);
     // ponds
-    mmctx.fillStyle = '#22444f';
+    mmctx.fillStyle = '#25525f';
     for (const pd of ponds) { mmctx.beginPath(); mmctx.ellipse(pd.x*sx, pd.y*sy, pd.rx*sx, pd.ry*sy, 0, 0, Math.PI*2); mmctx.fill(); }
     // dirt paths
-    mmctx.strokeStyle = 'rgba(212,175,110,0.4)';
-    mmctx.lineWidth = 1.6;
+    mmctx.strokeStyle = 'rgba(212,175,110,0.34)';
+    mmctx.lineWidth = 1.4;
     mmctx.lineCap = 'round';
     mmctx.lineJoin = 'round';
     for (const path of paths) {
@@ -4844,38 +5296,61 @@
       mmctx.stroke();
     }
     // lanterns
-    mmctx.fillStyle = '#ffb020';
-    for (const ln of lanterns) mmctx.fillRect(ln.x*sx - 1, ln.y*sy - 1, 2, 2);
-    // campfire at the clearing centre
+    mmctx.fillStyle = 'rgba(255,176,32,0.55)';
+    for (const ln of lanterns) mmctx.fillRect(ln.x*sx - 0.8, ln.y*sy - 0.8, 1.6, 1.6);
+    // campfire hearth at the clearing centre
+    mmctx.fillStyle = 'rgba(255,154,60,0.16)';
+    mmctx.beginPath(); mmctx.arc(WORLD.w/2*sx, WORLD.h/2*sy, 130*sx, 0, Math.PI*2); mmctx.fill();
     mmctx.fillStyle = '#ff9a3c';
     mmctx.beginPath(); mmctx.arc(WORLD.w/2*sx, WORLD.h/2*sy, 3, 0, Math.PI*2); mmctx.fill();
     mmctx.strokeStyle = '#ffd166';
-    mmctx.lineWidth = 1.2;
+    mmctx.lineWidth = 1.1;
     mmctx.beginPath(); mmctx.arc(WORLD.w/2*sx, WORLD.h/2*sy, 5, 0, Math.PI*2); mmctx.stroke();
-    for (const lm of landmarks) {
-      if (lm.kind === 'crystal') { mmctx.fillStyle = '#c084fc'; mmctx.fillRect(lm.x*sx - 1.5, lm.y*sy - 1.5, 3, 3); }
-      else if (lm.kind === 'grandlantern') { mmctx.fillStyle = '#ffd98a'; mmctx.beginPath(); mmctx.arc(lm.x*sx, lm.y*sy, 2.4, 0, Math.PI*2); mmctx.fill(); }
+    // shrines: green (heal), cyan (shield), violet (xp)
+    const mmShrineCols = { heal: '#7dd87d', shield: '#67e8f9', xp: '#c084fc' };
+    for (const b of braziers) { // braziers: lit = warm dot, unlit = faint hollow
+      const bx = b.x * sx, by = b.y * sy;
+      if (b.litT > 0) { mmctx.fillStyle = '#ff9a3c'; mmctx.beginPath(); mmctx.arc(bx, by, 2.4, 0, Math.PI * 2); mmctx.fill(); }
+      else { mmctx.strokeStyle = 'rgba(255,209,102,0.5)'; mmctx.lineWidth = 0.9; mmctx.beginPath(); mmctx.arc(bx, by, 2.2, 0, Math.PI * 2); mmctx.stroke(); }
+    }
+    for (let i = 0; i < SHRINES.length; i++) {
+      const sh = SHRINES[i], col = mmShrineCols[sh.type] || '#ffd166';
+      const ready = !(player.shrineCd && player.shrineCd[i] > 0);
+      const x = sh.x * sx, y = sh.y * sy;
+      if (ready) {
+        mmctx.fillStyle = col;
+        mmctx.beginPath(); mmctx.arc(x, y, 3, 0, Math.PI*2); mmctx.fill();
+        mmctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        mmctx.lineWidth = 0.8;
+        mmctx.stroke();
+      } else {
+        mmctx.strokeStyle = col;
+        mmctx.globalAlpha = 0.45;
+        mmctx.lineWidth = 1;
+        mmctx.beginPath(); mmctx.arc(x, y, 2.8, 0, Math.PI*2); mmctx.stroke();
+        mmctx.globalAlpha = 1;
+      }
     }
     // nearby gems only (keeps the map readable)
-    mmctx.fillStyle = 'rgba(103,232,249,0.8)';
+    mmctx.fillStyle = 'rgba(103,232,249,0.72)';
     for (const g of gems) {
       if (dist2(g.x, g.y, player.x, player.y) > 520*520) continue;
-      mmctx.fillRect(g.x*sx - 1, g.y*sy - 1, 2, 2);
+      mmctx.fillRect(g.x*sx - 0.9, g.y*sy - 0.9, 1.8, 1.8);
     }
     mmctx.fillStyle = '#ff5a6e';
-    for (const p of pickups) { mmctx.beginPath(); mmctx.arc(p.x*sx, p.y*sy, 2.2, 0, Math.PI*2); mmctx.fill(); }
+    for (const p of pickups) { mmctx.beginPath(); mmctx.arc(p.x*sx, p.y*sy, 2, 0, Math.PI*2); mmctx.fill(); }
     // enemies: nearby threats, elites a bit further out, boss always tracked at the edge
     for (const e of enemies) {
       if (e.dead) continue;
       let ex = e.x*sx, ey = e.y*sy;
       if (e.type === 'boss') {
         const cxp = clamp(ex, 8, mw-8), cyp = clamp(ey, 8, mh-8);
-        const pr = 5 + Math.sin(performance.now()/200) * 1.2;
+        const pr = 4.5 + Math.sin(performance.now()/200) * 1.1;
         mmctx.fillStyle = '#ff5a4d';
         mmctx.beginPath(); mmctx.arc(cxp, cyp, pr, 0, Math.PI*2); mmctx.fill();
         mmctx.strokeStyle = '#ffd166';
-        mmctx.lineWidth = 1.6;
-        mmctx.beginPath(); mmctx.arc(cxp, cyp, pr + 2.5, 0, Math.PI*2); mmctx.stroke();
+        mmctx.lineWidth = 1.4;
+        mmctx.beginPath(); mmctx.arc(cxp, cyp, pr + 2.2, 0, Math.PI*2); mmctx.stroke();
         continue;
       }
       const d2p = dist2(e.x, e.y, player.x, player.y);
@@ -4883,46 +5358,50 @@
       if (e.elite && d2p > 1000*1000) continue;
       if (e.elite) {
         mmctx.fillStyle = '#ffd166';
-        mmctx.fillRect(ex - 2.5, ey - 2.5, 5, 5);
+        mmctx.fillRect(ex - 2.2, ey - 2.2, 4.4, 4.4);
       } else {
         mmctx.fillStyle = '#ff6b5e';
-        const sz = e.type === 'brute' ? 4 : 2.6;
+        const sz = e.type === 'brute' ? 3.5 : 2.3;
         mmctx.fillRect(ex - sz/2, ey - sz/2, sz, sz);
       }
     }
     // partners
     for (const r of remotes) {
+      if (!r.alive) continue;
+      const rxm = r.x*sx, rym = r.y*sy;
+      if (r.downed) {
+        mmctx.strokeStyle = '#ff5a4d';
+        mmctx.lineWidth = 1.4;
+        mmctx.beginPath(); mmctx.arc(rxm, rym, 5.2 + Math.sin(performance.now()/160)*1.1, 0, Math.PI*2); mmctx.stroke();
+      }
       mmctx.fillStyle = (FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1]).inner;
-      mmctx.beginPath(); mmctx.arc(r.x*sx, r.y*sy, 3, 0, Math.PI*2); mmctx.fill();
+      mmctx.beginPath(); mmctx.arc(rxm, rym, 3.2, 0, Math.PI*2); mmctx.fill();
       mmctx.strokeStyle = '#0a0f0c';
       mmctx.lineWidth = 1.2;
       mmctx.stroke();
     }
     // camera view
-    mmctx.strokeStyle = 'rgba(255,255,255,0.4)';
+    mmctx.strokeStyle = 'rgba(255,255,255,0.34)';
     mmctx.lineWidth = 1;
     mmctx.strokeRect(cam.x*sx, cam.y*sy, VIEW_W*sx, VIEW_H*sy);
     // local player: view cone wedge + dot
     const pxm = player.x*sx, pym = player.y*sy;
     const fa = player.moveAngle || 0;
-    mmctx.fillStyle = 'rgba(255,176,32,0.16)';
+    mmctx.fillStyle = 'rgba(255,176,32,0.18)';
     mmctx.beginPath();
     mmctx.moveTo(pxm, pym);
-    mmctx.arc(pxm, pym, 15, fa - 0.55, fa + 0.55);
+    mmctx.arc(pxm, pym, 14, fa - 0.55, fa + 0.55);
     mmctx.closePath(); mmctx.fill();
     mmctx.fillStyle = '#ffb020';
     mmctx.beginPath(); mmctx.arc(pxm, pym, 3.2, 0, Math.PI*2); mmctx.fill();
     mmctx.strokeStyle = '#0a0f0c';
     mmctx.lineWidth = 1.2;
     mmctx.stroke();
-    // labels
-    mmctx.fillStyle = 'rgba(245,238,221,0.8)';
-    mmctx.font = '800 8px Nunito, sans-serif';
+    // compass pip
+    mmctx.fillStyle = 'rgba(245,238,221,0.72)';
+    mmctx.font = '800 7.5px Nunito, sans-serif';
     mmctx.textAlign = 'center';
-    mmctx.fillText('N', mw/2, 10);
-    mmctx.textAlign = 'left';
-    mmctx.fillStyle = 'rgba(157,179,164,0.85)';
-    mmctx.fillText('EMBER FOREST', 6, mh - 5);
+    mmctx.fillText('N', mw/2, 9);
   }
 
   function renderBuildBar() {
@@ -4995,8 +5474,77 @@
     const dtEl = $('dashTouch');
     if (dtEl) dtEl.classList.toggle('cd', !ready);
     $('lowHp').classList.toggle('on', state === 'playing' && !settings.reduceFlash && player.hp / S.maxHp <= 0.3);
+    const cfEl = $('campfireChip');
+    if (cfEl) {
+      const kn = player.kindling || 0;
+      const showChip = state === 'playing' && (!!campfireHealing || kn > 0 || player.stokeT > 0);
+      cfEl.classList.toggle('on', showChip);
+      if (showChip) cfEl.textContent = campfireHealing ? 'WARMING AT HEARTH' : (player.stokeT > 0 ? 'HEARTH STOKED' : 'KINDLING ×' + kn + ' · RETURN TO HEARTH');
+    }
+    updatePartyHud();
     if (state === 'paused') syncBoostButtons();
     updateBossBar();
+  }
+  function updatePartyHud() {
+    const box = $('partyHud'), bond = $('bondBadge');
+    if (!box) return;
+    if (state !== 'playing' && state !== 'draft' && state !== 'paused') {
+      box.classList.remove('on');
+      if (bond) bond.classList.remove('on');
+      return;
+    }
+    const activeRemotes = remotes.filter(r => r && r.alive);
+    if (!activeRemotes.length) {
+      if (hudCache._partySig !== '') { hudCache._partySig = ''; box.innerHTML = ''; box.classList.remove('on'); }
+      if (bond) bond.classList.remove('on');
+      return;
+    }
+    box.classList.add('on');
+    if (bond) bond.classList.toggle('on', !!bondOn);
+    const sig = activeRemotes.map(r => {
+      const mhp = Math.max(1, r.maxHp || (S && S.maxHp) || 100);
+      const pct = r.downed ? 0 : Math.round(clamp((r.hp || 0) / mhp, 0, 1) * 100);
+      const st = r.downed ? ('DOWN ' + Math.max(1, Math.ceil(r.respawnT || 0)) + 's') : (Math.ceil(r.hp || 0) + ' HP');
+      return (r.netId || r.netIndex) + ':' + (r.name || 'Flame') + ':' + pct + ':' + st;
+    }).join('|');
+    if (hudCache._partySig === sig) return;
+    hudCache._partySig = sig;
+    box.innerHTML = '';
+    activeRemotes.forEach(r => {
+      const rCols = FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1];
+      const mhp = Math.max(1, r.maxHp || (S && S.maxHp) || 100);
+      const pct = r.downed ? 0 : Math.round(clamp((r.hp || 0) / mhp, 0, 1) * 100);
+      const card = document.createElement('div');
+      card.className = 'party-card' + (r.downed ? ' downed' : '');
+      const dot = document.createElement('span');
+      dot.className = 'party-dot';
+      dot.style.background = r.downed ? '#ff5a4d' : rCols.inner;
+      dot.style.color = r.downed ? '#ff5a4d' : rCols.inner;
+      const info = document.createElement('div');
+      info.className = 'party-info';
+      const top = document.createElement('div');
+      top.className = 'party-top';
+      const nm = document.createElement('span');
+      nm.className = 'party-name';
+      nm.textContent = r.name || 'Flame';
+      const st = document.createElement('span');
+      st.className = 'party-state';
+      st.textContent = r.downed ? ('↻ ' + Math.max(1, Math.ceil(r.respawnT || 0)) + 's') : '';
+      top.appendChild(nm);
+      if (r.downed) top.appendChild(st);
+      const bar = document.createElement('div');
+      bar.className = 'party-hp';
+      const fill = document.createElement('div');
+      fill.className = 'party-hp-fill';
+      fill.style.width = pct + '%';
+      fill.style.background = pct <= 30 ? '#ff5a4d' : rCols.inner;
+      bar.appendChild(fill);
+      info.appendChild(top);
+      info.appendChild(bar);
+      card.appendChild(dot);
+      card.appendChild(info);
+      box.appendChild(card);
+    });
   }
 
   // ================= armory UI =================
@@ -5016,12 +5564,16 @@
           ? 'BUY · ' + fmt(cost)
           : 'NEED ' + fmt(shortBy) + ' MORE';
       const buttonClass = 'buy-btn' + (maxed ? ' maxed' : '');
+      let pips = '<div class="apips">';
+      for (let i = 0; i < def.max; i++) pips += '<span class="apip' + (i < lvl ? ' on' : '') + '"></span>';
+      pips += '</div>';
       return '<div class="acard">' +
         '<div class="aicon-box">' + ICONS[def.icon] + '</div>' +
         '<div class="ainfo">' +
-          '<div class="aname">' + def.name + '<span class="alvl">Level ' + lvl + ' of ' + def.max + '</span></div>' +
-          '<div class="adesc">' + def.desc + ' Each level adds the same amount.</div>' +
-          '<div class="aeffect">' + (maxed ? 'Fully upgraded' : 'Next level: <span class="next">' + def.effect(lvl) + '</span>') + '</div>' +
+          '<div class="aname">' + def.name + '<span class="alvl">Lv ' + lvl + '/' + def.max + '</span></div>' +
+          '<div class="adesc">' + def.desc + '</div>' +
+          '<div class="aeffect">' + (maxed ? 'Fully upgraded' : 'Next: <span class="next">' + def.effect(lvl) + '</span>') + '</div>' +
+          pips +
         '</div>' +
         '<button class="' + buttonClass + '" data-buy="' + def.id + '"' + (maxed || !afford ? ' disabled' : '') + ' aria-label="' + (maxed ? def.name + ' is fully upgraded' : 'Buy ' + def.name + ' level ' + (lvl + 1) + ' for ' + fmt(cost) + ' Stardust') + '">' + buttonText + '</button>' +
         '</div>';
@@ -5114,50 +5666,101 @@
     return base + '?room=' + label;
   }
   function updateInviteUI() {
-    const row = $('inviteRow');
-    if (row) row.style.display = (netRole === 'host' && roomLabel) ? 'flex' : 'none';
+    const ticket = $('mpTicket'), row = $('inviteRow'), closeBtn = $('mpCloseRoomBtn');
+    const showTicket = (netRole === 'host' && !!roomLabel) || (netRole === 'guest' && !!myNetId && !!roomLabel);
+    if (ticket) ticket.classList.toggle('on', showTicket);
+    if (row) row.style.display = showTicket ? 'flex' : 'none';
+    if (closeBtn) closeBtn.style.display = (netRole === 'host' && !!roomLabel) ? '' : 'none';
+    const big = $('mpCodeBig');
+    if (big && showTicket && roomLabel) { big.textContent = roomLabel; big.style.display = 'block'; }
+    else if (big && !showTicket) { big.style.display = 'none'; }
   }
   $('copyInviteBtn').addEventListener('click', () => {
     const link = inviteLinkFor(roomLabel, publicSlot);
     if (!link) return;
     copyText(link, 'Invite link copied — send it to a friend');
   });
+  if ($('copyCodeBtn')) {
+    $('copyCodeBtn').addEventListener('click', () => {
+      if (!roomLabel) return;
+      copyText(roomLabel, 'Room code copied: ' + roomLabel);
+    });
+  }
 
   // Room label + PLAY sub-label + HUD room pill stay in sync with net state.
   function renderMpPlayers() {
-    const box = $('mpPlayers');
+    const box = $('mpPlayers'), rosterBox = $('mpRosterBox'), mpGrid = $('mpGrid');
+    if (rosterBox) rosterBox.classList.toggle('empty', netRole === 'solo');
+    if (mpGrid) mpGrid.classList.toggle('hidden', netRole !== 'solo');
     if (box) {
       const rows = [];
+      const selfName = playerName || 'Flame';
       if (netRole === 'host') {
-        rows.push({ name: 'You (host) · ' + masteryRank(), wait: false });
-        remotes.forEach(r => rows.push({ name: r.name || 'Flame', wait: false }));
-        if (!remotes.length) rows.push({ name: 'Waiting for a friend…', wait: true });
+        rows.push({ name: selfName, sub: masteryRank(), tag: 'HOST', col: FLAME_COLORS[0].inner, wait: false });
+        remotes.forEach(r => {
+          const rc = FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1];
+          rows.push({ name: r.name || 'Flame', sub: 'Joined', tag: 'PARTNER', col: rc.inner, wait: false });
+        });
+        if (!remotes.length) rows.push({ name: 'Waiting for a friend…', sub: 'Share room code or invite link', tag: '', col: '#5f7a68', wait: true });
       } else if (netRole === 'guest') {
-        rows.push({ name: 'You · ' + masteryRank(), wait: false });
+        const myCol = (FLAME_COLORS[myIndex === 0 ? 0 : Math.min(myIndex || 1, 3)] || FLAME_COLORS[1]).inner;
+        rows.push({ name: selfName, sub: masteryRank(), tag: 'YOU', col: myCol, wait: false });
         if (myNetId) {
-          remotes.forEach(r => rows.push({ name: (r.name || 'Flame') + (r.netIndex === 0 ? ' (host)' : ''), wait: false }));
-          if (!remotes.length) rows.push({ name: 'Host', wait: false });
-        } else rows.push({ name: 'Connecting to host…', wait: true });
+          remotes.forEach(r => {
+            const rc = FLAME_COLORS[r.netIndex === 0 ? 0 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[0];
+            rows.push({ name: r.name || 'Flame', sub: r.netIndex === 0 ? 'Room host' : 'Partner', tag: r.netIndex === 0 ? 'HOST' : 'PARTNER', col: rc.inner, wait: false });
+          });
+          if (!remotes.length) rows.push({ name: 'Host', sub: 'Connected', tag: 'HOST', col: FLAME_COLORS[0].inner, wait: false });
+        } else {
+          rows.push({ name: 'Connecting to host…', sub: 'Establishing WebRTC link', tag: '', col: '#67e8f9', wait: true });
+        }
       }
       box.innerHTML = '';
       rows.forEach(r => {
         const row = document.createElement('div');
         row.className = 'mp-prow' + (r.wait ? ' wait' : '');
         const dot = document.createElement('span'); dot.className = 'pp-dot';
-        const nm = document.createElement('span'); nm.textContent = r.name;
-        row.appendChild(dot); row.appendChild(nm); box.appendChild(row);
+        dot.style.background = r.col;
+        dot.style.boxShadow = r.wait ? 'none' : ('0 0 8px ' + r.col);
+        const metaWrap = document.createElement('div'); metaWrap.className = 'pp-meta';
+        const nm = document.createElement('span'); nm.className = 'pp-nm'; nm.textContent = r.name;
+        const rk = document.createElement('span'); rk.className = 'pp-rk'; rk.textContent = r.sub;
+        metaWrap.appendChild(nm); metaWrap.appendChild(rk);
+        row.appendChild(dot); row.appendChild(metaWrap);
+        if (r.tag) {
+          const tg = document.createElement('span');
+          tg.className = 'pp-tag' + (r.tag === 'PARTNER' || r.tag === 'YOU' ? ' partner' : '');
+          tg.textContent = r.tag;
+          row.appendChild(tg);
+        }
+        box.appendChild(row);
       });
     }
     const hp = $('hostPlayBtn');
     if (hp) hp.style.display = (netRole === 'host' && roomLabel) ? '' : 'none';
     const hb = $('hostBtn');
-    if (hb) { hb.textContent = netRole === 'host' ? 'ROOM OPEN ✓' : '⌂ HOST A ROOM'; hb.disabled = netRole === 'host'; }
+    if (hb) { hb.textContent = netRole === 'host' ? 'ROOM OPEN ✓' : '⌂ HOST PRIVATE'; hb.disabled = netRole === 'host'; }
+    const hpb = $('hostPublicBtn');
+    if (hpb) hpb.disabled = netRole === 'host';
+    const gw = $('mpGuestWait');
+    if (gw) gw.classList.toggle('on', netRole === 'guest' && !!myNetId && state === 'menu');
+    const cb = $('coopBack');
+    if (cb) cb.textContent = netRole === 'guest' ? 'LEAVE ROOM' : '← BACK';
+    const badge = $('mpConnBadge'), ctxt = $('mpConnText');
+    if (badge && ctxt) {
+      badge.classList.remove('live', 'busy');
+      if (netRole === 'host' && roomLabel) { badge.classList.add('live'); ctxt.textContent = 'HOSTING · ' + roomLabel; }
+      else if (netRole === 'host') { badge.classList.add('busy'); ctxt.textContent = 'OPENING…'; }
+      else if (netRole === 'guest' && myNetId) { badge.classList.add('live'); ctxt.textContent = 'IN ROOM · ' + (roomLabel || 'LIVE'); }
+      else if (netRole === 'guest') { badge.classList.add('busy'); ctxt.textContent = 'CONNECTING…'; }
+      else { ctxt.textContent = 'SOLO'; }
+    }
   }
   function updatePlayersPill() {
     const pill = $('playersPill');
     let n = 0;
     if (netRole === 'host') n = 1 + remotes.length;
-    else if (netRole === 'guest' && myNetId) n = 2;
+    else if (netRole === 'guest' && myNetId) n = 1 + Math.max(1, remotes.length);
     if (pill) {
       pill.style.display = n > 1 ? 'flex' : 'none';
       if (n > 1) { const t = $('playersPillText'); if (t) t.textContent = n + ' IN ROOM'; }
@@ -5172,7 +5775,16 @@
   function updateRoomUI() {
     updatePlayersPill();
     const sub = $('playSub');
-    if (sub) sub.textContent = netRole === 'host' ? 'Start multiplayer run' : netRole === 'guest' ? 'Waiting for host to start…' : 'Solo run';
+    if (sub) {
+      if (netRole === 'host') {
+        const count = 1 + remotes.length;
+        sub.textContent = 'Co-op host · ' + count + (count === 1 ? ' flame' : ' flames');
+      } else if (netRole === 'guest') {
+        sub.textContent = 'Waiting for host to start…';
+      } else {
+        sub.textContent = 'Solo run';
+      }
+    }
     const pill = $('roomPill');
     if (pill) {
       const show = netRole !== 'solo' && roomLabel;
@@ -5498,7 +6110,7 @@
       netConn = guestPeer.connect('emberfall-' + code.toLowerCase(), { reliable: true });
       netConn.on('open', () => {
         setMpStatus('Connected. Waiting for the host to sync the world...');
-        netConn.send({ t:'hello', name: 'Flame' });
+        netConn.send({ t:'hello', name: playerName || 'Flame' });
       });
       netConn.on('data', handleGuestData);
       netConn.on('close', guestLost);
@@ -5638,7 +6250,7 @@
           });
           conn.on('close', () => { if (!settled) fail(); else guestLost(); });
           conn.on('error', () => { if (!settled) fail(); });
-          conn.send({ t:'hello', name: 'Flame' });
+          conn.send({ t:'hello', name: playerName || 'Flame' });
         });
         conn.on('error', () => { if (!settled) fail(); });
       };
@@ -5735,10 +6347,42 @@
 
   function openCoopMenu() {
     ensureAudio();
-    renderMpPlayers();
+    const ni = $('mpNameInput');
+    if (ni) ni.value = playerName || 'Flame';
+    const rk = $('mpRankBadge');
+    if (rk) rk.textContent = masteryRank();
+    updateRoomUI();
     showOverlay('coopOverlay');
   }
+  if ($('mpNameInput')) {
+    $('mpNameInput').addEventListener('input', e => {
+      const v = (e.target.value || '').trim().slice(0, 14);
+      playerName = v || 'Flame';
+      player.name = playerName;
+      if (!lbName && v) lbName = v;
+      saveGame();
+      renderMpPlayers();
+    });
+  }
+  function closeHostRoom() {
+    if (netRole !== 'host') return;
+    hostWanted = false;
+    for (const e of hostConns) {
+      try { if (e.fastConn) e.fastConn.close(); } catch(err) {}
+      try { if (e.conn) e.conn.close(); } catch(err) {}
+    }
+    hostConns = [];
+    remotes = [];
+    try { if (hostPeer) hostPeer.destroy(); } catch(e) {}
+    hostPeer = null;
+    netRole = 'solo'; roomCode = ''; roomLabel = ''; publicSlot = 0;
+    setMpStatus('Room closed. Host a new room or join a friend.');
+    updateRoomUI();
+    prewarmHostPeer();
+  }
+  if ($('mpCloseRoomBtn')) $('mpCloseRoomBtn').addEventListener('click', closeHostRoom);
   $('coopToggle').addEventListener('click', openCoopMenu);
+  if ($('mapToggleBtn')) $('mapToggleBtn').addEventListener('click', () => { ensureAudio(); toggleMap(); });
   function leaveMultiplayer() {
     if (netRole === 'guest') {
       guestRunStarted = false;
@@ -5777,14 +6421,14 @@
       const slotParam = parseInt(params.get('slot') || '', 10);
       if (room === 'PUBLIC') {
         pendingPublicSlot = (slotParam >= 1 && slotParam <= 6) ? slotParam : 0;
-        showOverlay('coopOverlay');
+        openCoopMenu();
         setMpStatus('Joining public room…');
         setTimeout(() => joinPublicRoom(pendingPublicSlot || undefined), 700);
         return true;
       }
       if (/^[A-Z0-9]{6}$/.test(room)) {
         $('joinCode').value = room;
-        showOverlay('coopOverlay');
+        openCoopMenu();
         setMpStatus('Joining room ' + room + '…');
         setTimeout(() => joinRoom(false), 700);
         return true;

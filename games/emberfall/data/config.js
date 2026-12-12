@@ -56,6 +56,32 @@ window.EMBERFALL_CONFIG = {
       clearBonusPerWave: 1
     }
   },
+  world: {
+    // Shrine charging: stand inside a ready shrine this long to claim it.
+    shrineChargeSec: 0.8,
+    shrineCdSec: 40,
+    shrineHeal: 30,
+    shrineShieldSec: 4,
+    shrineXp: 25,
+    // Ponds/mud slow everyone who crosses (kite-friendly choke points).
+    mudSlowMul: 0.72,
+    // Lantern braziers at trail bends: dash past or shoot to ignite.
+    brazier: { litSec: 25, lightR: 150, igniteR: 52, shootR: 34, scorchR: 115, scorchDps: 14 },
+    // Positions are fractions of WORLD (2400x1700 arena).
+    braziers: [
+      { fx: 0.22, fy: 0.30 }, { fx: 0.78, fy: 0.28 },
+      { fx: 0.24, fy: 0.72 }, { fx: 0.76, fy: 0.70 }
+    ],
+    // Kindling: elites (and scorched elites) drop it; carry it home to stoke.
+    kindling: { perDrop: 1, stokeSec: 25, stokeLightBonus: 70, stokeHealMul: 2, shockwaveR: 420 },
+    // Biome ground washes anchor each quadrant (standard-arena coords, low contrast).
+    biomes: [
+      { x: 520,  y: 420,  rx: 290, ry: 200, col: 'rgba(56,142,138,0.14)' },  // NW Mist Ponds
+      { x: 2030, y: 360,  rx: 250, ry: 185, col: 'rgba(92,168,120,0.13)' },  // NE Standing Stones (Heal)
+      { x: 430,  y: 1370, rx: 260, ry: 195, col: 'rgba(90,175,205,0.12)' },  // SW Ruined Pillars (Shield)
+      { x: 1680, y: 1000, rx: 250, ry: 180, col: 'rgba(168,85,247,0.12)' }   // SE Crystal Hollow (XP)
+    ]
+  },
   multiplayer: {
     // '' = PeerJS public broker. After deploying ../signal-worker/, set this to
     // its hostname (e.g. 'emberfall-signal.<account>.workers.dev') to use your
