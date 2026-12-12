@@ -1,7 +1,7 @@
 // Emberfall procedural audio (extracted from index.html).
 // Factory takes live getters for settings/muted so the main script keeps
 // the single source of truth for both.
-window.EMBERFALL_AUDIO = function (getSettings, isMuted) {
+window.EMBERFALL_AUDIO = function (getSettings, isMuted, pick) {
 let audioCtx = null, lastSnd = {};
 function ensureAudio() {
   if (!audioCtx) {
@@ -42,5 +42,38 @@ function sndPickup() {
   pickupStreak = Math.min(pickupStreak + 1, 24);
   tone(620 + pickupStreak*36, .07, 'sine', .035, null, 0, 'pick', 45);
 }
-return { ensureAudio, tone, sndShoot, sndHitE, sndDie, sndHurt, sndDash, sndLevel, sndDraft, sndOver, sndPickup, resetStreak: () => { pickupStreak = 0; pickupStreakT = 0; }, ctx: () => audioCtx };
+let musicNext = 0, musicStep = 0;
+const CHORDS = [[110, 164.81, 220, 261.63], [87.31, 130.81, 174.61, 220], [98, 146.83, 196, 246.94], [110, 164.81, 220, 329.63]];
+function musicTick() {
+    if (!audioCtx || isMuted() || !getSettings().music || document.hidden) return;
+  const now = audioCtx.currentTime;
+  if (now < musicNext) return;
+  const chord = CHORDS[musicStep % CHORDS.length];
+  const master = audioCtx.createGain();
+  master.gain.value = getSettings().musicVol;
+  master.connect(audioCtx.destination);
+  for (const f of chord) {
+    const o = audioCtx.createOscillator(), og = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.value = f;
+    og.gain.setValueAtTime(0, now);
+    og.gain.linearRampToValueAtTime(0.05, now + 1.2);
+    og.gain.linearRampToValueAtTime(0.0001, now + 4.2);
+    o.connect(og); og.connect(master);
+    o.start(now); o.stop(now + 4.3);
+  }
+  if (Math.random() < 0.75) {
+    const scale = [440, 523.25, 587.33, 659.25, 783.99, 880];
+    const o = audioCtx.createOscillator(), og = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.value = pick(scale);
+    og.gain.setValueAtTime(0.028 * getSettings().musicVol * 2, now + 0.8);
+    og.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+    o.connect(og); og.connect(master);
+    o.start(now + 0.8); o.stop(now + 2.3);
+  }
+  musicStep++;
+  musicNext = now + 4;
+}
+return { ensureAudio, tone, sndShoot, sndHitE, sndDie, sndHurt, sndDash, sndLevel, sndDraft, sndOver, sndPickup, resetStreak: () => { pickupStreak = 0; pickupStreakT = 0; }, ctx: () => audioCtx, tickMusic: musicTick };
 };
