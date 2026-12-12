@@ -74,6 +74,19 @@ window.EMBERFALL_CONFIG = {
     ],
     // Kindling: elites (and scorched elites) drop it; carry it home to stoke.
     kindling: { perDrop: 1, stokeSec: 25, stokeLightBonus: 70, stokeHealMul: 2, shockwaveR: 420 },
+    // Ember Surge: chained kills build Heat; hurt bleeds it. Tier thresholds
+    // multiply bolt damage and unlock lingering Burn + scorched dash trails.
+    heat: { perKill: 4, perElite: 18, decayPerSec: 22, tier1Heat: 40, tier2Heat: 75, tier1Mul: 1.5, tier2Mul: 2.0, burnSec: 3, burnDpsFrac: 0.25, hurtKeepFrac: 0.5 },
+    // World events every 60-90s: a Meteor Cache to crack open, or a Shadow Rift.
+    worldEvent: { minSec: 60, maxSec: 90, meteorFallSec: 1.1, riftElites: 3 },
+    // Quick map ping (G) anti-spam cooldown.
+    ping: { cdSec: 5 },
+    // Solid cover stones/pillars (shielding vs bodies + projectiles), arena coords.
+    cover: [
+      { x: 600, y: 1240, r: 30, kind: 'pillar' }, { x: 300, y: 1080, r: 26, kind: 'stone' },
+      { x: 1750, y: 520, r: 30, kind: 'stone' }, { x: 2050, y: 640, r: 26, kind: 'pillar' },
+      { x: 1580, y: 1180, r: 28, kind: 'stone' }, { x: 700, y: 560, r: 24, kind: 'pillar' }
+    ],
     // Biome ground washes anchor each quadrant (standard-arena coords, low contrast).
     biomes: [
       { x: 520,  y: 420,  rx: 290, ry: 200, col: 'rgba(56,142,138,0.14)' },  // NW Mist Ponds
