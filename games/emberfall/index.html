@@ -386,6 +386,16 @@
     font-family:'Bungee',cursive; font-size:28px; letter-spacing:.32em; color:var(--gold);
     margin-top:8px; text-shadow:0 0 18px rgba(255,209,102,.5); cursor:pointer; user-select:all;
   }
+  .mp-sec{margin-top:14px;}
+  .mp-sec:first-child{margin-top:2px;}
+  .mp-sec-t{font-family:'Bungee',cursive; font-size:10.5px; letter-spacing:.22em; color:var(--cyan); text-transform:uppercase; margin-bottom:2px; text-align:left;}
+  .mp-play{margin-top:0; padding:12px 30px; font-size:15px;}
+  .mp-players{display:flex; flex-direction:column; gap:6px; margin-top:14px;}
+  .mp-prow{display:flex; align-items:center; gap:8px; justify-content:center; font-size:13px; font-weight:800; color:#b9cfbd;}
+  .mp-prow .pp-dot{width:8px; height:8px; border-radius:50%; background:#7dd87d; box-shadow:0 0 8px #7dd87d; flex:0 0 auto;}
+  .mp-prow.wait{color:#5f7a68; font-weight:700;}
+  .mp-prow.wait .pp-dot{background:#5f7a68; box-shadow:none;}
+  .mp-code-wide{width:min(300px,78vw); font-size:13px; letter-spacing:.06em; text-transform:none;}
   .overlay.scroll{justify-content:flex-start; overflow-y:auto; padding-top:26px;}
   .kicker{font-size:11px; font-weight:900; letter-spacing:.34em; color:var(--cyan); text-transform:uppercase; margin-bottom:10px;}
   h1.logo{
@@ -860,18 +870,31 @@
     <div class="screen-panel">
       <h2>MULTIPLAYER</h2>
       <div class="mp-box">
-        <div class="mp-row">
-          <button class="ghost-btn mp-btn" id="hostBtn">⌂ HOST</button>
-          <input id="joinCode" class="mp-code" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false">
-          <button class="ghost-btn mp-btn" id="joinBtn">JOIN</button>
+        <div class="mp-sec">
+          <div class="mp-sec-t">Your room</div>
+          <div class="mp-row">
+            <button class="ghost-btn mp-btn" id="hostBtn">⌂ HOST A ROOM</button>
+            <button class="big-btn mp-play" id="hostPlayBtn" style="display:none;">▶ START RUN</button>
+          </div>
+          <div class="mp-code-big" id="mpCodeBig" style="display:none;"></div>
+          <div class="mp-row" id="inviteRow" style="display:none;">
+            <button class="ghost-btn mp-btn" id="copyInviteBtn" title="Copy a link friends can open to join this room"><span data-icon="globe"></span> COPY INVITE LINK</button>
+          </div>
         </div>
-        <div class="mp-row">
-          <button class="ghost-btn mp-btn" id="hostPublicBtn" title="Open a public room anyone can join"><span data-icon="globe"></span> PUBLIC</button>
-          <button class="ghost-btn mp-btn" id="joinPublicBtn"><span data-icon="globe"></span> JOIN PUBLIC</button>
+        <div class="mp-players" id="mpPlayers"></div>
+        <div class="mp-sec">
+          <div class="mp-sec-t">Join a friend</div>
+          <div class="mp-row">
+            <input id="joinCode" class="mp-code mp-code-wide" placeholder="CODE OR INVITE LINK" autocomplete="off" spellcheck="false">
+            <button class="ghost-btn mp-btn" id="joinBtn">JOIN</button>
+          </div>
         </div>
-        <div class="mp-code-big" id="mpCodeBig" style="display:none;"></div>
-        <div class="mp-row" id="inviteRow" style="display:none;">
-          <button class="ghost-btn mp-btn" id="copyInviteBtn" title="Copy a link friends can open to join this room"><span data-icon="globe"></span> COPY INVITE LINK</button>
+        <div class="mp-sec">
+          <div class="mp-sec-t">Public rooms</div>
+          <div class="mp-row">
+            <button class="ghost-btn mp-btn" id="hostPublicBtn" title="Open a public room anyone can join"><span data-icon="globe"></span> HOST PUBLIC</button>
+            <button class="ghost-btn mp-btn" id="joinPublicBtn"><span data-icon="globe"></span> JOIN PUBLIC</button>
+          </div>
         </div>
         <div class="mp-status" id="mpStatus">Private code rooms, or public rooms anyone can drop into.</div>
       </div>
@@ -4632,6 +4655,32 @@
   });
 
   // Room label + PLAY sub-label + HUD room pill stay in sync with net state.
+  function renderMpPlayers() {
+    const box = $('mpPlayers');
+    if (box) {
+      const rows = [];
+      if (netRole === 'host') {
+        rows.push({ name: 'You (host)', wait: false });
+        remotes.forEach(r => rows.push({ name: r.name || 'Flame', wait: false }));
+        if (!remotes.length) rows.push({ name: 'Waiting for a friend…', wait: true });
+      } else if (netRole === 'guest') {
+        rows.push({ name: 'You', wait: false });
+        rows.push(myNetId ? { name: 'Host', wait: false } : { name: 'Connecting to host…', wait: true });
+      }
+      box.innerHTML = '';
+      rows.forEach(r => {
+        const row = document.createElement('div');
+        row.className = 'mp-prow' + (r.wait ? ' wait' : '');
+        const dot = document.createElement('span'); dot.className = 'pp-dot';
+        const nm = document.createElement('span'); nm.textContent = r.name;
+        row.appendChild(dot); row.appendChild(nm); box.appendChild(row);
+      });
+    }
+    const hp = $('hostPlayBtn');
+    if (hp) hp.style.display = (netRole === 'host' && roomLabel) ? '' : 'none';
+    const hb = $('hostBtn');
+    if (hb) { hb.textContent = netRole === 'host' ? 'ROOM OPEN ✓' : '⌂ HOST A ROOM'; hb.disabled = netRole === 'host'; }
+  }
   function updatePlayersPill() {
     const pill = $('playersPill');
     let n = 0;
@@ -4646,6 +4695,7 @@
       badge.style.display = netRole !== 'solo' && n > 0 ? 'inline-block' : 'none';
       if (n > 0) badge.textContent = n;
     }
+    renderMpPlayers();
   }
   function updateRoomUI() {
     updatePlayersPill();
@@ -4829,8 +4879,8 @@
     roomLabel = roomCode;
     setMpStatus('Room open. Copy the invite link below (or click the code), share it, then hit PLAY. Friends can drop in mid-run too.');
     updateRoomUI();
-    toast('Room ' + roomCode + ' open — share the code, then tap PLAY');
-    setTimeout(() => { if (netRole === 'host' && state === 'menu') showOverlay('menuOverlay'); }, 2500);
+    toast('Room ' + roomCode + ' open — share the code, then START RUN');
+    renderMpPlayers(); // lobby stays open: code, copy link, players, START RUN button
   }
 
   function hostRoom() {
@@ -4878,7 +4928,12 @@
   function joinRoom(isRetry) {
     ensureAudio();
     if (typeof Peer === 'undefined') { setMpStatus('Multiplayer library failed to load. Check your internet connection, then refresh.'); return; }
-    const code = ($('joinCode').value || '').trim().toUpperCase().replace(/\s/g, '');
+    let rawCode = ($('joinCode').value || '').trim().toUpperCase();
+    const pubMatch = rawCode.match(/ROOM=PUBLIC(?:&SLOT=(\d))?/);
+    if (pubMatch) { joinPublicRoom(pubMatch[1] ? parseInt(pubMatch[1], 10) : undefined); return; }
+    const linkMatch = rawCode.match(/ROOM=([A-Z0-9]{6})/);
+    if (linkMatch) { rawCode = linkMatch[1]; $('joinCode').value = rawCode; }
+    const code = rawCode.replace(/\s/g, '');
     if (code.length !== 6) { setMpStatus('Enter the 6 character room code first.'); $('joinCode').focus(); return; }
     netRole = 'guest';
     myNetId = null;
@@ -4938,6 +4993,8 @@
   }
 
   $('hostBtn').addEventListener('click', hostRoom);
+  const hostPlayEl = $('hostPlayBtn');
+  if (hostPlayEl) hostPlayEl.addEventListener('click', () => { ensureAudio(); startGame(); });
   $('joinBtn').addEventListener('click', () => joinRoom(false));
   $('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); joinRoom(); } });
   $('mpCodeBig').addEventListener('click', () => {
@@ -5149,6 +5206,7 @@
 
   function openCoopMenu() {
     ensureAudio();
+    renderMpPlayers();
     showOverlay('coopOverlay');
   }
   $('coopToggle').addEventListener('click', openCoopMenu);
