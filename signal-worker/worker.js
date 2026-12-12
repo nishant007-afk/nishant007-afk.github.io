@@ -64,7 +64,7 @@ export class SignalHub {
     if (env.XIRSYS_IDENT && env.XIRSYS_SECRET && env.XIRSYS_CHANNEL) {
       try {
         const now = Date.now();
-        const cached = await this.ctx.storage.get('turnCreds');
+        const cached = await this.ctx.storage.get('turnCredsV2');
         if (cached && cached.expires > now + 60000) return json({ iceServers: cached.iceServers });
         const auth = btoa(env.XIRSYS_IDENT + ':' + env.XIRSYS_SECRET);
         const r = await fetch(`https://global.xirsys.net/_turn/${encodeURIComponent(env.XIRSYS_CHANNEL)}?webrtc=1`, {
@@ -75,7 +75,9 @@ export class SignalHub {
         const data = await r.json();
         const servers = (data && data.v && data.v.iceServers) || (data && data.o && data.o.iceServers) || null;
         if (servers && servers.length) {
-          await this.ctx.storage.put('turnCreds', { iceServers: servers, expires: now + 6 * 3600 * 1000 });
+          // Cache only 30min: dynamic TURN credentials expire on Xirsys's
+          // clock, and serving expired creds makes ICE fail everywhere.
+          await this.ctx.storage.put('turnCredsV2', { iceServers: servers, expires: now + 30 * 60 * 1000 });
           return json({ iceServers: servers });
         }
         return json({ iceServers: [] });
@@ -86,8 +88,11 @@ export class SignalHub {
     if (!env.CF_ACCOUNT_ID || !env.TURN_KEY_ID || !env.TURN_API_TOKEN) return json({ iceServers: [] });
     try {
       const now = Date.now();
-      const cached = await this.ctx.storage.get('turnCreds');
+      const cached = await this.ctx.storage.get('turnCredsV2');
       if (cached && cached.expires > now + 60000) return json({ iceServers: cached.iceServers });
+      // (old 6h caches from before this fix may still be served until expiry;
+      // the client retry path refetches per page load, and TURN creds also
+      // work past nominal cache expiry in most cases — 30min going forward.)
       const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/calls/turn/keys/${env.TURN_KEY_ID}/credentials`, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + env.TURN_API_TOKEN, 'Content-Type': 'application/json' },

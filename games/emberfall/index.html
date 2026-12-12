@@ -4898,6 +4898,7 @@
 
   function hostRoom() {
     ensureAudio();
+    if (!turnCache) fetchTurnServers();
     if (typeof Peer === 'undefined') { setMpStatus('Multiplayer library failed to load. Check your internet connection, then refresh.'); return; }
     if (netRole === 'host') { setMpStatus('Room already open: ' + (roomLabel || roomCode) + '. Share that code, then hit PLAY.'); return; }
     netRole = 'host';
@@ -4940,6 +4941,7 @@
 
   function joinRoom(isRetry) {
     ensureAudio();
+    if (!turnCache) fetchTurnServers();
     if (typeof Peer === 'undefined') { setMpStatus('Multiplayer library failed to load. Check your internet connection, then refresh.'); return; }
     let rawCode = ($('joinCode').value || '').trim().toUpperCase();
     const pubMatch = rawCode.match(/ROOM=PUBLIC(?:&SLOT=(\d))?/);
@@ -5000,7 +5002,8 @@
       netConn.on('error', () => guestLost());
       netConn.on('iceStateChanged', st => {
         if (!myNetId && st === 'failed') failJoin(); // definitive ICE failure: retry now, don't burn the full watchdog
-        else if (!myNetId && st === 'disconnected') setMpStatus('Connection to room ' + code + ' unstable — waiting…');
+        else if (!myNetId && st === 'disconnected') setMpStatus('ICE disconnected — waiting…');
+        else if (!myNetId && (st === 'checking' || st === 'connected' || st === 'completed')) setMpStatus('ICE ' + st + ' — contacting host…');
       });
       // (Join watchdog lives at joinRoom entry so a hung signaling socket also times out.)
     };
