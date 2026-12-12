@@ -125,7 +125,7 @@
     .boss-bar{top:112px; width:min(420px,52%);}
     .wave-pill{font-size:12.5px; padding:6px 11px;}
   }
-  .room-pill{display:flex; align-items:center; gap:7px; padding:4px 2px; font-family:'Bungee',cursive; font-size:12px; letter-spacing:.14em; color:var(--gold); cursor:pointer; text-shadow:0 1px 6px rgba(0,0,0,.8);}
+  .room-pill{display:flex; align-items:center; gap:7px; padding:4px 2px; background:transparent; border:none; font-family:'Bungee',cursive; font-size:12px; letter-spacing:.14em; color:var(--gold); cursor:pointer; text-shadow:0 1px 6px rgba(0,0,0,.8);}
   .room-pill:hover{border-color:var(--gold);}
   .lb-table{width:100%; border-collapse:separate; border-spacing:0; border:none; border-radius:0; overflow:visible; background:transparent; text-align:left;}
   .lb-table th{font-family:'Bungee',cursive; font-size:9px; letter-spacing:.16em; color:var(--gold); font-weight:400; padding:9px 12px 7px; border-bottom:1.5px solid rgba(255,209,102,.25); background:transparent; white-space:nowrap;}
@@ -1135,7 +1135,7 @@
         <div class="mp-players" id="mpPlayers"></div>
       </div>
 
-      <div class="mp-guest-wait" id="mpGuestWait">Connected — waiting for host to start the run…</div>
+      <div class="mp-guest-wait" id="mpGuestWait">Connected. Waiting for host to start the run…</div>
 
       <div class="mp-grid" id="mpGrid">
         <div class="mp-card">
@@ -2451,7 +2451,7 @@
       // A waiting guest tapping PLAY must not silently start a desynced solo run.
       toast('You are in! Waiting for the host to hit PLAY…');
       showOverlay('coopOverlay');
-      setMpStatus('Connected! Waiting for the host to hit PLAY — your run starts automatically.');
+      setMpStatus('Connected! Waiting for the host to hit PLAY. Your run starts automatically.');
       return;
     }
     keys.clear(); joy.active = false;
@@ -2565,7 +2565,7 @@
     sndOver();
   }
   function reviveFromAd() {
-    if (netRole !== 'solo') { toast('Revive is solo-only — your partner can raise you'); return; }
+    if (netRole !== 'solo') { toast('Revive is solo-only. Your partner can raise you'); return; }
     showRewardedAd(complete => {
       if (!complete || revivedOnce || state !== 'over') return;
       revivedOnce = true;
@@ -2934,9 +2934,9 @@
     { id:'dashcd',  icon:'wind',   max:5,  name:'Smoke Dash',    desc:l=>'Dash recharges 12% faster.' },
     { id:'armor',   icon:'shield', max:6,  name:'Barkskin',      desc:l=>'Take 8% less damage from everything.' },
     { id:'xp',      icon:'star',   max:5,  name:'Bright Soul',   desc:l=>'+15% experience from starlight.' },
-    { id:'evoWildfire', icon:'split', max:99, evo:true, req:{ proj:2, rate:2 }, name:'Wildfire Barrage', desc:l=>'EVOLUTION — +2 bolts and 25% faster fire.' },
-    { id:'evoSolar',    icon:'nova',  max:99, evo:true, req:{ orbit:2, nova:2 }, name:'Solar Ring', desc:l=>'EVOLUTION — +2 orbit embers, stronger novas.' },
-    { id:'evoPhoenix',  icon:'wisp',  max:99, evo:true, req:{ seekers:2, dmg:2 }, name:'Phoenix Swarm', desc:l=>'EVOLUTION — +2 seeking wisps per volley, hotter hits.' }
+    { id:'evoWildfire', icon:'split', max:99, evo:true, req:{ proj:2, rate:2 }, name:'Wildfire Barrage', desc:l=>'EVOLUTION: +2 bolts and 25% faster fire.' },
+    { id:'evoSolar',    icon:'nova',  max:99, evo:true, req:{ orbit:2, nova:2 }, name:'Solar Ring', desc:l=>'EVOLUTION: +2 orbit embers, stronger novas.' },
+    { id:'evoPhoenix',  icon:'wisp',  max:99, evo:true, req:{ seekers:2, dmg:2 }, name:'Phoenix Swarm', desc:l=>'EVOLUTION: +2 seeking wisps per volley, hotter hits.' }
   ];
   let draftChoices = [];
   let draftTakeAll = false, draftTaken = new Set();
@@ -3064,7 +3064,7 @@
     R[it.id] = (R[it.id] || 0) + 1;
     computeStats();
     if (it.evo) {
-      toast('EVOLUTION — ' + it.name);
+      toast('EVOLUTION: ' + it.name);
       tone(523, .18, 'triangle', .07); tone(784, .18, 'triangle', .07, null, .09); tone(1047, .3, 'triangle', .07, null, .18);
       burst(player.x, player.y, '#ffd166', 30, 320, 0.7, 3.6);
     }
@@ -4099,7 +4099,7 @@
     if (Math.random() < 0.5) {
       meteor = { x: far.x, y: far.y, t: WORLD_CFG.worldEvent.meteorFallSec };
       eventMark = { x: far.x, y: far.y, label: 'METEOR CACHE · ' + qn, kind: 'cache', until: elapsed + 58 }; // mark lasts until the cache pickup expires
-      toast('Meteor cache crashing ' + qn + ' — crack it open');
+      toast('Meteor cache crashing ' + qn + ': crack it open');
       tone(740, .3, 'sine', .05, 1108);
     } else {
       for (let i = 0; i < WORLD_CFG.worldEvent.riftElites; i++) {
@@ -4271,7 +4271,7 @@
       el.textContent = touchHint ? 'Drag to move' : 'WASD / arrows to move';
       if (Math.hypot(player.x - hintAnchorX, player.y - hintAnchorY) > 70) { hintStage = 1; hintTimer = 0; }
     } else {
-      el.textContent = touchHint ? 'Tap DASH to dodge — flames attack on their own' : 'SPACE to dash — flames attack on their own';
+      el.textContent = touchHint ? 'Tap DASH to dodge. Flames attack on their own' : 'SPACE to dash. Flames attack on their own';
       hintTimer += dt;
       if (player.dashT > 0 || hintTimer > 7) { hintStage = 99; el.style.display = 'none'; try { localStorage.setItem('emberfallHintsDone', '1'); } catch (e) {} }
     }
@@ -5341,6 +5341,17 @@
       ctx.restore();
     }
 
+    // campfire flame foreground pass: fire stays visible when a flame stands in the hearth
+    {
+      const cxF = WORLD.w/2, cyF = WORLD.h/2;
+      if (inView(cxF, cyF, 120) && allPlayers().some(q => q.alive && Math.hypot(q.x - cxF, q.y - cyF) < 70)) {
+        const fl2 = 1 + Math.sin(performance.now()/180) * 0.08;
+        ctx.save(); ctx.globalAlpha = 0.85;
+        drawFlame(cxF, cyF - 6, 26 * fl2, Math.sin(performance.now()/300) * 0.08, Math.sin(performance.now()/70) * 2);
+        ctx.restore();
+      }
+    }
+
     // ember bond: golden link when partners stay close
     if (bondOn && remotes.length) {
       for (const r0 of remotes) {
@@ -5923,7 +5934,7 @@
   $('copyInviteBtn').addEventListener('click', () => {
     const link = inviteLinkFor(roomLabel, publicSlot);
     if (!link) return;
-    copyText(link, 'Invite link copied — send it to a friend');
+    copyText(link, 'Invite link copied. Send it to a friend');
   });
   if ($('copyCodeBtn')) {
     $('copyCodeBtn').addEventListener('click', () => {
@@ -6041,7 +6052,7 @@
   $('roomPill').addEventListener('click', () => {
     if (!roomLabel) return;
     const link = inviteLinkFor(roomLabel, publicSlot);
-    copyText(link || roomLabel, 'Invite link copied — send it to a friend');
+    copyText(link || roomLabel, 'Invite link copied. Send it to a friend');
   });
   function broadcastNet(obj) {
     if (netRole !== 'host') return;
@@ -6390,7 +6401,7 @@
       netRole = 'solo'; roomLabel = '';
       if (!isRetry) {
         guestRetried = true; // watchdog owns the retry; guestLost auto-reconnect stands down
-        setMpStatus('Connection is slow — retrying via relay…');
+        setMpStatus('Connection is slow. Retrying via relay…');
         prewarmGuestPeer();
         setTimeout(() => joinRoom(true), 700);
         return;
@@ -6402,7 +6413,7 @@
     joinTimer = setTimeout(failJoin, 20000);
     const beginConnect = () => {
       joinSawSignaling = true;
-      setMpStatus('Signaling connected — contacting host…');
+      setMpStatus('Signaling connected. Contacting host…');
       netConn = guestPeer.connect('emberfall-' + code.toLowerCase(), { reliable: true });
       netConn.on('open', () => {
         setMpStatus('Connected. Waiting for the host to sync the world...');
@@ -6413,8 +6424,8 @@
       netConn.on('error', () => guestLost());
       netConn.on('iceStateChanged', st => {
         if (!myNetId && st === 'failed') failJoin(); // definitive ICE failure: retry now, don't burn the full watchdog
-        else if (!myNetId && st === 'disconnected') setMpStatus('ICE disconnected — waiting…');
-        else if (!myNetId && (st === 'checking' || st === 'connected' || st === 'completed')) setMpStatus('ICE ' + st + ' — contacting host…');
+        else if (!myNetId && st === 'disconnected') setMpStatus('ICE disconnected. Waiting…');
+        else if (!myNetId && (st === 'checking' || st === 'connected' || st === 'completed')) setMpStatus('ICE ' + st + ': contacting host…');
       });
       // (Join watchdog lives at joinRoom entry so a hung signaling socket also times out.)
     };
@@ -6438,7 +6449,7 @@
     const txt = ($('mpCodeBig').textContent || '').trim();
     if (!txt) return;
     const link = inviteLinkFor(txt, publicSlot);
-    copyText(link || txt, 'Invite link copied — send it to a friend');
+    copyText(link || txt, 'Invite link copied. Send it to a friend');
   });
 
   let publicSlot = 0;

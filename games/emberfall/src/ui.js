@@ -4,12 +4,12 @@ let bannerTimer = null;
 function toast(msg, ms) {
   const box = $('toasts');
   if (!box) return;
+  box.innerHTML = ''; // one toast at a time: a new message replaces, never stacks into a pile
   const el = document.createElement('div');
   el.className = 'toast';
   el.textContent = msg;
   box.appendChild(el);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 450); }, ms || 2800);
-  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => { if (el.parentNode === box) el.remove(); }, 450); }, ms || 2800);
 }
 function showBanner(text, big) {
   const b = $('banner');
