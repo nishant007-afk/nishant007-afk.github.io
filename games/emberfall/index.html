@@ -544,7 +544,7 @@
   .acard .aicon-box .svgicon{width:25px; height:25px;}
   .acard .ainfo{flex:1; min-width:0;}
   .acard .aname{font-family:'Bungee',cursive; font-size:15px; line-height:1.2; color:#fff; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
-  .acard .alvl{background:transparent; color:var(--gold); font-size:10px; padding:0; letter-spacing:.06em;}
+
   .acard .adesc{font-size:12px; color:var(--muted); line-height:1.5; margin-top:8px; font-weight:700;}
   .acard .aeffect{font-size:12.5px; font-weight:900; color:var(--gold); margin-top:6px;}
   .acard .aeffect .next{color:var(--cyan);}
@@ -5929,9 +5929,8 @@
       return '<div class="acard">' +
         '<div class="aicon-box">' + ICONS[def.icon] + '</div>' +
         '<div class="ainfo">' +
-          '<div class="aname">' + def.name + '<span class="alvl">Lv ' + lvl + '/' + def.max + '</span></div>' +
+          '<div class="aname">' + def.name + '</div>' +
           '<div class="adesc">' + def.desc + '</div>' +
-          '<div class="aeffect">' + (maxed ? 'Fully upgraded' : 'Next: <span class="next">' + def.effect(lvl) + '</span>') + '</div>' +
           pips +
         '</div>' +
         '<button class="' + buttonClass + '" data-buy="' + def.id + '"' + (maxed || !afford ? ' disabled' : '') + ' aria-label="' + (maxed ? def.name + ' is fully upgraded' : 'Buy ' + def.name + ' level ' + (lvl + 1) + ' for ' + fmt(cost) + ' Stardust') + '">' + buttonText + '</button>' +
@@ -5996,8 +5995,30 @@
     meta.stardust -= cfg.cost;
     saveGame();
     activateBoosts([key]); // 60s timer ticks in-run via tickBoosts
-    renderArmory();
+    $('stardustVal').textContent = fmt(meta.stardust);
+    btn.textContent = 'ACTIVE'; btn.disabled = true; btn.classList.add('maxed');
+    const eff = btn.closest('.acard') ? btn.closest('.acard').querySelector('.aeffect') : null;
+    if (eff) eff.textContent = 'Active · 60s left';
+    refreshAffordability();
   });
+  // In-place affordability refresh (no full re-render: keeps flame animations running)
+  function refreshAffordability() {
+    document.querySelectorAll('[data-buy]').forEach(btn => {
+      const def = ARMORY.find(d => d.id === btn.getAttribute('data-buy'));
+      if (!def) return;
+      const maxed = meta[def.id] >= def.max;
+      const cost = armoryCost(def);
+      btn.disabled = maxed || meta.stardust < cost;
+      if (!maxed) btn.textContent = meta.stardust >= cost ? 'BUY · ' + fmt(cost) : 'NEED ' + fmt(cost - meta.stardust) + ' MORE';
+    });
+    document.querySelectorAll('[data-boostbuy]').forEach(btn => {
+      const key = btn.getAttribute('data-boostbuy');
+      const cfg = SHOP_CFG.boosts[key];
+      if (!cfg || boosts[key] > 0) return;
+      btn.disabled = meta.stardust < cfg.cost;
+      btn.textContent = meta.stardust >= cfg.cost ? 'BUY · ' + fmt(cfg.cost) : 'NEED ' + fmt(cfg.cost - meta.stardust) + ' MORE';
+    });
+  }
   $('colorCards').addEventListener('click', e => {
     const btn = e.target.closest('[data-color]');
     if (!btn) return;
@@ -6012,7 +6033,20 @@
     player.flameColorId = c.id;
     saveGame();
     tone(740,.09,'triangle',.07); tone(1180,.14,'triangle',.07,null,.07);
-    renderArmory();
+    // Update swatches in place: no re-render, so flame flicker animations never restart.
+    $('stardustVal').textContent = fmt(meta.stardust);
+    document.querySelectorAll('.color-swatch').forEach(el => {
+      const id = el.getAttribute('data-color');
+      const sel = id === c.id;
+      const unlocked = (meta.flameUnlocks || []).includes(id);
+      el.classList.toggle('sel', sel);
+      el.classList.toggle('locked', !unlocked);
+      const costEl = el.querySelector('.color-cost');
+      const cc = (SHOP_CFG.flameColors || []).find(x => x.id === id);
+      if (costEl) costEl.textContent = sel ? 'EQUIPPED' : unlocked ? 'TAP TO WEAR' : fmt(cc ? cc.cost : 0);
+      el.setAttribute('aria-label', (cc ? cc.name : id) + ' flame color' + (sel ? ', selected' : unlocked ? '' : ', locked'));
+    });
+    refreshAffordability();
   });
   $('armoryCards').addEventListener('click', e => {
     const btn = e.target.closest('[data-buy]');
