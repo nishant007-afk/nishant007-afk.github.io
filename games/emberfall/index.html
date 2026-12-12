@@ -1326,7 +1326,7 @@
 
   const $ = id => document.getElementById(id);
   // Daily seed: same waves/drafts/spawns for everyone each calendar day.
-  const { rand, randi, clamp, dist2, pick, fmtTime, fmt } = window.EMBERFALL_UTILS; // src/utils.js
+  const { nextRand, rand, randi, clamp, dist2, pick, fmtTime, fmt } = window.EMBERFALL_UTILS; // src/utils.js
 
   const ICONS = window.EMBERFALL_ICONS; // src/icons.js
 
@@ -2843,7 +2843,7 @@
       xp -= xpNextVal;
       level++;
       if (level % 5 === 0) rerolls++;
-      xpNextVal = xpForLevel(level);
+      xpNextVal = Math.max(1, xpForLevel(level));
       pendingLevels++;
     }
     if (pendingLevels > 0 && state === 'playing') openDraft();
@@ -3735,6 +3735,7 @@
 
   function updateEnemies(dt) {
     const px = player.x, py = player.y;
+    const aliveP = allPlayers().filter(q => q.alive && !q.downed); // hoisted: allocated once per tick, not per enemy
     for (const e of enemies) {
       if (e.dead) continue;
       if (e.flashT > 0) e.flashT -= dt;
@@ -3744,13 +3745,12 @@
       if (e.burnT > 0) {
         e.burnT -= dt;
         damageEnemy(e, (e.burnDps || 0) * dt, 0, 0);
-        if (!e.dead && Math.random() < 0.35) particles.push({ x: e.x + rand(-e.r, e.r) * 0.6, y: e.y - e.r * 0.4, vx: rand(-8, 8), vy: rand(-46, -18), life: 0.4, maxLife: 0.4, r: rand(1.6, 3), color: '#ff9a3c' });
+        if (!e.dead && Math.random() < 0.35 && particles.length < 520) particles.push({ x: e.x + rand(-e.r, e.r) * 0.6, y: e.y - e.r * 0.4, vx: rand(-8, 8), vy: rand(-46, -18), life: 0.4, maxLife: 0.4, r: rand(1.6, 3), color: '#ff9a3c' });
         if (e.dead) continue;
       }
       if (e.touchCd > 0) e.touchCd -= dt;
       let tp = player, bestD = Infinity;
-      for (const q of allPlayers()) {
-        if (q.downed || !q.alive) continue;
+      for (const q of aliveP) {
         const dd = dist2(q.x, q.y, e.x, e.y);
         if (dd < bestD) { bestD = dd; tp = q; }
       }
@@ -4003,9 +4003,10 @@
       }
       const dx = gtp.x - g.x, dy = gtp.y - g.y;
       const d = Math.hypot(dx, dy);
-      if (d < S.magnetR && d > 1) {
-        // direct homing: velocity points straight at the player, so gems never orbit while moving
-        const sp = 760 - 320 * (d / S.magnetR);
+      if ((d < S.magnetR || g.t > 35) && d > 1) {
+        // Direct homing at the player (never orbits). Gems older than 35s vacuum
+        // in from any distance so the gem list (and snapshot payload) stays bounded.
+        const sp = g.t > 35 ? 900 : 760 - 320 * (d / S.magnetR);
         g.vx = (dx / d) * sp;
         g.vy = (dy / d) * sp;
       } else {
@@ -4054,6 +4055,7 @@
   }
 
   function updateParticles(dt) {
+    if (particles.length > 700) particles.splice(0, particles.length - 500); // hard safety valve for ambient push sites
     for (let i=particles.length-1;i>=0;i--) {
       const p = particles[i];
       p.x += p.vx * dt; p.y += p.vy * dt;
@@ -4138,7 +4140,7 @@
   function tick(dt) {
     if (state === 'playing' || state === 'dying') {
       if (state === 'playing') {
-        if (mapBig) { drawMinimap(); return; } // expanded tactical map freezes the run
+        if (mapBig) return; // expanded tactical map freezes the run (minimap still refreshes in frame())
         elapsed += dt;
         updateFirstRunHints(dt);
         updateBond(dt);
@@ -6610,6 +6612,11 @@
 
   let fpsAcc = 0, fpsCount = 0, fpsLast = performance.now();
   function frame(now) {
+    // Re-register FIRST and contain errors: a throw anywhere in tick/draw must
+    // never kill the loop (that read as a permanent random freeze when a draft
+    // or snapshot edge case threw mid-frame).
+    requestAnimationFrame(frame);
+    try {
     // rolling average FPS for the optional meter (Settings)
     fpsAcc += (now - lastNow) / 1000; fpsCount++;
     if (now - fpsLast >= 500) {
@@ -6649,7 +6656,11 @@
     draw();
     frameCount++;
     if (frameCount % 6 === 0) drawMinimap();
-    requestAnimationFrame(frame);
+    } catch (err) {
+      simAcc = 0;
+      if (window.__errs) window.__errs.push('frame: ' + String(err && err.message || err));
+      try { console.warn('Emberfall frame error (recovered)', err); } catch (e) {}
+    }
   }
   requestAnimationFrame(frame);
 })();
