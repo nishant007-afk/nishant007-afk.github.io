@@ -560,6 +560,21 @@
   .acard.bought{animation:buyPulse .4s ease;}
   @keyframes buyPulse{35%{transform:scale(1.02); border-color:var(--gold);}}
   .armory-total{margin-top:10px; font-size:11.5px; color:var(--muted); font-weight:900; letter-spacing:.1em;}
+  .shop-sec{font-family:'Bungee',cursive; font-size:12px; letter-spacing:.18em; color:var(--gold); text-align:left; margin:22px 0 4px; padding-bottom:7px; border-bottom:1px solid rgba(255,255,255,.1);}
+  .boost-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:10px; width:100%; max-width:680px; margin:4px auto 0; text-align:left;}
+  @media (min-width:621px){ #armoryOverlay .boost-grid{grid-template-columns:repeat(2, minmax(0,1fr));} }
+  .color-grid{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; width:100%; max-width:680px; margin:12px auto 0;}
+  .color-swatch{display:flex; flex-direction:column; align-items:center; gap:5px; background:transparent; border:none; border-bottom:2px solid transparent; padding:12px 4px 9px; cursor:pointer; color:var(--cream); font-family:'Nunito',sans-serif; transition:opacity .15s, border-color .15s;}
+  .color-swatch .color-flame{line-height:0;}
+  .color-swatch .color-flame .svgicon{width:30px; height:30px;}
+  .color-swatch .color-flame svg path:first-of-type{fill:var(--co);}
+  .color-swatch .color-flame svg path:last-of-type{fill:var(--ci);}
+  .color-name{font-family:'Bungee',cursive; font-size:10.5px; letter-spacing:.06em;}
+  .color-cost{font-size:10px; font-weight:900; color:var(--muted); letter-spacing:.08em; font-variant-numeric:tabular-nums;}
+  .color-swatch.sel{border-bottom-color:var(--gold);}
+  .color-swatch.sel .color-cost{color:var(--gold);}
+  .color-swatch.locked{opacity:.6;}
+  .color-swatch:hover{opacity:1;}
   .shop-note{margin:12px auto 0; max-width:620px; font-size:12px; color:var(--muted); font-weight:700; line-height:1.5;}
 
   .foot-note{margin-top:12px; text-align:center; font-size:12px; color:var(--muted); font-weight:700; line-height:1.7;}
@@ -1217,7 +1232,12 @@
         <div class="balance"><span data-icon="gem"></span><span id="stardustVal">0</span></div>
       </div>
       <div class="armory-total" id="armoryTotal" style="display:none"></div>
+      <h3 class="shop-sec">POWERUPS</h3>
+      <div class="boost-grid" id="boostCards"></div>
+      <h3 class="shop-sec">UPGRADES</h3>
       <div class="armory-grid" id="armoryCards"></div>
+      <h3 class="shop-sec">FLAME COLORS</h3>
+      <div class="color-grid" id="colorCards"></div>
       <button class="close-x" id="armoryBack" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button>
     </div>
     </div>
@@ -1358,7 +1378,7 @@
 
   // ================= save / meta =================
   const SAVE_KEY = 'emberfallSaveV1';
-  let meta = { stardust:0, dmgLvl:0, hpLvl:0, speedLvl:0, magnetLvl:0, greedLvl:0, lifetime: { kills: 0, waves: 0, time: 0 } };
+  let meta = { stardust:0, dmgLvl:0, hpLvl:0, speedLvl:0, magnetLvl:0, greedLvl:0, lifetime: { kills: 0, waves: 0, time: 0 }, flameColor:'ember', flameUnlocks:['ember'] };
   let best = { time:0, kills:0, level:1, wave:0 };
   let lbEntries = [], lbName = '', lbSavedId = 0;
   let leaderReturn = 'menu';
@@ -1373,6 +1393,10 @@
       for (const k of ['stardust','dmgLvl','hpLvl','speedLvl','magnetLvl','greedLvl']) { const n = Number(meta[k]); meta[k] = isFinite(n) && n > 0 ? Math.floor(n) : 0; }
       meta.lifetime = { kills: 0, waves: 0, time: 0, ...(meta.lifetime && typeof meta.lifetime === 'object' ? meta.lifetime : {}) };
       for (const k of ['kills','waves','time']) { const n = Number(meta.lifetime[k]); meta.lifetime[k] = isFinite(n) && n > 0 ? Math.floor(n) : 0; }
+      const knownFc = ((window.EMBERFALL_CONFIG.shop && window.EMBERFALL_CONFIG.shop.flameColors) || []).map(c => c.id);
+      meta.flameUnlocks = (Array.isArray(meta.flameUnlocks) ? meta.flameUnlocks.filter(id => knownFc.includes(id)) : []);
+      if (!meta.flameUnlocks.includes('ember')) meta.flameUnlocks.unshift('ember');
+      if (!meta.flameUnlocks.includes(meta.flameColor)) meta.flameColor = 'ember';
       if (raw.best) best = Object.assign(best, raw.best);
       muted = !!raw.muted;
       if (raw.settings) settings = Object.assign(settings, raw.settings);
@@ -1566,6 +1590,7 @@
   const TUNE = window.EMBERFALL_CONFIG.tuning.player;
   const ECON = window.EMBERFALL_CONFIG.tuning.economy;
   const WAVES_CFG = window.EMBERFALL_CONFIG.tuning.waves;
+  const SHOP_CFG = window.EMBERFALL_CONFIG.shop || { boosts: {}, flameColors: [] };
   const WORLD_CFG = window.EMBERFALL_CONFIG.world || { shrineChargeSec: 0.8, shrineCdSec: 40, shrineHeal: 30, shrineShieldSec: 4, shrineXp: 25, mudSlowMul: 0.72, brazier: { litSec: 25, lightR: 150, igniteR: 52, shootR: 34, scorchR: 115, scorchDps: 14 }, braziers: [], kindling: { perDrop: 1, stokeSec: 25, stokeLightBonus: 70, stokeHealMul: 2, shockwaveR: 420 }, biomes: [], heat: { perKill: 4, perElite: 18, decayPerSec: 22, tier1Heat: 40, tier2Heat: 75, tier1Mul: 1.5, tier2Mul: 2.0, burnSec: 3, burnDpsFrac: 0.25, hurtKeepFrac: 0.5 }, worldEvent: { minSec: 60, maxSec: 90, meteorFallSec: 1.1, riftElites: 3 }, ping: { cdSec: 5 }, cover: [] };
   let adsSeen = 0, rewardedReady = false, rewardedShowing = false, rewardedPreloadTimer = null, adsInitialized = false;
   function adsConfigured() { return !!(AD_CONFIG.enabled && AD_CONFIG.client); }
@@ -1944,6 +1969,11 @@
     { outer:'#a78bfa', inner:'#c4b5fd', core:'#ede9fe' },
     { outer:'#f472b6', inner:'#f9a8d4', core:'#fce7f3' }
   ];
+  function flameColorById(id) {
+    const list = SHOP_CFG.flameColors || [];
+    return list.find(c => c.id === id) || list[0] || FLAME_COLORS[0];
+  }
+  function selectedFlameCols() { return flameColorById(meta.flameColor || 'ember'); }
 
   let enemies = [], projectiles = [], gems = [], pickups = [], particles = [], popups = [], rings = [], fireflies = [], indicators = [], enemyBullets = [];
   let nextId = 1;
@@ -2491,6 +2521,7 @@
     player.invulnT = 1; player.dashT = 0; player.dashCdT = 0;
     player.boltT = 0.35; player.novaT = 2.2; player.seekerT = 1.4; player.orbitAngle = 0;
     player.faceDir = 1; player.alive = true; player.ghosts = []; player.animT = 0; player.stepT = 0;
+    player.flameColorId = meta.flameColor || 'ember';
     player.downed = false; player.respawnT = 0;
     cam.x = clamp(player.x - VIEW_W/2, 0, WORLD.w - VIEW_W);
     cam.y = clamp(player.y - VIEW_H/2, 0, WORLD.h - VIEW_H);
@@ -3715,7 +3746,8 @@
         invulnT: p.invulnT > 0 ? q(p.invulnT) : 0,
         downed: !!p.downed, respawnT: p.respawnT || 0,
         kindling: p.kindling || 0, stokeT: p.stokeT > 0 ? q(p.stokeT) : 0,
-        shrineCd: p.shrineCd ? [...p.shrineCd] : null, shrineCharge: p.shrineCharge ? [...p.shrineCharge] : null
+        shrineCd: p.shrineCd ? [...p.shrineCd] : null, shrineCharge: p.shrineCharge ? [...p.shrineCharge] : null,
+        fcols: flameColorById(p.flameColorId || (p === player ? meta.flameColor : 'ember'))
       })),
       enemies: enemies.filter(e => !e.dead).map(e => ({
         id: e.id, type: e.type, x: q(e.x), y: q(e.y), vx: q(e.vx + (e.kbx||0)), vy: q(e.vy + (e.kby||0)),
@@ -3799,7 +3831,7 @@
       }
       r.tx = sp.x; r.ty = sp.y; r.vx = sp.vx || 0; r.vy = sp.vy || 0;
       r.hp = sp.hp; r.maxHp = sp.maxHp || (S && S.maxHp) || 100; r.invulnT = sp.invulnT || 0; r.downed = !!sp.downed; r.respawnT = sp.respawnT || 0;
-      r.kindling = sp.kindling || 0; r.stokeT = sp.stokeT || 0;
+      r.kindling = sp.kindling || 0; r.stokeT = sp.stokeT || 0; r.fcolCols = sp.fcols || null;
       r.faceDir = sp.face || 1; r.netIndex = sp.idx;
       if (sp.name) r.name = sp.name;
     }
@@ -3933,7 +3965,7 @@
       if (ch && ch.open) {
         guestInputT = 0.04;
         const iv = inputVector();
-        try { ch.send({ t:'input', x: Math.round(iv.x*100)/100, y: Math.round(iv.y*100)/100 }); } catch(e) {}
+        try { ch.send({ t:'input', x: Math.round(iv.x*100)/100, y: Math.round(iv.y*100)/100, f: meta.flameColor || 'ember' }); } catch(e) {}
       }
     }
   }
@@ -4515,9 +4547,9 @@
   }
   function drawFlame(x, y, size, tilt, wag, cols) {
     const idx = cols ? FLAME_COLORS.indexOf(cols) : 0;
-    const ci = idx >= 0 ? idx : 0;
-    if (!flameSprites[ci]) flameSprites[ci] = makeFlameSprite(FLAME_COLORS[ci]);
-    const spr = flameSprites[ci];
+    let spr;
+    if (idx >= 0) { if (!flameSprites[idx]) flameSprites[idx] = makeFlameSprite(FLAME_COLORS[idx]); spr = flameSprites[idx]; }
+    else { const key = cols.outer; if (!flameSprites[key]) flameSprites[key] = makeFlameSprite(cols); spr = flameSprites[key]; } // shop flame colors: arbitrary palette objects
     // sprite is 96x128 (~1.33 tall as wide); keep that ratio so flames
     // don't stretch into drops (old flat flame spanned ~1.44 at size)
     const w = size * 1.44, h = w * (128 / 96);
@@ -5382,12 +5414,12 @@
     for (const e of enemies) if (!e.dead && inView(e.x, e.y, 120)) drawEnemyShape(e);
 
     // player ghosts then player
-    for (const g of player.ghosts) drawPlayerShape(g.x, g.y, (g.life/g.maxLife)*0.4, true);
-    if (player.alive && state !== 'over') drawPlayerShape(player.x, player.y, player.downed ? 0.35 : 1, false, FLAME_COLORS[0], true); // your flame is always yellow
+    for (const g of player.ghosts) drawPlayerShape(g.x, g.y, (g.life/g.maxLife)*0.4, true, selectedFlameCols(), true);
+    if (player.alive && state !== 'over') drawPlayerShape(player.x, player.y, player.downed ? 0.35 : 1, false, selectedFlameCols(), true); // your chosen shop flame color
     // partner flames (multiplayer)
     for (const r of remotes) {
       if (!r.alive) continue;
-      const rCols = FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex, 3)];
+      const rCols = r.fcolCols || FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex, 3)]; // partner's chosen shop color wins
       drawPlayerShape(r.x, r.y, r.downed ? 0.35 : 1, false, rCols, false, r); // partners are blue first
       if (R && R.orbit > 0 && !r.downed) {
         const count = 1 + R.orbit + (R.evoSolar ? 2 : 0); // render must match the simulated orbit count (Solar Ring)
@@ -5645,7 +5677,7 @@
         if (sx >= 16 && sx <= VIEW_W - 16 && sy >= 16 && sy <= VIEW_H - 16) continue;
         const ang = Math.atan2(sy - VIEW_H / 2, sx - VIEW_W / 2);
         const ex = clamp(sx, 28, VIEW_W - 28), ey = clamp(sy, 28, VIEW_H - 28);
-        const rCols = FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1];
+        const rCols = r.fcolCols || FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1];
         ctx.save();
         ctx.translate(ex, ey);
         ctx.rotate(ang);
@@ -5707,7 +5739,7 @@
   }
 
   function drawMinimap() {
-    window.EMBERFALL_MINIMAP({ mmctx, minimap, state, mapVisible, mapBig, player, remotes, enemies, gems, pickups, ponds, paths, braziers, lanterns, COVER, SHRINES, eventMark, pings, WORLD, WX, WY, cam, VIEW_W, VIEW_H, FLAME_COLORS, dist2, clamp }); // src/minimap.js
+    window.EMBERFALL_MINIMAP({ mmctx, minimap, state, mapVisible, mapBig, player, remotes, enemies, gems, pickups, ponds, paths, braziers, lanterns, COVER, SHRINES, eventMark, pings, WORLD, WX, WY, cam, VIEW_W, VIEW_H, FLAME_COLORS, dist2, clamp, localCol: selectedFlameCols().inner }); // src/minimap.js
   }
 
   function renderBuildBar() {
@@ -5835,7 +5867,7 @@
     hudCache._partySig = sig;
     box.innerHTML = '';
     activeRemotes.forEach(r => {
-      const rCols = FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1];
+      const rCols = r.fcolCols || FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1];
       const mhp = Math.max(1, r.maxHp || (S && S.maxHp) || 100);
       const pct = r.downed ? 0 : Math.round(clamp((r.hp || 0) / mhp, 0, 1) * 100);
       const card = document.createElement('div');
@@ -5902,7 +5934,69 @@
         '<button class="' + buttonClass + '" data-buy="' + def.id + '"' + (maxed || !afford ? ' disabled' : '') + ' aria-label="' + (maxed ? def.name + ' is fully upgraded' : 'Buy ' + def.name + ' level ' + (lvl + 1) + ' for ' + fmt(cost) + ' Stardust') + '">' + buttonText + '</button>' +
         '</div>';
     }).join('');
+    renderBoostCards();
+    renderColorCards();
   }
+  function renderBoostCards() {
+    const box = $('boostCards');
+    if (!box) return;
+    box.innerHTML = Object.entries(BOOST_DEFS).map(([key, def]) => {
+      const cfg = SHOP_CFG.boosts[key] || { cost: 0, desc: '' };
+      const active = boosts[key] > 0;
+      const afford = meta.stardust >= cfg.cost;
+      return '<div class="acard boost-card">' +
+        '<div class="aicon-box">' + ICONS[def.icon] + '</div>' +
+        '<div class="ainfo">' +
+          '<div class="aname">' + def.name + '</div>' +
+          '<div class="adesc">' + cfg.desc + '</div>' +
+          '<div class="aeffect">' + (active ? ('Active · ' + Math.ceil(boosts[key]) + 's left') : 'Instant on buy · lasts 60s in-run') + '</div>' +
+        '</div>' +
+        '<button class="buy-btn' + (active ? ' maxed' : '') + '" data-boostbuy="' + key + '"' + (active || !afford ? ' disabled' : '') + ' aria-label="Buy ' + def.name + ' powerup for ' + fmt(cfg.cost) + ' Stardust">' + (active ? 'ACTIVE' : afford ? 'BUY · ' + fmt(cfg.cost) : 'NEED ' + fmt(cfg.cost - meta.stardust) + ' MORE') + '</button>' +
+        '</div>';
+    }).join('');
+  }
+  function renderColorCards() {
+    const box = $('colorCards');
+    if (!box) return;
+    box.innerHTML = (SHOP_CFG.flameColors || []).map(c => {
+      const unlocked = (meta.flameUnlocks || []).includes(c.id);
+      const selected = meta.flameColor === c.id;
+      const afford = meta.stardust >= c.cost;
+      return '<button class="color-swatch' + (selected ? ' sel' : '') + (unlocked ? '' : ' locked') + '" data-color="' + c.id + '" aria-label="' + c.name + ' flame color' + (selected ? ', selected' : unlocked ? '' : ', locked, costs ' + fmt(c.cost) + ' Stardust') + '">' +
+        '<span class="color-flame" style="--co:' + c.outer + ';--ci:' + c.inner + '">' + ICONS.flame + '</span>' +
+        '<span class="color-name">' + c.name.toUpperCase() + '</span>' +
+        '<span class="color-cost">' + (selected ? 'EQUIPPED' : unlocked ? 'TAP TO WEAR' : fmt(c.cost)) + '</span>' +
+        '</button>';
+    }).join('');
+  }
+  $('boostCards').addEventListener('click', e => {
+    const btn = e.target.closest('[data-boostbuy]');
+    if (!btn) return;
+    const key = btn.getAttribute('data-boostbuy');
+    const cfg = SHOP_CFG.boosts[key];
+    if (!cfg || boosts[key] > 0) return;
+    if (meta.stardust < cfg.cost) { tone(180,.15,'square',.05,120); return; }
+    meta.stardust -= cfg.cost;
+    saveGame();
+    activateBoosts([key]); // 60s timer ticks in-run via tickBoosts
+    renderArmory();
+  });
+  $('colorCards').addEventListener('click', e => {
+    const btn = e.target.closest('[data-color]');
+    if (!btn) return;
+    const c = (SHOP_CFG.flameColors || []).find(x => x.id === btn.getAttribute('data-color'));
+    if (!c) return;
+    if (!(meta.flameUnlocks || []).includes(c.id)) {
+      if (meta.stardust < c.cost) { tone(180,.15,'square',.05,120); return; }
+      meta.stardust -= c.cost;
+      meta.flameUnlocks.push(c.id);
+    }
+    meta.flameColor = c.id;
+    player.flameColorId = c.id;
+    saveGame();
+    tone(740,.09,'triangle',.07); tone(1180,.14,'triangle',.07,null,.07);
+    renderArmory();
+  });
   $('armoryCards').addEventListener('click', e => {
     const btn = e.target.closest('[data-buy]');
     if (!btn) return;
@@ -6139,7 +6233,7 @@
       x: player.x + 36, y: player.y + 6, vx: 0, vy: 0, r: 16, hp: S.maxHp,
       faceDir: 1, moveAngle: 0, invulnT: 1, dashT: 0, dashCdT: 0, dashDX: 1, dashDY: 0,
       boltT: 0.4, novaT: 2, seekerT: 1.5, orbitAngle: 0, animT: 0, stepT: 0,
-      downed: false, respawnT: 0, alive: true, ghosts: [], input: { x: 0, y: 0 }, wantDash: false
+      downed: false, respawnT: 0, alive: true, ghosts: [], input: { x: 0, y: 0 }, wantDash: false, flameColorId: 'ember'
     };
     remotes.push(p);
     return p;
@@ -6186,6 +6280,7 @@
       const idx = nextPlayerIdx++; // never reused, even after a leave (no color/index collisions)
       entry.netId = 'p' + (++netCounter);
       entry.remote = createRemotePlayer(entry.netId, idx, msg.name);
+      entry.remote.flameColorId = msg.flameColorId || 'ember';
       try { entry.conn.send({ t:'welcome', playerId: entry.netId, index: idx, playing: state === 'playing' || state === 'draft', level, draft: state === 'draft' ? { choices: draftChoices.map(c => c.id), R, rerolls, pending: pendingLevels } : null }); } catch(e) {}
       showBanner(entry.remote.name.toUpperCase() + ' JOINED!', true);
       toast(entry.remote.name + ' joined your run');
@@ -6202,6 +6297,7 @@
       const il = Math.hypot(ix, iy);
       if (il > 1) { ix /= il; iy /= il; } // clamp forged vectors (honest clients send <=1)
       p.input.x = ix; p.input.y = iy; p.inputAt = elapsed;
+      if (msg.f) p.flameColorId = msg.f;
     }
     else if (msg.t === 'dash') { p.wantDash = true; }
     else if (msg.t === 'collect') {
@@ -6485,7 +6581,7 @@
       netConn = guestPeer.connect('emberfall-' + code.toLowerCase(), { reliable: true });
       netConn.on('open', () => {
         setMpStatus('Connected. Waiting for the host to sync the world...');
-        netConn.send({ t:'hello', name: playerName || 'Flame' });
+        netConn.send({ t:'hello', name: playerName || 'Flame', flameColorId: meta.flameColor || 'ember' });
       });
       netConn.on('data', handleGuestData);
       netConn.on('close', guestLost);
@@ -6630,7 +6726,7 @@
           });
           conn.on('close', () => { if (!settled) fail(); else if (conn === winConn) guestLost(); }); // loser-slot closes must NOT kill the winning session
           conn.on('error', () => { if (!settled) fail(); });
-          conn.send({ t:'hello', name: playerName || 'Flame' });
+          conn.send({ t:'hello', name: playerName || 'Flame', flameColorId: meta.flameColor || 'ember' });
         });
         conn.on('error', () => { if (!settled) fail(); });
       };

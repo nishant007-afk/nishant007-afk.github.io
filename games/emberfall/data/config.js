@@ -98,6 +98,22 @@ window.EMBERFALL_CONFIG = {
       { x: 1680, y: 1000, rx: 250, ry: 180, col: 'rgba(168,85,247,0.12)' }   // SE Crystal Hollow (XP)
     ]
   },
+  shop: {
+    // Timed powerups bought with Stardust in the Shop (60s each).
+    boosts: {
+      inferno: { cost: 120, desc: '+50% damage for 60s' },
+      rapid: { cost: 120, desc: '+40% fire rate for 60s' },
+      magnet: { cost: 100, desc: '2.5x starlight pickup radius for 60s' }
+    },
+    // Cosmetic flame colors: ember is owned by everyone, the rest are unlocks.
+    flameColors: [
+      { id: 'ember', name: 'Ember', cost: 0, outer: '#ff8a2a', inner: '#ffc53d', core: '#fff3c4' },
+      { id: 'frost', name: 'Frost', cost: 250, outer: '#2dd4ff', inner: '#67e8f9', core: '#ecfeff' },
+      { id: 'violet', name: 'Violet', cost: 450, outer: '#a78bfa', inner: '#c4b5fd', core: '#ede9fe' },
+      { id: 'rose', name: 'Rose', cost: 700, outer: '#f472b6', inner: '#f9a8d4', core: '#fce7f3' },
+      { id: 'verdant', name: 'Verdant', cost: 1000, outer: '#4ade80', inner: '#86efac', core: '#f0fdf4' }
+    ]
+  },
   multiplayer: {
     // '' = PeerJS public broker. After deploying ../signal-worker/, set this to
     // its hostname (e.g. 'emberfall-signal.<account>.workers.dev') to use your

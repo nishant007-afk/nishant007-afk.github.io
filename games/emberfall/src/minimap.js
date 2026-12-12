@@ -1,7 +1,7 @@
 // Emberfall tactical minimap renderer (extracted from index.html).
 // Pure-ish: all game state arrives via the context object C.
 window.EMBERFALL_MINIMAP = function (C) {
-  const { mmctx, minimap, state, mapVisible, mapBig, player, remotes, enemies, gems, pickups, ponds, paths, braziers, lanterns, COVER, SHRINES, eventMark, pings, WORLD, WX, WY, cam, VIEW_W, VIEW_H, FLAME_COLORS, dist2, clamp } = C;
+  const { mmctx, minimap, state, mapVisible, mapBig, player, remotes, enemies, gems, pickups, ponds, paths, braziers, lanterns, COVER, SHRINES, eventMark, pings, WORLD, WX, WY, cam, VIEW_W, VIEW_H, FLAME_COLORS, dist2, clamp, localCol } = C;
   if (state !== 'playing' && state !== 'draft' && state !== 'paused') return;
   if (!mapVisible || !minimap.offsetParent) return;
   const mw = minimap.width / 2, mh = minimap.height / 2;
@@ -142,7 +142,7 @@ window.EMBERFALL_MINIMAP = function (C) {
       mmctx.lineWidth = 1.4;
       mmctx.beginPath(); mmctx.arc(rxm, rym, 5.2 + Math.sin(performance.now()/160)*1.1, 0, Math.PI*2); mmctx.stroke();
     }
-    mmctx.fillStyle = (FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1]).inner;
+    mmctx.fillStyle = (r.fcolCols && r.fcolCols.inner) || (FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1]).inner;
     mmctx.beginPath(); mmctx.arc(rxm, rym, 3.2, 0, Math.PI*2); mmctx.fill();
     mmctx.strokeStyle = '#0a0f0c';
     mmctx.lineWidth = 1.2;
@@ -160,7 +160,7 @@ window.EMBERFALL_MINIMAP = function (C) {
   mmctx.moveTo(pxm, pym);
   mmctx.arc(pxm, pym, 14, fa - 0.55, fa + 0.55);
   mmctx.closePath(); mmctx.fill();
-  mmctx.fillStyle = '#ffb020';
+  mmctx.fillStyle = localCol || '#ffb020';
   mmctx.beginPath(); mmctx.arc(pxm, pym, 3.2, 0, Math.PI*2); mmctx.fill();
   mmctx.strokeStyle = '#0a0f0c';
   mmctx.lineWidth = 1.2;
