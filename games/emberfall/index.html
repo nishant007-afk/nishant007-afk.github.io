@@ -1516,6 +1516,10 @@
   let guestRunStarted = false; // true only after the host actually starts a run for us
   let guestRetried = false; // one auto-reconnect attempt per drop
   let joinTimer = null; // join watchdog: starts at JOIN tap, covers hung signaling sockets too
+  let wakeLock = null;
+  async function holdWakeLock() { try { if ('wakeLock' in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  function releaseWakeLock() { try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'playing') holdWakeLock(); });
   let joinSawSignaling = false; // true once this attempt reached the host's broker (retry must stay on it)
   let lastJoinAt = 0;
   let roomCode = '', roomLabel = '';
@@ -2090,9 +2094,11 @@
     }
     keys.clear(); joy.active = false;
     resetRun();
+    if (netRole === 'guest') { player.x = Math.min(WORLD.w - 40, player.x + 36); player.y += 6; } // spawn beside the host, not inside their flame
     state = 'playing';
     hideOverlays();
     setHudVisible(true);
+    holdWakeLock();
     updateHud(true);
     if (netRole === 'host') broadcastNet({ t:'runStart' });
     updateRoomUI();
@@ -2101,6 +2107,7 @@
   function goMenu() {
     if (netRole === 'host') broadcastNet({ t:'hostMenu' });
     if (netRole === 'guest') guestRunStarted = false;
+    releaseWakeLock();
     state = 'menu';
     enemies = []; projectiles = []; gems = []; pickups = []; popups = []; rings = []; enemyBullets = []; bossRef = null;
     player.alive = true; player.hp = S ? S.maxHp : 100;
@@ -2131,6 +2138,7 @@
     } else if (state === 'paused' && force !== true) {
       state = 'playing';
       hideOverlays();
+      holdWakeLock();
       ensureAudio();
       if (pendingLevels > 0) openDraft(); // never show draft choices over the pause menu
     }
@@ -2139,6 +2147,7 @@
   let revivedOnce = false, pendingScore = null;
   function gameOver() {
     state = 'over';
+    releaseWakeLock();
     timeScale = 1;
     const minutes = elapsed / 60;
     const earned = Math.floor((kills * ECON.stardustPerKill + minutes * ECON.stardustPerMinute + level * ECON.stardustPerLevel + runStardust) * (1 + meta.greedLvl * ECON.greedPerLevel));
@@ -3138,7 +3147,7 @@
     }
     for (const r of remotes) {
       const mx = (r.tx || r.x) - r.x, my = (r.ty || r.y) - r.y;
-      const k = Math.min(1, dt*10);
+      const k = 1 - Math.exp(-14 * dt); // frame-rate independent smoothing (less jitter on phones)
       r.x += mx * k; r.y += my * k;
       if (Math.abs(mx) > 0.3) r.faceDir = mx > 0 ? 1 : -1;
       r.animT += dt * 3;
@@ -4203,11 +4212,11 @@
 
     // player ghosts then player
     for (const g of player.ghosts) drawPlayerShape(g.x, g.y, (g.life/g.maxLife)*0.4, true);
-    if (player.alive && state !== 'over') drawPlayerShape(player.x, player.y, player.downed ? 0.35 : 1, false, FLAME_COLORS[player.netIndex || 0], true);
+    if (player.alive && state !== 'over') drawPlayerShape(player.x, player.y, player.downed ? 0.35 : 1, false, FLAME_COLORS[0], true); // your flame is always yellow
     // partner flames (multiplayer)
     for (const r of remotes) {
       if (!r.alive) continue;
-      drawPlayerShape(r.x, r.y, r.downed ? 0.35 : 1, false, FLAME_COLORS[r.netIndex || 1]);
+      drawPlayerShape(r.x, r.y, r.downed ? 0.35 : 1, false, FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex, 3)]); // partners are blue first
       ctx.save();
       ctx.font = '800 12px Nunito, sans-serif';
       ctx.textAlign = 'center';
@@ -4468,7 +4477,7 @@
     }
     // partners
     for (const r of remotes) {
-      mmctx.fillStyle = (FLAME_COLORS[r.netIndex || 1] || FLAME_COLORS[1]).inner;
+      mmctx.fillStyle = (FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1]).inner;
       mmctx.beginPath(); mmctx.arc(r.x*sx, r.y*sy, 3, 0, Math.PI*2); mmctx.fill();
       mmctx.strokeStyle = '#0a0f0c';
       mmctx.lineWidth = 1.2;
@@ -4752,7 +4761,7 @@
   function createRemotePlayer(netId, index, name) {
     const p = {
       netId, netIndex: index, isRemote: true, name: name || ('Flame ' + (index + 1)),
-      x: player.x, y: player.y, vx: 0, vy: 0, r: 16, hp: S.maxHp,
+      x: player.x + 36, y: player.y + 6, vx: 0, vy: 0, r: 16, hp: S.maxHp,
       faceDir: 1, moveAngle: 0, invulnT: 1, dashT: 0, dashCdT: 0, dashDX: 1, dashDY: 0,
       boltT: 0.4, novaT: 2, seekerT: 1.5, orbitAngle: 0, animT: 0, stepT: 0,
       downed: false, respawnT: 0, alive: true, ghosts: [], input: { x: 0, y: 0 }, wantDash: false
@@ -4785,9 +4794,10 @@
       entry.netId = 'p' + (++netCounter);
       entry.remote = createRemotePlayer(entry.netId, idx, msg.name);
       try { entry.conn.send({ t:'welcome', playerId: entry.netId, index: idx, playing: state === 'playing' || state === 'draft' }); } catch(e) {}
-      showBanner(entry.remote.name.toUpperCase() + ' JOINED!');
+      showBanner(entry.remote.name.toUpperCase() + ' JOINED!', true);
       toast(entry.remote.name + ' joined your run');
-      tone(660, .12, 'triangle', .06, 990);
+      tone(660, .12, 'triangle', .07, 990);
+      tone(880, .2, 'triangle', .06, 1320, .09);
       updatePlayersPill();
       setMpStatus('Partner connected as ' + entry.remote.name + '. They spawn in at your side.');
       return;
