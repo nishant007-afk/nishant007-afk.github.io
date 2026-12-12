@@ -404,7 +404,7 @@
     animation:logoGlow 3.4s ease-in-out infinite alternate;
   }
   @keyframes logoGlow{from{text-shadow:0 4px 0 rgba(0,0,0,.45), 0 0 14px rgba(255,154,60,.28);}to{text-shadow:0 4px 0 rgba(0,0,0,.45), 0 0 30px rgba(255,154,60,.5);}}
-  @media (prefers-reduced-motion: reduce){ h1.logo, #rotateOverlay .rot-ico, .draft-card, .banner.clear{animation:none !important;} }
+  @media (prefers-reduced-motion: reduce){ h1.logo, #rotateOverlay .rot-ico, .draft-card, .banner.clear{animation:none !important;} .switch .slider, .switch .slider::before, .seg-btn{transition:none !important;} }
   h1.logo span{color:var(--ember);}
   h2{font-family:'Bungee',cursive; font-size:clamp(26px,6vw,44px); color:#fff; letter-spacing:.03em; text-shadow:0 4px 0 rgba(0,0,0,.4);}
   .sub{color:#cfe0d2; max-width:540px; margin:13px auto 0; font-size:15px; line-height:1.6; font-weight:600;}
@@ -439,19 +439,22 @@
   .switch input{opacity:0; width:0; height:0; position:absolute;}
   .switch .slider{
     position:absolute; inset:0; background:#2b3d31; border:2px solid rgba(255,255,255,.16);
-    border-radius:999px; cursor:pointer; transition:.15s;
+    border-radius:999px; cursor:pointer; transition:background .25s ease, border-color .25s ease;
   }
   .switch .slider::before{
     content:""; position:absolute; width:22px; height:22px; border-radius:50%;
-    background:#9db3a4; top:2px; left:2px; transition:.15s;
+    background:#9db3a4; top:2px; left:2px; transition:transform .28s cubic-bezier(.34,1.56,.64,1), background .25s ease;
   }
   .switch input:checked + .slider{background:var(--ember);}
   .switch input:checked + .slider::before{transform:translateX(24px); background:#fff;}
+  .switch input:focus-visible + .slider{outline:2px solid #fff; outline-offset:2px;}
   .set-seg{display:flex; gap:7px; flex:0 0 auto;}
   .seg-btn{
     font-family:'Bungee',cursive; font-size:11px; padding:8px 15px; border-radius:999px;
     border:2px solid rgba(255,255,255,.16); background:transparent; color:var(--muted); cursor:pointer;
+    transition:background .2s ease, color .2s ease, border-color .2s ease, transform .12s ease;
   }
+  .seg-btn:active{transform:scale(.94);}
   .seg-btn.on{background:var(--ember); color:#2a1400; border-color:var(--ember);}
   #settingsOverlay .settings-panel{background:transparent; border:none; padding:6px 4px; margin-top:10px;}
   #settingsOverlay .screen-panel{max-width:460px;}
