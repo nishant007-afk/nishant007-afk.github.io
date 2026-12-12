@@ -7,6 +7,7 @@ const KEY_ACTIONS = [
   { action: 'draft2', keys: ['2'] },
   { action: 'draft3', keys: ['3'] },
   { action: 'reroll', keys: ['r'] },
+  { action: 'toggleMap', keys: ['tab'] },
   { action: 'fullscreen', keys: ['f'] },
   { action: 'mute', keys: ['m'] },
   { action: 'ping', keys: ['g'] },
