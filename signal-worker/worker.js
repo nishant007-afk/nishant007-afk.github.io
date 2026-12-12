@@ -59,6 +59,30 @@ export class SignalHub {
     const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const env = this.env || {};
+    // Preferred: Xirsys dynamic credentials (free tier), fetched server-side so
+    // the channel secret never ships to browsers.
+    if (env.XIRSYS_IDENT && env.XIRSYS_SECRET && env.XIRSYS_CHANNEL) {
+      try {
+        const now = Date.now();
+        const cached = await this.ctx.storage.get('turnCreds');
+        if (cached && cached.expires > now + 60000) return json({ iceServers: cached.iceServers });
+        const auth = btoa(env.XIRSYS_IDENT + ':' + env.XIRSYS_SECRET);
+        const r = await fetch(`https://global.xirsys.net/_turn/${encodeURIComponent(env.XIRSYS_CHANNEL)}?webrtc=1`, {
+          method: 'PUT',
+          headers: { Authorization: 'Basic ' + auth, 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        const data = await r.json();
+        const servers = (data && data.v && data.v.iceServers) || (data && data.o && data.o.iceServers) || null;
+        if (servers && servers.length) {
+          await this.ctx.storage.put('turnCreds', { iceServers: servers, expires: now + 6 * 3600 * 1000 });
+          return json({ iceServers: servers });
+        }
+        return json({ iceServers: [] });
+      } catch (e) {
+        return json({ iceServers: [] });
+      }
+    }
     if (!env.CF_ACCOUNT_ID || !env.TURN_KEY_ID || !env.TURN_API_TOKEN) return json({ iceServers: [] });
     try {
       const now = Date.now();
