@@ -218,9 +218,9 @@
   @keyframes bannerPop{0%{transform:translate(-50%,-50%) scale(.6);}60%{transform:translate(-50%,-50%) scale(1.12);}100%{transform:translate(-50%,-50%) scale(1);}}
   #toasts{position:fixed; left:50%; bottom:104px; transform:translateX(-50%); z-index:999; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; width:max-content; max-width:92vw;}
   .toast{
-    background:#16241b; color:#f5eedd; border:2px solid rgba(255,180,90,.35); font-weight:800; font-size:13.5px;
-    padding:10px 19px; border-radius:999px; box-shadow:0 8px 22px rgba(0,0,0,.4);
-    animation:toastIn .3s ease; text-align:center; max-width:92vw;
+    background:rgba(13,22,16,.92); color:#f5eedd; border:1px solid rgba(255,180,90,.22); font-weight:800; font-size:13px; line-height:1.45;
+    padding:9px 16px; border-radius:999px; box-shadow:0 8px 22px rgba(0,0,0,.4);
+    animation:toastIn .3s ease; text-align:center; max-width:min(92vw, 480px);
   }
   .toast.out{opacity:0; transition:opacity .4s;}
   @keyframes toastIn{from{transform:translateY(16px) scale(.9); opacity:0;}to{transform:none; opacity:1;}}
@@ -6301,7 +6301,7 @@
     roomLabel = roomCode;
     setMpStatus('Room open. Copy the invite link below (or click the code), share it, then hit PLAY. Friends can drop in mid-run too.');
     updateRoomUI();
-    toast('Room ' + roomCode + ' open — share the code, then START RUN');
+    // (no toast: the hub already shows the big code + instructions - a full-width pill on top was just noise)
     renderMpPlayers(); // lobby stays open: code, copy link, players, START RUN button
   }
 
