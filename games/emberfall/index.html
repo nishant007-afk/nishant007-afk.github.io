@@ -479,23 +479,24 @@
   /* draft cards: icon + description row on top, name/delta centered, star row at the bottom (layout after Zombie Rush perks; Emberfall styling) */
   #draftOverlay{background:rgba(6,11,8,.78);}
   .draft-head{display:inline-flex; align-items:center; gap:8px; background:rgba(255,154,60,.14); border:2px solid rgba(255,154,60,.5); color:var(--gold); font-family:'Bungee',cursive; font-size:clamp(14px,2vw,17px); letter-spacing:.06em; padding:7px 20px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.35);}
-  .draft-cards{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:16px; max-width:840px;}
+  .draft-cards{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:16px; width:min(760px,94vw);}
   .draft-card{
     position:relative;
-    width:216px; max-width:90vw; min-height:264px; background:#16241b; border:2px solid var(--line); border-radius:16px;
-    padding:16px 16px 14px; cursor:pointer; color:var(--cream); text-align:left; font-family:inherit;
+    flex:1 1 0; min-width:0; max-width:240px; aspect-ratio:5/6;
+    background:#16241b; border:2px solid var(--line); border-radius:16px;
+    padding:2.2% 2.2% 1.8%; cursor:pointer; color:var(--cream); text-align:left; font-family:inherit;
     display:flex; flex-direction:column;
     transition:transform .13s, border-color .13s; box-shadow:0 8px 0 rgba(0,0,0,.4);
   }
   .draft-card:hover{transform:translateY(-4px); border-color:var(--ember);}
-  .draft-card .dtop{display:flex; gap:10px; align-items:flex-start;}
-  .draft-card .dicon{width:52px; height:52px; flex:0 0 auto; background:rgba(255,154,60,.12); border:2px solid rgba(255,154,60,.35); border-radius:14px; display:flex; align-items:center; justify-content:center;}
-  .draft-card .dicon .svgicon{width:34px; height:34px;}
-  .draft-card .ddesc{flex:1; font-size:12.5px; color:#b9cfbd; line-height:1.5; font-weight:600; padding-top:3px;}
-  .draft-card .ddelta{margin-top:auto; padding-top:20px; text-align:center; font-family:'Bungee',cursive; font-size:12px; color:var(--gold); letter-spacing:.02em; white-space:nowrap;}
+  .draft-card .dtop{display:flex; gap:5%; align-items:flex-start;}
+  .draft-card .dicon{width:23%; aspect-ratio:1; flex:0 0 auto; background:rgba(255,154,60,.12); border:2px solid rgba(255,154,60,.35); border-radius:26%; display:flex; align-items:center; justify-content:center;}
+  .draft-card .dicon .svgicon{width:65%; height:65%;}
+  .draft-card .ddesc{flex:1; font-size:clamp(10.5px, 1.75vw, 13.5px); color:#b9cfbd; line-height:1.45; font-weight:600; padding-top:2px;}
+  .draft-card .ddelta{margin-top:auto; padding-top:9%; text-align:center; font-family:'Bungee',cursive; font-size:clamp(10px, 1.7vw, 13px); color:var(--gold); letter-spacing:.02em; white-space:nowrap;}
   .draft-card .ddelta .dnm{color:#fff;}
   .draft-card .ddelta b{color:#7dd87d;}
-  .draft-card .dstars{display:flex; justify-content:center; gap:2px; margin-top:10px; font-size:17px; line-height:1; color:rgba(255,255,255,.22);}
+  .draft-card .dstars{display:flex; justify-content:center; gap:1%; margin-top:5%; font-size:clamp(13px, 2.2vw, 18px); line-height:1; color:rgba(255,255,255,.22);}
   .draft-card .dstars .st.on{color:var(--gold); text-shadow:0 0 8px rgba(255,209,102,.6);}
   .draft-card .dstars .st.next{color:rgba(255,209,102,.8);}
   .draft-card:focus-visible{outline:2px solid #fff; outline-offset:2px;}
@@ -591,9 +592,8 @@
     .overlay{padding:10px;}
     .screen-panel{padding:14px 14px 12px;}
     #armoryOverlay .screen-panel, #settingsOverlay .screen-panel{padding:14px 14px 12px;}
-    .draft-card{min-height:0; width:min(300px,92vw);}
-    .draft-card .dicon{width:46px; height:46px;}
-    .draft-card .ddelta{font-size:11px;}
+    .draft-cards{flex-direction:column; align-items:center; flex-wrap:nowrap;}
+    .draft-card{aspect-ratio:auto; width:min(300px,92vw); flex:0 0 auto;}
   }
   @media (max-height:820px){
     .screen-panel{padding:16px 22px 13px;}
@@ -619,10 +619,6 @@
     #armoryOverlay .screen-panel{padding:16px 22px 12px;}
     #settingsOverlay .screen-panel{padding:16px 22px 12px;}
     .draft-cards{margin-top:12px; gap:10px;}
-    .draft-card{padding:13px 14px 12px; width:200px;}
-    .draft-card .dicon{width:52px; height:52px; margin-bottom:6px;}
-    .draft-card .dicon .svgicon{width:33px; height:33px;}
-    .draft-card .ddesc{font-size:12px;}
   }
   @media (max-height:700px){
     .overlay.scroll{padding-top:12px;}
@@ -767,13 +763,8 @@
     .screen-panel{padding:12px 16px 10px;} #menuOverlay .menu-card{padding:12px 16px 10px;}
     #menuOverlay .main-menu{margin-top:8px; gap:16px;}
     .draft-cards{flex-wrap:nowrap; gap:8px; width:min(640px,96vw); margin-top:10px;}
-    .draft-card{min-height:0; padding:10px 10px 9px; flex:1 1 0; min-width:0; width:auto;}
-    .draft-card .dtop{gap:7px;}
-    .draft-card .dicon{width:38px; height:38px; border-radius:10px;}
-    .draft-card .dicon .svgicon{width:24px; height:24px;}
-    .draft-card .ddesc{font-size:11px; line-height:1.35;}
-    .draft-card .ddelta{font-size:10.5px; padding-top:10px; white-space:normal;}
-    .draft-card .dstars{font-size:14px; margin-top:6px;}
+    .draft-card{aspect-ratio:auto; flex:1 1 0; min-width:0; width:auto; padding:2% 2% 1.8%;}
+    .draft-card .ddelta{white-space:normal;}
     .draft-actions .big-btn{padding:10px 24px; font-size:13px;}
     .draft-actions{margin-top:10px; flex-direction:row; justify-content:center; flex-wrap:wrap;}
     .draft-head{padding:5px 18px; font-size:13px;}
@@ -1564,7 +1555,7 @@
   let joinSawSignaling = false; // true once this attempt reached the host's broker (retry must stay on it)
   let lastJoinAt = 0;
   let roomCode = '', roomLabel = '';
-  let snapT = 0, guestInputT = 0, netCounter = 0;
+  let snapT = 0, guestInputT = 0, netCounter = 0, nextPlayerIdx = 1;
   // Signaling is pre-connected at page load so HOST/JOIN never wait on the broker
   // round trip; extra STUN + the built-in TURN pair keep ICE fast from anywhere.
   const PEER_CONFIG = { config: { iceServers: [
@@ -5260,10 +5251,10 @@
     if (!msg || !msg.t) return;
     if (msg.t === 'hello') {
       if (entry.remote) return;
-      const idx = remotes.length + 1;
+      const idx = nextPlayerIdx++; // never reused, even after a leave (no color/index collisions)
       entry.netId = 'p' + (++netCounter);
       entry.remote = createRemotePlayer(entry.netId, idx, msg.name);
-      try { entry.conn.send({ t:'welcome', playerId: entry.netId, index: idx, playing: state === 'playing' || state === 'draft', world: { w: WORLD.w, h: WORLD.h } }); } catch(e) {}
+      try { entry.conn.send({ t:'welcome', playerId: entry.netId, index: idx, playing: state === 'playing' || state === 'draft', level, world: { w: WORLD.w, h: WORLD.h }, draft: state === 'draft' ? { choices: draftChoices.map(c => c.id), R, rerolls, pending: pendingLevels } : null }); } catch(e) {}
       showBanner(entry.remote.name.toUpperCase() + ' JOINED!', true);
       toast(entry.remote.name + ' joined your run');
       tone(660, .12, 'triangle', .07, 990);
@@ -5332,6 +5323,19 @@
       } else {
         guestRunStarted = true;
         startGame();
+        if (msg.draft) {
+          // Joined mid-draft: rebuild the draft UI from the host's state
+          // instead of playing solo locally while everyone else drafts.
+          level = msg.level || level;
+          R = msg.draft.R || R;
+          rerolls = msg.draft.rerolls ?? rerolls;
+          pendingLevels = msg.draft.pending || 1;
+          draftChoices = (msg.draft.choices || []).map(id => DRAFT_ITEMS.find(i => i.id === id) || FALLBACK_DEFS[id]).filter(Boolean);
+          draftTakeAll = false; draftTaken = new Set();
+          state = 'draft';
+          renderDraftCards();
+          showOverlay('draftOverlay');
+        }
         updateRoomUI();
         toast('Connected! You are player ' + (myIndex + 1) + '. Good luck in there.');
       }
