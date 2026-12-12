@@ -127,11 +127,19 @@
   }
   .room-pill{display:flex; align-items:center; gap:7px; background:rgba(8,14,10,.72); border:2px solid rgba(255,209,102,.35); border-radius:999px; padding:6px 13px; font-family:'Bungee',cursive; font-size:12px; letter-spacing:.14em; color:var(--gold);  cursor:pointer;}
   .room-pill:hover{border-color:var(--gold);}
-  .lb-row{display:flex; align-items:center; gap:10px; padding:8px 12px; border:1.5px solid rgba(255,255,255,.10); border-radius:12px; background:rgba(255,255,255,.04); margin-bottom:7px; text-align:left;}
-  .lb-row.mine{border-color:rgba(255,209,102,.55); background:rgba(255,209,102,.08);}
-  .lb-rank{font-family:'Bungee',cursive; font-size:13px; color:var(--gold); min-width:30px;}
-  .lb-name{flex:1; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .lb-score{font-family:'Bungee',cursive; font-size:12px; color:var(--cream);}
+  .lb-table{width:100%; border-collapse:separate; border-spacing:0; border:1.5px solid rgba(255,255,255,.12); border-radius:14px; overflow:hidden; background:rgba(10,18,13,.55); text-align:left;}
+  .lb-table th{font-family:'Bungee',cursive; font-size:9px; letter-spacing:.16em; color:var(--gold); font-weight:400; padding:9px 12px 7px; border-bottom:1.5px solid rgba(255,209,102,.25); background:rgba(255,209,102,.05); white-space:nowrap;}
+  .lb-table td{padding:8px 12px; font-size:12.5px; color:var(--cream); border-bottom:1px solid rgba(255,255,255,.06); white-space:nowrap;}
+  .lb-table tbody tr:nth-child(even){background:rgba(255,255,255,.025);}
+  .lb-table tbody tr:last-child td{border-bottom:none;}
+  .lb-table tr.mine td{background:rgba(255,209,102,.09);}
+  .lb-table tr.mine td:first-child{box-shadow:inset 3px 0 0 var(--gold);}
+  .lb-table .lb-rank{font-family:'Bungee',cursive; font-size:12.5px; color:var(--muted); width:34px;}
+  .lb-table tr.r1 .lb-rank{color:#ffd166; font-size:14px;}
+  .lb-table tr.r2 .lb-rank, .lb-table tr.r3 .lb-rank{color:#ffb020;}
+  .lb-table .lb-name{font-weight:900; color:#fff; max-width:170px; overflow:hidden; text-overflow:ellipsis;}
+  .lb-table .lb-num{text-align:right; font-variant-numeric:tabular-nums; font-weight:800;}
+  .lb-table th.lb-num{text-align:right;}
   .lb-empty{padding:16px 10px; color:var(--muted); font-weight:700; font-size:12.5px; line-height:1.6;}
   .lb-entry-row{display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:14px;}
   .lb-name-input{width:150px; text-align:center; text-transform:none; font-family:'Bungee',cursive; font-size:13px; letter-spacing:.08em; background:rgba(255,255,255,.06); border:2px solid rgba(255,255,255,.18); border-radius:12px; color:#fff; padding:9px 8px; outline:none;}
@@ -742,7 +750,7 @@
   .screen-panel{width:min(480px, 100%); padding:22px 22px 18px; border-radius:22px;}
   .screen-panel h2{margin:0 0 4px;}
   .screen-panel .btn-row{margin-top:16px;}
-  .hp-text,.xp-text,.lvl-text,.hud-tc,.wave-pill,.stat .v,.lb-score{font-variant-numeric:tabular-nums;}
+  .hp-text,.xp-text,.lvl-text,.hud-tc,.wave-pill,.stat .v,.lb-table td{font-variant-numeric:tabular-nums;}
 
   /* main menu */
   #menuOverlay .menu-card{
@@ -1427,21 +1435,40 @@
       box.innerHTML = '<div class="lb-empty">No runs yet. Survive a wave and claim the board.</div>';
       return;
     }
+    const table = document.createElement('table');
+    table.className = 'lb-table';
+    const thead = document.createElement('thead');
+    const hrow = document.createElement('tr');
+    for (const [label, num] of [['#', false], ['FLAME', false], ['WAVE', true], ['TIME', true], ['KILLS', true], ['LV', true]]) {
+      const th = document.createElement('th');
+      th.textContent = label;
+      if (num) th.className = 'lb-num';
+      hrow.appendChild(th);
+    }
+    thead.appendChild(hrow);
+    table.appendChild(thead);
+    const tbody = document.createElement('tbody');
     list.forEach((e, i) => {
-      const row = document.createElement('div');
-      row.className = 'lb-row' + (String(e.id) === String(highlightId) ? ' mine' : '');
-      const rank = document.createElement('span');
-      rank.className = 'lb-rank';
-      rank.textContent = (i + 1) + '.';
-      const nm = document.createElement('span');
-      nm.className = 'lb-name';
-      nm.textContent = e.name;
-      const sc = document.createElement('span');
-      sc.className = 'lb-score';
-      sc.textContent = fmtTime(e.time) + ' · W' + (e.wave || 0) + ' · ' + fmt(e.kills);
-      row.appendChild(rank); row.appendChild(nm); row.appendChild(sc);
-      box.appendChild(row);
+      const tr = document.createElement('tr');
+      tr.className = (i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '') + (String(e.id) === String(highlightId) ? ' mine' : '');
+      const cells = [
+        { text: String(i + 1), cls: 'lb-rank' },
+        { text: e.name || 'Flame', cls: 'lb-name' },
+        { text: String(e.wave || 0), cls: 'lb-num' },
+        { text: fmtTime(e.time || 0), cls: 'lb-num' },
+        { text: fmt(e.kills || 0), cls: 'lb-num' },
+        { text: String(e.level || 1), cls: 'lb-num' }
+      ];
+      for (const c of cells) {
+        const td = document.createElement('td');
+        td.className = c.cls;
+        td.textContent = c.text;
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
     });
+    table.appendChild(tbody);
+    box.appendChild(table);
   }
   function renderLeaderboard(highlightId) {
     renderLbRows(lbEntries, highlightId);
