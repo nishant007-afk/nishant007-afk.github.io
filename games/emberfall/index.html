@@ -1032,7 +1032,7 @@
       <div class="players-pill" id="playersPill" style="display:none;"><span class="pp-dot"></span><span id="playersPillText">2 IN ROOM</span></div>
       <div class="next-wave" id="nextWaveHint" style="display:none;">NEXT WAVE 3</div>
       <div class="map-wrap" id="mapWrap">
-        <div class="map-head"><span>FOREST MAP</span><span class="map-key">TAB</span></div>
+        <div class="map-head"><span id="mapTitle">FOREST MAP</span><span class="map-key">TAB</span></div>
         <canvas id="minimap" width="296" height="208"></canvas>
       </div>
       <button class="room-pill" id="roomPill" style="display:none;" title="Copy invite link"><span data-icon="globe"></span><span id="roomPillText"></span></button>
@@ -2281,6 +2281,8 @@
     mapBig = big;
     const wrap = $('mapWrap');
     if (wrap) wrap.classList.toggle('expanded', big);
+    const mt = $('mapTitle');
+    if (mt) mt.textContent = big ? 'TAP MAP OR WORLD TO RESUME' : 'FOREST MAP';
     minimap.width = big ? MAP_BASE_W * 3 : MAP_BASE_W;
     minimap.height = big ? MAP_BASE_H * 3 : MAP_BASE_H;
     if (big && mapVisible) drawMinimap();
@@ -2340,6 +2342,7 @@
   }
   canvas.addEventListener('pointerdown', e => {
     ensureAudio();
+    if (mapBig) { setMapBig(false); return; } // tap the world to close the tactical map and resume
     if (state !== 'playing') return;
     if (joy.active) return; // second finger never hijacks steering joystick
     const p = pointerToGame(e);
@@ -2376,6 +2379,8 @@
 
   // ================= flow =================
   function resetRun() {
+    if (renderScale !== 1) { renderScale = 1; fitCanvas(); } // fresh run, full resolution
+    frameMsEma = 16.7;
     R = defaultRun();
     computeStats();
     elapsed = 0; kills = 0; level = 1; xp = 0; xpNextVal = xpForLevel(1);
@@ -3227,9 +3232,11 @@
       player.vx += (tx - player.vx) * blend;
       player.vy += (ty - player.vy) * blend;
     }
-    player.x = clamp(player.x + player.vx * dt, 24, WORLD.w - 24);
-    player.y = clamp(player.y + player.vy * dt, 24, WORLD.h - 24);
+    player.x += player.vx * dt;
+    player.y += player.vy * dt;
     collideTrees(player, player.r * 0.75);
+    player.x = clamp(player.x, 24, WORLD.w - 24); // clamp LAST so collision push-out can never fight the wall
+    player.y = clamp(player.y, 24, WORLD.h - 24);
 
     if (player.dashCdT > 0) player.dashCdT -= dt;
     if (player.invulnT > 0) player.invulnT -= dt;
@@ -3464,9 +3471,11 @@
       p.vx += (p.input.x * S.speed * mudF - p.vx) * blend;
       p.vy += (p.input.y * S.speed * mudF - p.vy) * blend;
     }
-    p.x = clamp(p.x + p.vx * dt, 24, WORLD.w - 24);
-    p.y = clamp(p.y + p.vy * dt, 24, WORLD.h - 24);
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
     collideTrees(p, p.r * 0.75);
+    p.x = clamp(p.x, 24, WORLD.w - 24);
+    p.y = clamp(p.y, 24, WORLD.h - 24);
     if (Math.abs(p.input.x) > 0.05) p.faceDir = p.input.x > 0 ? 1 : -1;
     if (p.dashCdT > 0) p.dashCdT -= dt;
     if (p.invulnT > 0) p.invulnT -= dt;
@@ -3841,6 +3850,8 @@
       if (e.y < 16) { e.y = 16; e.vy = Math.abs(e.vy); e.kby = Math.abs(e.kby); }
       if (e.y > WORLD.h-16) { e.y = WORLD.h-16; e.vy = -Math.abs(e.vy); e.kby = -Math.abs(e.kby); }
       collideTrees(e, e.r * 0.7);
+      e.x = clamp(e.x, 16, WORLD.w - 16);
+      e.y = clamp(e.y, 16, WORLD.h - 16);
 
       // contact damage
       if (e.spawnT <= 0 && e.touchCd <= 0) {
@@ -4491,7 +4502,8 @@
     const flash = e.flashT > 0;
     const squash = 1 + Math.sin(elapsed*8 + e.wob) * 0.06;
     ctx.save();
-    ctx.translate(e.x, e.y);
+    const zs2 = canvas.width / VIEW_W; // pixel-snap (see drawPlayerShape)
+    ctx.translate(Math.round(e.x * zs2) / zs2, Math.round(e.y * zs2) / zs2);
     if (e.spawnT > 0) ctx.globalAlpha = 1 - (e.spawnT / 0.35) * 0.75;
     const sq = e.squashT > 0 ? (e.squashT / 0.12) : 0;
     if (sq > 0) ctx.scale(1 + sq*0.22, 1 - sq*0.22);
@@ -4691,7 +4703,8 @@
     const tilt = clamp(evx * 0.00035, -0.16, 0.16);
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.translate(px, py);
+    const zs = canvas.width / VIEW_W; // pixel-snap sprites to the device grid (kills fractional-position shimmer)
+    ctx.translate(Math.round(px * zs) / zs, Math.round(py * zs) / zs);
     const stretch = 1 + clamp(spd / 3200, 0, 0.13);
     ctx.scale(1 / Math.sqrt(stretch), stretch);
     // shadow
@@ -4986,19 +4999,22 @@
     }
     // border forest silhouettes just outside the arena
     for (const bt of borderTrees) if (inView(bt.x, bt.y, 200)) drawTree(bt, true);
-    // world boundary glow + border stones
-    ctx.strokeStyle = 'rgba(255,154,60,0.35)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(20, 20, WORLD.w-40, WORLD.h-40);
-    ctx.fillStyle = '#3d4f42';
-    for (let bx = 90; bx < WORLD.w; bx += 170) {
-      if (inView(bx, 26, 60)) { ctx.beginPath(); ctx.ellipse(bx, 26, 16, 22, 0, 0, Math.PI*2); ctx.fill(); }
-      if (inView(bx, WORLD.h-26, 60)) { ctx.beginPath(); ctx.ellipse(bx, WORLD.h-26, 16, 22, 0, 0, Math.PI*2); ctx.fill(); }
-    }
-    for (let by = 90; by < WORLD.h; by += 170) {
-      if (inView(26, by, 60)) { ctx.beginPath(); ctx.ellipse(26, by, 16, 22, 0, 0, Math.PI*2); ctx.fill(); }
-      if (inView(WORLD.w-26, by, 60)) { ctx.beginPath(); ctx.ellipse(WORLD.w-26, by, 16, 22, 0, 0, Math.PI*2); ctx.fill(); }
-    }
+    // world boundary: warm line exactly at the movement clamp + rim-lit posts, so the edge reads clearly
+    ctx.strokeStyle = 'rgba(255,154,60,0.5)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(24, 24, WORLD.w-48, WORLD.h-48);
+    const borderPost = (bx, by) => {
+      if (!inView(bx, by, 60)) return;
+      ctx.fillStyle = '#4a4238';
+      ctx.fillRect(bx - 5, by - 14, 10, 26);
+      ctx.fillStyle = '#8a7a5f';
+      ctx.beginPath(); ctx.ellipse(bx, by - 14, 9, 5, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,209,102,0.85)';
+      ctx.beginPath(); ctx.ellipse(bx, by - 15, 3.5, 2, 0, 0, Math.PI*2); ctx.fill();
+    };
+    for (let bx = 110; bx < WORLD.w; bx += 170) { borderPost(bx, 30); borderPost(bx, WORLD.h-30); }
+    for (let by = 110; by < WORLD.h; by += 170) { borderPost(30, by); borderPost(WORLD.w-30, by); }
+    borderPost(30, 30); borderPost(WORLD.w-30, 30); borderPost(30, WORLD.h-30); borderPost(WORLD.w-30, WORLD.h-30);
 
     // lanterns ring the arena: posts with flickering warm light
     for (const ln of lanterns) {
@@ -6665,8 +6681,8 @@
     // step the render scale down in small increments; recover when smooth.
     if (rawDt < 0.25) frameMsEma = frameMsEma * 0.96 + (rawDt * 1000) * 0.04;
     if (frameCount % 90 === 89 && (state === 'playing' || state === 'draft')) {
-      if (frameMsEma > 19.5 && renderScale > 0.55) { renderScale = Math.max(0.55, renderScale - 0.12); fitCanvas(); }
-      else if (frameMsEma < 17.2 && renderScale < 1) { renderScale = Math.min(1, renderScale + 0.06); fitCanvas(); }
+      // Step DOWN only during a run (no mid-run recovery pops); resetRun restores 1.0.
+      if (frameMsEma > 19.5 && renderScale > 0.55) { renderScale = Math.max(0.55, renderScale - 0.08); fitCanvas(); }
     }
     if (rawDt > 0.25) { rawDt = 0.25; simAcc = 0; }        // tab was hidden: drop the backlog, don't fast-forward
     if (rawDt < 0) rawDt = 0;
