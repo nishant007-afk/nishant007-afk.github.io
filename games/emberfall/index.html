@@ -1541,6 +1541,7 @@
   let guestRunStarted = false; // true only after the host actually starts a run for us
   let guestRetried = false; // one auto-reconnect attempt per drop
   let bondT = 0, bondOn = false; // Ember Bond: proximity bonus in multiplayer
+  let comboCount = 0, comboT = 0, lastHurtAt = -99, campfireHealing = false;
   let joinTimer = null; // join watchdog: starts at JOIN tap, covers hung signaling sockets too
   let wakeLock = null;
   async function holdWakeLock() { try { if ('wakeLock' in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
@@ -1731,6 +1732,15 @@
       }
       paths.push(pts);
     }
+    // diagonal game trails linking opposite ponds (shortcuts through the dark)
+    for (const ends of [[[300, 320], [WORLD.w-340, WORLD.h-380]], [[WORLD.w-300, 320], [340, WORLD.h-380]]]) {
+      const pts = [];
+      for (let i=0;i<=10;i++) {
+        const t = i/10;
+        pts.push({ x: ends[0][0] + (ends[1][0]-ends[0][0])*t + Math.sin(t*9.4)*18, y: ends[0][1] + (ends[1][1]-ends[0][1])*t + Math.cos(t*7.7)*14 });
+      }
+      paths.push(pts);
+    }
     ponds = [ { x: 520, y: 420, rx: 130, ry: 74 }, { x: WORLD.w-560, y: WORLD.h-430, rx: 150, ry: 84 } ];
     // mist belongs over the ponds and the north-west grove, nowhere else
     fogs = [
@@ -1871,6 +1881,22 @@
       g.fillStyle = rg;
       g.beginPath(); g.ellipse(z[0], z[1], z[2], z[3], 0, 0, Math.PI * 2); g.fill();
     }
+    // ember field (SE quadrant): warm glow + cracked glowing seams
+    const eg = g.createRadialGradient(1950, 1380, 20, 1950, 1380, 280);
+    eg.addColorStop(0, 'rgba(255,120,40,0.13)');
+    eg.addColorStop(1, 'rgba(255,120,40,0)');
+    g.fillStyle = eg;
+    g.beginPath(); g.ellipse(1950, 1380, 280, 190, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(255,150,60,0.4)';
+    g.lineWidth = 1.6;
+    for (let i = 0; i < 26; i++) {
+      const sx = 1750 + sr() * 420, sy = 1220 + sr() * 320;
+      g.beginPath();
+      g.moveTo(sx, sy);
+      g.lineTo(sx + R(-34, 34), sy + R(-10, 18));
+      g.lineTo(sx + R(-20, 44), sy + R(6, 26));
+      g.stroke();
+    }
     // fine ground grain
     for (let i = 0; i < 5200; i++) {
       const x = sr() * WORLD.w, y = sr() * WORLD.h;
@@ -1995,6 +2021,17 @@
         g.beginPath(); g.ellipse(pd.x + Math.cos(a) * pd.rx, pd.y + Math.sin(a) * pd.ry, 9, 6, a, 0, Math.PI * 2); g.fill();
       }
     }
+    // crystal hollow shards (SE landmark cluster)
+    for (let i = 0; i < 16; i++) {
+      const a = sr() * Math.PI * 2, rr = sr() * 90;
+      const cx = 1680 + Math.cos(a) * rr, cy = 1000 + Math.sin(a) * rr * 0.7;
+      const h = 14 + sr() * 26;
+      g.fillStyle = sr() < 0.5 ? 'rgba(103,232,249,0.5)' : 'rgba(52,160,190,0.55)';
+      g.beginPath();
+      g.moveTo(cx - 6, cy); g.lineTo(cx, cy - h); g.lineTo(cx + 6, cy); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(209,250,255,0.5)';
+      g.beginPath(); g.arc(cx, cy - h * 0.55, 2, 0, Math.PI * 2); g.fill();
+    }
     // leaf litter under grove trees
     for (const lc of leafClusters) {
       for (let i = 0; i < lc.n; i++) {
@@ -2099,6 +2136,7 @@
     elapsed = 0; kills = 0; level = 1; xp = 0; xpNextVal = xpForLevel(1);
     pendingLevels = 0; runStardust = 0;
     shake = 0; hurtFlash = 0; timeScale = 1;
+    comboCount = 0; comboT = 0; bondT = 0; bondOn = false; lastHurtAt = -99; campfireHealing = false; player.shrineCd = [0, 0, 0]; computeStats();
     spawnTimer = 0.35; eliteTimer = rand(70, 95);
     waveNum = 0; waveTimer = 1.2; waveQueue = []; waveActive = false; waveElitePending = false; // first wave lands just after spawn protection fades
     revivedOnce = false; pendingScore = null;
@@ -2466,6 +2504,7 @@
 
   function killEnemy(e) {
     kills++;
+    comboCount++; comboT = 3;
     burst(e.x, e.y, e.color, e.elite ? 22 : e.type==='brute' ? 14 : 8, e.elite ? 300 : 200, 0.5, e.elite ? 3.6 : 2.8);
     burst(e.x, e.y, '#b79cff', 4, 130, 0.65, 2.2);
     // rising soul wisp
@@ -2577,7 +2616,7 @@
   function damagePlayer(dmg, fromX, fromY) { damagePlayerEntity(player, dmg, fromX, fromY); }
 
   function addXP(v) {
-    xp += v * S.xpMul;
+    xp += v * S.xpMul * (1 + 0.1 * Math.min(5, Math.floor(comboCount / 8))); // kill-chain combo bonus
     while (xp >= xpNextVal) {
       xp -= xpNextVal;
       level++;
@@ -2809,6 +2848,34 @@
     }
   }
 
+  // Shrine landmarks: standing stones heal, pillars shield, crystal grants starlight.
+  const SHRINES = [
+    { x: WORLD.w - 370, y: 360, r: 72, type: 'heal' },
+    { x: 430, y: WORLD.h - 330, r: 72, type: 'shield' },
+    { x: WORLD.w - 720, y: WORLD.h - 700, r: 78, type: 'xp' }
+  ];
+  function applyShrines(p, dt) {
+    if (!p.shrineCd) p.shrineCd = [0, 0, 0];
+    for (let i = 0; i < 3; i++) {
+      if (p.shrineCd[i] > 0) { p.shrineCd[i] -= dt; continue; }
+      const s = SHRINES[i];
+      if (Math.hypot(p.x - s.x, p.y - s.y) < s.r) {
+        p.shrineCd[i] = 40;
+        if (s.type === 'heal') { p.hp = Math.min(S.maxHp, p.hp + 30); addPopup(p.x, p.y - 34, '+30', '#7dd87d', true); }
+        else if (s.type === 'shield') { p.invulnT = Math.max(p.invulnT || 0, 4); addPopup(p.x, p.y - 34, 'SHIELDED', '#67e8f9', true); }
+        else { addXP(25); addPopup(p.x, p.y - 34, '+25 XP', '#ffd166', true); }
+        burst(p.x, p.y, '#ffd166', 18, 240, 0.6, 3);
+        tone(740, .2, 'sine', .05, 1180);
+      }
+    }
+    // Campfire rest: slow heal near the fire when untouched for a few seconds.
+    const dc = Math.hypot(p.x - WORLD.w / 2, p.y - WORLD.h / 2);
+    if (dc < 130 && p.hp < S.maxHp && elapsed - lastHurtAt > 4) {
+      p.hp = Math.min(S.maxHp, p.hp + 3 * dt);
+      if (p === player) campfireHealing = true;
+    }
+  }
+
   function updatePlayer(dt) {
     if (player.downed) {
       player.animT += dt;
@@ -2841,6 +2908,8 @@
       player.ghosts.push({ x: player.x, y: player.y, life: 0.3, maxLife: 0.3, faceDir: player.faceDir });
       if (Math.random() < 0.7) particles.push({ x: player.x + rand(-6,6), y: player.y + rand(-4,8), vx: rand(-30,30), vy: rand(10,60), life: 0.35, maxLife: 0.35, r: rand(2,4), color: '#ff9a3c' });
     } else {
+      campfireHealing = false;
+      if (netRole !== 'guest') applyShrines(player, dt);
       const mudF = inMud(player.x, player.y) ? 0.72 : 1;
       const tx = iv.x * S.speed * mudF, ty = iv.y * S.speed * mudF;
       const blend = 1 - Math.exp(-11 * dt);
@@ -3051,6 +3120,7 @@
       p.dashT -= dt;
       p.vx = p.dashDX * 900; p.vy = p.dashDY * 900;
     } else {
+      applyShrines(p, dt);
       const mudF = inMud(p.x, p.y) ? 0.72 : 1;
       const blend = 1 - Math.exp(-11*dt);
       p.vx += (p.input.x * S.speed * mudF - p.vx) * blend;
@@ -3407,8 +3477,9 @@
 
       // knockback decay
       const mudF = inMud(e.x, e.y) ? 0.72 : 1;
-      e.x += (e.vx + e.kbx) * dt * mudF;
-      e.y += (e.vy + e.kby) * dt * mudF;
+      const darkF = Math.hypot(e.x - player.x, e.y - player.y) > playerLightR() + 60 ? 1.18 : 1; // shadows emboldened beyond your light
+      e.x += (e.vx + e.kbx) * dt * mudF * darkF;
+      e.y += (e.vy + e.kby) * dt * mudF * darkF;
       const kbDecay = Math.exp(-7 * dt);
       e.kbx *= kbDecay; e.kby *= kbDecay;
       if (e.x < 16) { e.x = 16; e.vx = Math.abs(e.vx); e.kbx = Math.abs(e.kbx); }
@@ -3618,6 +3689,7 @@
     }
   }
   function updateBond(dt) {
+    if (comboT > 0) { comboT -= dt; if (comboT <= 0) comboCount = 0; }
     const partner = netRole === 'solo' ? null : remotes.find(r => r.alive && !r.downed);
     const near = partner && player.alive && !player.downed && Math.hypot(partner.x - player.x, partner.y - player.y) < 190;
     bondT = near ? Math.min(1.5, bondT + dt) : Math.max(0, bondT - dt * 0.5);
@@ -4298,6 +4370,13 @@
     ctx.restore();
   }
 
+  function playerLightR() {
+    let r = Math.max(205, 300 - (diffTier - 1) * 10);
+    const dc = Math.hypot(player.x - WORLD.w / 2, player.y - WORLD.h / 2);
+    if (dc < 260) r += 55 * (1 - dc / 260);
+    return r;
+  }
+
   function draw() {
     ctx.setTransform(canvas.width / VIEW_W, 0, 0, canvas.height / VIEW_H, 0, 0);
     ctx.fillStyle = '#0d1712';
@@ -4353,6 +4432,22 @@
       cg.addColorStop(1, 'rgba(255,170,70,0)');
       ctx.fillStyle = cg;
       ctx.beginPath(); ctx.arc(cx, cy, 170, 0, Math.PI*2); ctx.fill();
+    }
+    // shrine rings: stones heal, pillars shield, crystal grants starlight
+    for (let i = 0; i < SHRINES.length; i++) {
+      const s = SHRINES[i];
+      if (!inView(s.x, s.y, 160)) continue;
+      const ready = !(player.shrineCd && player.shrineCd[i] > 0);
+      ctx.strokeStyle = ready ? 'rgba(255,209,102,0.5)' : 'rgba(255,255,255,0.13)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      if (ready) {
+        ctx.strokeStyle = 'rgba(255,209,102,0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.55, 0, Math.PI * 2); ctx.stroke();
+      }
     }
     // border forest silhouettes just outside the arena
     for (const bt of borderTrees) if (inView(bt.x, bt.y, 200)) drawTree(bt, true);
@@ -4472,6 +4567,17 @@
       ctx.restore();
     }
 
+    // ember bond: golden link when partners stay close
+    if (bondOn && remotes.length && remotes[0].alive && !remotes[0].downed) {
+      const r0 = remotes[0];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,209,102,0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 7]);
+      ctx.lineDashOffset = -performance.now() / 40;
+      ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(r0.x, r0.y); ctx.stroke();
+      ctx.restore();
+    }
     // ember bond: golden link when partners stay close
     if (bondOn && remotes.length && remotes[0].alive && !remotes[0].downed) {
       const r0 = remotes[0];
@@ -4618,6 +4724,21 @@
     mg.addColorStop(1, 'rgba(120,150,220,' + moonA.toFixed(3) + ')');
     ctx.fillStyle = mg;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+    // darkness beyond your flame's light (shrinks as tiers rise; campfire restores it)
+    if (state === 'playing' || state === 'draft' || state === 'paused') {
+      const lr = playerLightR();
+      const psx2 = player.x - cam.x + shX, psy2 = player.y - cam.y + shY;
+      const dg = ctx.createRadialGradient(psx2, psy2, lr * 0.55, psx2, psy2, lr * 1.35);
+      dg.addColorStop(0, 'rgba(2,5,4,0)');
+      dg.addColorStop(1, 'rgba(2,5,4,0.52)');
+      ctx.fillStyle = dg;
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      if (campfireHealing) {
+        ctx.fillStyle = 'rgba(125,216,125,0.10)';
+        ctx.beginPath(); ctx.arc(psx2, psy2, 34, 0, Math.PI * 2); ctx.fill();
+      }
+    }
 
     // hurt flash + joystick (screen space)
     if (hurtFlash > 0) {
@@ -4848,6 +4969,7 @@
     const hpFrac = player.hp / S.maxHp;
     const hpColor = hpFrac <= 0.3 ? '#ff5a4d' : hpFrac <= 0.6 ? '#ffb020' : '#7dd87d';
     if (hudCache.hpColor !== hpColor) { hudCache.hpColor = hpColor; $('hpFill').style.background = hpColor; }
+    if (player.hp < lastHudHp) lastHurtAt = elapsed;
     if (settings.shake && player.hp < lastHudHp && nowMs - lastVibrateAt > 250) { lastVibrateAt = nowMs; try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {} }
     lastHudHp = player.hp;
     if (state === 'playing' && hpFrac <= 0.3 && hpFrac > 0 && nowMs - lastBeatMs > 950) { lastBeatMs = nowMs; tone(52, .14, 'sine', .05, 38); }
@@ -4855,7 +4977,7 @@
     $('xpFill').style.transform = 'scaleX(' + clamp(xp / xpNextVal, 0, 1).toFixed(3) + ')';
     setText('xpText', Math.floor(xp) + '/' + xpNextVal);
     setText('waveVal', String(Math.max(1, waveNum)));
-    setText('hudTc', fmtTime(elapsed) + ' · ' + fmt(kills));
+    setText('hudTc', fmtTime(elapsed) + ' · ' + fmt(kills) + (Math.floor(comboCount / 8) > 0 && comboT > 0 ? ' · COMBO ×' + (1 + 0.1 * Math.min(5, Math.floor(comboCount / 8))).toFixed(1) : ''));
     const nwEl = $('nextWaveHint');
     if (nwEl) {
       const showNw = state === 'playing' && !waveActive;
