@@ -6299,7 +6299,7 @@
     $('mpCodeBig').textContent = roomCode;
     $('mpCodeBig').style.display = 'block';
     roomLabel = roomCode;
-    setMpStatus('Room open. Copy the invite link below (or click the code), share it, then hit PLAY. Friends can drop in mid-run too.');
+    setMpStatus('');
     updateRoomUI();
     // (no toast: the hub already shows the big code + instructions - a full-width pill on top was just noise)
     renderMpPlayers(); // lobby stays open: code, copy link, players, START RUN button
