@@ -140,6 +140,14 @@
   .lb-table .lb-name{font-weight:900; color:#fff; max-width:min(240px, 38vw); overflow:hidden; text-overflow:ellipsis;}
   .lb-table .lb-num{text-align:right; font-variant-numeric:tabular-nums; font-weight:800;}
   .lb-table th.lb-num{text-align:right;}
+  .lb-yourbest{margin-top:8px; font-size:11px; font-weight:800; letter-spacing:.1em; color:var(--muted); text-align:left; font-variant-numeric:tabular-nums;}
+  .lb-controls{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; flex-wrap:wrap;}
+  .lb-sort{display:flex; gap:14px;}
+  .lb-sort-btn{background:transparent; border:none; border-bottom:2px solid transparent; color:var(--muted); font-family:'Bungee',cursive; font-size:10px; letter-spacing:.1em; cursor:pointer; padding:4px 0;}
+  .lb-sort-btn.on{color:var(--gold); border-bottom-color:var(--gold);}
+  .lb-search{background:transparent; border:none; border-bottom:1.5px solid rgba(255,255,255,.18); color:#fff; font-family:'Nunito',sans-serif; font-weight:800; font-size:12px; letter-spacing:.06em; padding:4px 2px; width:150px; outline:none;}
+  .lb-search:focus{border-bottom-color:var(--cyan);}
+  .lb-dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px; vertical-align:1px;}
   .lb-pager{display:flex; align-items:center; justify-content:space-between; margin-top:8px;}
   .lb-page-btn{background:transparent; border:none; color:var(--gold); font-family:'Bungee',cursive; font-size:11px; letter-spacing:.1em; cursor:pointer; padding:6px 4px;}
   .lb-page-btn:disabled{opacity:.35; cursor:default;}
@@ -1275,7 +1283,16 @@
     <div class="overlay hidden scroll" id="leaderOverlay">
     <div class="screen-panel">
       <h2>RANKING</h2>
-      <div id="lbRows" style="margin-top:14px; width:min(560px,94vw);"></div>
+      <div class="lb-yourbest" id="lbYourBest"></div>
+      <div class="lb-controls">
+        <div class="lb-sort" role="group" aria-label="Sort ranking">
+          <button class="lb-sort-btn on" data-sort="wave">WAVE</button>
+          <button class="lb-sort-btn" data-sort="time">TIME</button>
+          <button class="lb-sort-btn" data-sort="kills">KILLS</button>
+        </div>
+        <input id="lbSearch" class="lb-search" placeholder="SEARCH FLAME" aria-label="Search by flame name" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="lbRows" style="margin-top:10px; width:min(560px,94vw);"></div>
       <div class="btn-row"><button class="ghost-btn" id="lbBack">← BACK</button></div>
     </div>
     </div>
@@ -1459,8 +1476,17 @@
       for (const c of cells) {
         const td = document.createElement('td');
         td.className = c.cls;
-        td.textContent = c.text;
-        if (c.cls === 'lb-name') td.title = c.text; // full name on hover when ellipsized
+        if (c.cls === 'lb-name') {
+          td.title = c.text; // full name on hover when ellipsized
+          const dot = document.createElement('span');
+          dot.className = 'lb-dot';
+          let hash = 0;
+          for (let ci = 0; ci < c.text.length; ci++) hash += c.text.charCodeAt(ci);
+          dot.style.background = FLAME_COLORS[hash % 4].inner;
+          dot.style.boxShadow = '0 0 7px ' + FLAME_COLORS[hash % 4].inner;
+          td.appendChild(dot);
+          td.appendChild(document.createTextNode(c.text));
+        } else td.textContent = c.text;
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
@@ -1470,7 +1496,7 @@
     if (totalPages > 1) {
       const pager = document.createElement('div'); pager.className = 'lb-pager';
       const prev = document.createElement('button'); prev.className = 'lb-page-btn'; prev.textContent = '‹ PREV'; prev.disabled = lbPage <= 1;
-      const lab = document.createElement('span'); lab.className = 'lb-page-lab'; lab.textContent = 'PAGE ' + lbPage + ' / ' + totalPages;
+      const lab = document.createElement('span'); lab.className = 'lb-page-lab'; lab.textContent = 'PAGE ' + lbPage + ' / ' + totalPages + ' · ' + list.length + ' RUNS';
       const next = document.createElement('button'); next.className = 'lb-page-btn'; next.textContent = 'NEXT ›'; next.disabled = lbPage >= totalPages;
       prev.addEventListener('click', () => { if (lbPage > 1) { lbPage--; renderLbRows(lbCurrentList, lbHighlight); } });
       next.addEventListener('click', () => { if (lbPage < totalPages) { lbPage++; renderLbRows(lbCurrentList, lbHighlight); } });
@@ -1479,7 +1505,17 @@
     }
   }
   let lbRemoteCache = null, lbRemoteAt = 0, lbRenderSig = '';
+  let lbSort = 'wave', lbFilter = '';
+  function lbSorted(list) {
+    const arr = lbFilter ? list.filter(e => (e.name || '').toLowerCase().includes(lbFilter)) : list.slice();
+    if (lbSort === 'time') arr.sort((a, b) => (b.time - a.time) || (b.wave - a.wave) || (b.kills - a.kills));
+    else if (lbSort === 'kills') arr.sort((a, b) => (b.kills - a.kills) || (b.wave - a.wave) || (b.time - a.time));
+    else arr.sort(lbCompare);
+    return arr;
+  }
   function renderLeaderboard(highlightId) {
+    const yb = $('lbYourBest');
+    if (yb) yb.textContent = best.time > 0 ? 'YOUR BEST · WAVE ' + (best.wave || 0) + ' · ' + fmtTime(best.time) + ' · ' + fmt(best.kills) + ' KILLS' : '';
     const paint = (remote, backfill) => {
       let list = lbEntries;
       if (remote) {
@@ -1490,7 +1526,8 @@
         list.sort(lbCompare);
         list = list.slice(0, 50);
       }
-      const sig = list.map(e => String(e.id)).join(',') + '|' + highlightId;
+      list = lbSorted(list);
+      const sig = list.map(e => String(e.id)).join(',') + '|' + highlightId + '|' + lbSort + '|' + lbFilter;
       if (sig === lbRenderSig) return; // unchanged board: no DOM rebuild, no layout jump
       lbRenderSig = sig;
       if (highlightId) { const hi = list.findIndex(e => String(e.id) === String(highlightId)); if (hi >= 0) lbPage = Math.floor(hi / LB_PAGE_SIZE) + 1; }
@@ -1505,6 +1542,13 @@
       paint(remote, true);
     });
   }
+  document.querySelectorAll('.lb-sort-btn').forEach(b => b.addEventListener('click', () => {
+    lbSort = b.dataset.sort; lbPage = 1; lbRenderSig = '';
+    document.querySelectorAll('.lb-sort-btn').forEach(x => x.classList.toggle('on', x === b));
+    renderLeaderboard(lbHighlight);
+  }));
+  const lbSearchEl = $('lbSearch');
+  if (lbSearchEl) lbSearchEl.addEventListener('input', e => { lbFilter = e.target.value.trim().toLowerCase(); lbPage = 1; lbRenderSig = ''; renderLeaderboard(lbHighlight); });
 
   // ================= ads (configurable; placeholder until you add publisher IDs) =================
   // Visible slots live outside the stage in normal view. Fullscreen has no room
