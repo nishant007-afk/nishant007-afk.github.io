@@ -2413,6 +2413,7 @@
     if (act === 'ping' && !e.repeat && state === 'playing') { doPing(); return; }
     if (mapBig && (act === 'pause' || act === 'toggleMap') && !e.repeat) { setMapBig(false); return; }
     if (k === 'escape' && frameEl.classList.contains('fake-fs')) {
+      wantAutoFs = false;
       frameEl.classList.remove('fake-fs');
       document.querySelectorAll('.fsBtn').forEach(b=>b.classList.remove('active'));
       return;
@@ -6655,6 +6656,7 @@
     try {
       if (document.fullscreenElement) { await document.exitFullscreen(); return; }
       if (frameEl.classList.contains('fake-fs')) {
+        wantAutoFs = false;
         frameEl.classList.remove('fake-fs');
         document.querySelectorAll('.fsBtn').forEach(b=>b.classList.remove('active'));
         syncAdLayout();
@@ -6673,6 +6675,7 @@
   window.addEventListener('resize', () => { fitMenuCard(); syncAdLayout(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitMenuCard());
   document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) wantAutoFs = false; // manual exit wins until the next rotation
     fitCanvas();
     fitMenuCard();
     const on = !!document.fullscreenElement;
@@ -6829,6 +6832,35 @@
   if (portraitMq.addEventListener) portraitMq.addEventListener('change', pauseIfPortrait);
   window.addEventListener('orientationchange', pauseIfPortrait);
   pauseIfPortrait();
+
+  // Auto full-zoom on rotate to landscape (touch devices): try real fullscreen the
+  // moment the device turns landscape; browsers require a user gesture for it, so
+  // also retry on the next tap while landscape. Falls back to fake-fs stage.
+  const landscapeMq = window.matchMedia('(orientation: landscape)');
+  let wantAutoFs = false;
+  async function tryAutoFullscreen() {
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
+    if (!landscapeMq.matches || document.fullscreenElement || frameEl.classList.contains('fake-fs')) return;
+    try {
+      if (frameEl.requestFullscreen) await frameEl.requestFullscreen();
+      else throw new Error('unavailable');
+    } catch (e) {
+      if (!document.fullscreenElement && !frameEl.classList.contains('fake-fs')) {
+        frameEl.classList.add('fake-fs');
+        document.querySelectorAll('.fsBtn').forEach(b => b.classList.toggle('active', true));
+        syncAdLayout(); fitCanvas();
+      }
+    }
+  }
+  const onRotateLandscape = () => {
+    if (!landscapeMq.matches) { wantAutoFs = false; return; }
+    wantAutoFs = true;
+    tryAutoFullscreen();
+  };
+  if (landscapeMq.addEventListener) landscapeMq.addEventListener('change', onRotateLandscape);
+  window.addEventListener('orientationchange', () => setTimeout(onRotateLandscape, 60));
+  document.addEventListener('pointerdown', () => { if (wantAutoFs) tryAutoFullscreen(); }, { passive: true });
+  onRotateLandscape();
   applyInviteLink();
 
   // fill static icons
