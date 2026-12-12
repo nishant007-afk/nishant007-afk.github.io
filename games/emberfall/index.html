@@ -1119,7 +1119,7 @@
       <div class="mp-name-bar">
         <span class="mp-name-lbl">FLAME NAME</span>
         <input id="mpNameInput" class="mp-name-input" maxlength="14" placeholder="Flame" autocomplete="off" spellcheck="false">
-        <span class="mp-rank-pill" id="mpRankBadge">Wick</span>
+        <span class="mp-rank-pill" id="mpRankBadge" title="Mastery rank from lifetime runs (kills + waves + time): Wick → Sparkbearer → Kindled → Emberwarden → Flamekeeper">RANK · Wick</span>
       </div>
 
       <div class="mp-ticket" id="mpTicket">
@@ -6664,7 +6664,7 @@
     const ni = $('mpNameInput');
     if (ni) ni.value = playerName || 'Flame';
     const rk = $('mpRankBadge');
-    if (rk) rk.textContent = masteryRank();
+    if (rk) { rk.textContent = 'RANK · ' + masteryRank(); rk.title = 'Mastery rank from lifetime runs (kills + waves + time): Wick → Sparkbearer → Kindled → Emberwarden → Flamekeeper'; }
     updateRoomUI();
     showOverlay('coopOverlay');
   }
