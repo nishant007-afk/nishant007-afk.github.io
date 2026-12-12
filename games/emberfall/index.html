@@ -1305,7 +1305,7 @@
   const minimap = document.getElementById('minimap');
   const mmctx = minimap.getContext('2d');
   const frameEl = document.getElementById('frame');
-  let DPR = 1;
+  let DPR = 1, renderScale = 1; // adaptive resolution: drops under sustained frame pressure (thermal), recovers when smooth
   function fitCanvas() {
     const cw = canvas.clientWidth || VIEW_W;
     const ch = canvas.clientHeight || VIEW_H;
@@ -1316,8 +1316,8 @@
     const aspect = ch > 0 ? cw / ch : 900 / 560;
     VIEW_W = Math.round(Math.max(300, Math.min(1150, 560 * aspect)));
     VIEW_H = 560;
-    canvas.width = Math.max(320, Math.round(cw * DPR));
-    canvas.height = Math.max(200, Math.round(ch * DPR));
+    canvas.width = Math.max(320, Math.round(cw * DPR * renderScale));
+    canvas.height = Math.max(200, Math.round(ch * DPR * renderScale));
     document.documentElement.style.setProperty('--ui-scale', Math.max(0.88, Math.min(1, Math.min(cw / 900, ch / 560))).toFixed(3));
   }
   fitCanvas();
@@ -1853,6 +1853,7 @@
   let enemies = [], projectiles = [], gems = [], pickups = [], particles = [], popups = [], rings = [], fireflies = [], indicators = [], enemyBullets = [];
   let nextId = 1;
   let decoys = [], trees = [], borderTrees = [], lanterns = [], paths = [], ponds = [], fogs = [], pathStones = [], leafClusters = [], landmarks = [], butterflies = [], braziers = [];
+  let treeGrid = new Map(); // spatial hash of solid trees for cheap collision (160px cells)
 
   function makeGroundTexture() {
     const c = document.createElement('canvas');
@@ -2012,6 +2013,13 @@
     ];
     fireflies = [];
     for (let i=0;i<26;i++) fireflies.push({ x: rand(cam.x, cam.x+VIEW_W), y: rand(cam.y, cam.y+VIEW_H), t: rand(0,6.28), vx: rand(-8,8), vy: rand(-6,6) });
+    treeGrid = new Map();
+    for (const t of trees) {
+      const k = Math.floor(t.x / 160) + '/' + Math.floor(t.y / 160);
+      let cell = treeGrid.get(k);
+      if (!cell) { cell = []; treeGrid.set(k, cell); }
+      cell.push(t);
+    }
     bakeTerrain();
   }
 
@@ -3097,15 +3105,23 @@
         a.y += (dy/d) * push;
       }
     }
-    for (const t of trees) {
-      const tr = 10 * t.s + radius;
-      const dx = a.x - t.x, dy = a.y - t.y;
-      const d2 = dx*dx + dy*dy;
-      if (d2 < tr*tr && d2 > 0.01) {
-        const d = Math.sqrt(d2);
-        const push = tr - d;
-        a.x += (dx/d) * push;
-        a.y += (dy/d) * push;
+    // Spatial grid lookup: only trees in the actor's 3x3 cells can collide.
+    const tcx = Math.floor(a.x / 160), tcy = Math.floor(a.y / 160);
+    for (let gx = tcx - 1; gx <= tcx + 1; gx++) {
+      for (let gy = tcy - 1; gy <= tcy + 1; gy++) {
+        const cell = treeGrid.get(gx + '/' + gy);
+        if (!cell) continue;
+        for (const t of cell) {
+          const tr = 10 * t.s + radius;
+          const dx = a.x - t.x, dy = a.y - t.y;
+          const d2 = dx*dx + dy*dy;
+          if (d2 < tr*tr && d2 > 0.01) {
+            const d = Math.sqrt(d2);
+            const push = tr - d;
+            a.x += (dx/d) * push;
+            a.y += (dy/d) * push;
+          }
+        }
       }
     }
   }
@@ -6597,7 +6613,8 @@
         state, time: elapsed, kills, level,
         player: { x: player.x, y: player.y, hp: player.hp },
         enemies: enemies.length, gems: gems.length,
-        ebullets: enemyBullets.length,
+        ebullets: enemyBullets.length, projectiles: projectiles.length, particles: particles.length,
+        popups: popups.length, rings: rings.length, pickups: pickups.length, ghosts: player.ghosts.length,
         bossHp: bossRef ? Math.round(bossRef.hp) : null,
         bossState: bossRef ? bossRef.state : null,
         bossPos: bossRef ? { x: Math.round(bossRef.x), y: Math.round(bossRef.y) } : null,
@@ -6610,7 +6627,7 @@
     killPlayer() { player.invulnT = 0; damagePlayerEntity(player, 9999, player.x, player.y); }
   };
 
-  let fpsAcc = 0, fpsCount = 0, fpsLast = performance.now();
+  let fpsAcc = 0, fpsCount = 0, fpsLast = performance.now(), frameMsEma = 16.7;
   function frame(now) {
     // Re-register FIRST and contain errors: a throw anywhere in tick/draw must
     // never kill the loop (that read as a permanent random freeze when a draft
@@ -6634,6 +6651,13 @@
     // tick still lands per rendered frame, so motion stays evenly paced.
     let rawDt = (now - lastNow) / 1000;
     lastNow = now;
+    // Adaptive resolution: if frames run long (weak/thermally-throttled GPU),
+    // step the render scale down in small increments; recover when smooth.
+    if (rawDt < 0.25) frameMsEma = frameMsEma * 0.96 + (rawDt * 1000) * 0.04;
+    if (frameCount % 90 === 89 && (state === 'playing' || state === 'draft')) {
+      if (frameMsEma > 19.5 && renderScale > 0.55) { renderScale = Math.max(0.55, renderScale - 0.12); fitCanvas(); }
+      else if (frameMsEma < 17.2 && renderScale < 1) { renderScale = Math.min(1, renderScale + 0.06); fitCanvas(); }
+    }
     if (rawDt > 0.25) { rawDt = 0.25; simAcc = 0; }        // tab was hidden: drop the backlog, don't fast-forward
     if (rawDt < 0) rawDt = 0;
     if (state === 'dying') {

@@ -25,6 +25,9 @@ function tone(freq, dur, type, vol, slideTo, delay, throttleKey, throttleMs) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g); g.connect(audioCtx.destination);
   o.start(t); o.stop(t + dur);
+  // Explicitly disconnect ended nodes: destination-connected graphs are retained
+  // by some engines (notably WebKit), which leaked CPU/memory over long sessions.
+  o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (e) {} };
 }
 const sndShoot = () => tone(720, .07, 'square', .018, 260, 0, 'shoot', 90);
 const sndHitE = () => tone(300, .05, 'square', .02, 160, 0, 'hite', 70);
@@ -61,6 +64,7 @@ function musicTick() {
     og.gain.linearRampToValueAtTime(0.0001, now + 4.2);
     o.connect(og); og.connect(master);
     o.start(now); o.stop(now + 4.3);
+    o.onended = () => { try { o.disconnect(); og.disconnect(); master.disconnect(); } catch (e) {} };
   }
   if (Math.random() < 0.75) {
     const scale = [440, 523.25, 587.33, 659.25, 783.99, 880];
@@ -71,6 +75,7 @@ function musicTick() {
     og.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
     o.connect(og); og.connect(master);
     o.start(now + 0.8); o.stop(now + 2.3);
+    o.onended = () => { try { o.disconnect(); og.disconnect(); } catch (e) {} };
   }
   musicStep++;
   musicNext = now + 4;
