@@ -252,7 +252,7 @@
   .screen-panel{
     width:min(680px, 96%);
     background:linear-gradient(180deg,#14231a,#0c1710); border:1.5px solid rgba(255,209,102,.16); border-radius:18px;
-    padding:26px 28px 22px; box-shadow:0 18px 50px rgba(0,0,0,.45);
+    padding:26px 28px 22px; box-shadow:0 10px 28px rgba(0,0,0,.4); /* smaller blur radius: large shadows re-rasterize expensively on open */
   }
   .overlay.scroll .screen-panel{margin:auto;}
   .screen-panel.draft-panel{background:transparent; border:none; box-shadow:none; backdrop-filter:none; padding:0 0 14px; width:auto;}
@@ -356,12 +356,8 @@
     background:transparent; border:none; border-radius:12px;
     padding:11px 14px; cursor:pointer; color:#e8f4f8; font-family:'Bungee',cursive;
     transition:background .12s, transform .12s, border-color .12s;
-    animation:menuItemIn .45s ease both;
+    /* no entrance animation: display:none->flex restarts it every open, reading as a pause before items appear */
   }
-  .main-menu .menu-item:nth-child(2){animation-delay:.05s;}
-  .main-menu .menu-item:nth-child(3){animation-delay:.1s;}
-  .main-menu .menu-item:nth-child(4){animation-delay:.15s;}
-  @keyframes menuItemIn{from{opacity:0; transform:translateX(-14px);}to{opacity:1; transform:none;}}
   .menu-item .mi-arrow{width:20px; text-align:center; opacity:0; transition:.15s; color:var(--ember); flex:0 0 auto;}
   .menu-item:hover,.menu-item:focus-visible{background:rgba(255,154,60,.14); transform:translateX(6px); outline:none;}
   .menu-item:hover .mi-arrow,.menu-item:focus-visible .mi-arrow{opacity:1;}
@@ -1326,6 +1322,7 @@
   fitCanvas();
   window.addEventListener('resize', fitCanvas);
   window.addEventListener('load', fitCanvas); // layout may settle after first paint (fonts/iframe)
+  if (document.fonts && document.fonts.load) { try { document.fonts.load('16px Bungee'); document.fonts.load('800 16px Nunito'); document.fonts.load('900 16px Nunito'); } catch(e) {} } // preload display fonts so first overlay opens don't swap/reflow
 
   const $ = id => document.getElementById(id);
   // Daily seed: same waves/drafts/spawns for everyone each calendar day.
@@ -1457,16 +1454,29 @@
     table.appendChild(tbody);
     box.appendChild(table);
   }
+  let lbRemoteCache = null, lbRemoteAt = 0, lbRenderSig = '';
   function renderLeaderboard(highlightId) {
-    renderLbRows(lbEntries, highlightId);
+    const paint = (remote, backfill) => {
+      let list = lbEntries;
+      if (remote) {
+        const seen = new Set(remote.map(e => String(e.id)));
+        const localOnly = lbEntries.filter(e => !seen.has(String(e.id)));
+        if (backfill) localOnly.forEach(e => syncScoreRemote(e)); // backfill older local saves once per fresh fetch
+        list = remote.concat(localOnly);
+        list.sort(lbCompare);
+        list = list.slice(0, 50);
+      }
+      const sig = list.map(e => String(e.id)).join(',') + '|' + highlightId;
+      if (sig === lbRenderSig) return; // unchanged board: no DOM rebuild, no layout jump
+      lbRenderSig = sig;
+      renderLbRows(list, highlightId);
+    };
+    if (lbRemoteCache && Date.now() - lbRemoteAt < 30000) { paint(lbRemoteCache, false); return; } // instant paint from cache
+    paint(lbRemoteCache, false);
     fetchRemoteScores().then(remote => {
       if (!remote) return;
-      const seen = new Set(remote.map(e => String(e.id)));
-      const localOnly = lbEntries.filter(e => !seen.has(String(e.id)));
-      localOnly.forEach(e => syncScoreRemote(e)); // backfill older local saves to the shared board
-      const merged = remote.concat(localOnly);
-      merged.sort(lbCompare);
-      renderLbRows(merged.slice(0, 50), highlightId);
+      lbRemoteCache = remote; lbRemoteAt = Date.now();
+      paint(remote, true);
     });
   }
 
@@ -2573,6 +2583,7 @@
   // Screen-space fit only for the compact main menu. Submenus are separate
   // overlays with their own scrollable panels, so opening one never shrinks
   // this card (and widening a window only ever scales this screen up).
+  let fitCacheKey = '';
   function fitMenuCard() {
     const card = $('menuCard');
     const overlay = $('menuOverlay');
@@ -2580,6 +2591,9 @@
     const aw = overlay.clientWidth - 40;
     const ah = overlay.clientHeight - 40;
     if (!aw || !ah) return;
+    const fitKey = aw + 'x' + ah;
+    if (fitKey === fitCacheKey) return; // same viewport as last fit: skip sync layout reads entirely
+    fitCacheKey = fitKey;
     const w = card.offsetWidth, h = Math.max(card.offsetHeight, card.scrollHeight); // offset sizes ignore transforms: no reset needed
     if (!w || !h) return;
     const s = Math.min(aw / w, ah / h, 1.25);
