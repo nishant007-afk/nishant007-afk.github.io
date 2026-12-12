@@ -887,9 +887,6 @@
           <div class="mp-row" id="inviteRow" style="display:none;">
             <button class="ghost-btn mp-btn" id="copyInviteBtn" title="Copy a link friends can open to join this room"><span data-icon="globe"></span> COPY INVITE LINK</button>
           </div>
-          <div class="mp-row">
-            <button class="ghost-btn mp-btn" id="mapSizeBtn" title="Bigger map for 3-4 players (reloads the page)">MAP: STANDARD</button>
-          </div>
         </div>
         <div class="mp-players" id="mpPlayers"></div>
         <div class="mp-sec">
@@ -1045,8 +1042,7 @@
 
   // ================= constants =================
   let VIEW_W = 900, VIEW_H = 560; // width adapts to screen aspect in fitCanvas (height fixed at 560 world units)
-  const GRAND_MAP = new URLSearchParams(location.search).get('map') === 'grand';
-  const WORLD = GRAND_MAP ? { w: 3200, h: 2200 } : { w: 2400, h: 1700 };
+  const WORLD = { w: 2400, h: 1700 };
   const WX = WORLD.w / 2400, WY = WORLD.h / 1700; // world-gen scale factors (standard map = 1)
   // Deliberate pacing: a real opening minute (not a trickle), pressure builds over ~6 minutes.
   const TUNING = {
@@ -2374,7 +2370,7 @@
   }
 
   function hpScaleFor() {
-    return Math.pow(1.16, diffTier - 1) * (1 + elapsed / 300) * (1 + (Math.max(1, allPlayers().length) - 1) * 0.18);
+    return Math.pow(1.16, diffTier - 1) * (1 + elapsed / 300);
   }
 
   function spawnEnemy(forceElite, forceType) {
@@ -3664,8 +3660,7 @@
 
   function startNextWave() {
     waveNum++;
-    const pcCount = Math.max(1, allPlayers().length);
-    const count = Math.min(WAVES_CFG.baseCount + (waveNum - 1) * WAVES_CFG.countPerWave + (diffTier - 1) * WAVES_CFG.countPerTier + (pcCount - 1) * 3, WAVES_CFG.maxCount + (pcCount - 1) * 6);
+    const count = Math.min(WAVES_CFG.baseCount + (waveNum - 1) * WAVES_CFG.countPerWave + (diffTier - 1) * WAVES_CFG.countPerTier, WAVES_CFG.maxCount);
     const theme = waveNum % 5 === 0 ? 'chargers' : waveNum % 5 === 1 ? 'mix' : waveNum % 5 === 2 ? 'mites' : waveNum % 5 === 3 ? 'splitters' : 'mix';
     const label = theme === 'chargers' ? 'CHARGERS INCOMING!'
       : theme === 'mites' ? 'A SWARM RUSHES IN!'
@@ -5117,12 +5112,11 @@
       const rootPath = gi >= 0 ? location.pathname.slice(0, gi) + '/' : location.pathname;
       base = location.origin + rootPath;
     }
-    const mapSuffix = GRAND_MAP ? '&map=grand' : '';
     if (label.indexOf('PUBLIC') === 0) {
       const n = slot || publicSlot || 1;
-      return base + '?room=PUBLIC&slot=' + n + mapSuffix;
+      return base + '?room=PUBLIC&slot=' + n;
     }
-    return base + '?room=' + label + mapSuffix;
+    return base + '?room=' + label;
   }
   function updateInviteUI() {
     const row = $('inviteRow');
@@ -5254,7 +5248,7 @@
       const idx = nextPlayerIdx++; // never reused, even after a leave (no color/index collisions)
       entry.netId = 'p' + (++netCounter);
       entry.remote = createRemotePlayer(entry.netId, idx, msg.name);
-      try { entry.conn.send({ t:'welcome', playerId: entry.netId, index: idx, playing: state === 'playing' || state === 'draft', level, world: { w: WORLD.w, h: WORLD.h }, draft: state === 'draft' ? { choices: draftChoices.map(c => c.id), R, rerolls, pending: pendingLevels } : null }); } catch(e) {}
+      try { entry.conn.send({ t:'welcome', playerId: entry.netId, index: idx, playing: state === 'playing' || state === 'draft', level, draft: state === 'draft' ? { choices: draftChoices.map(c => c.id), R, rerolls, pending: pendingLevels } : null }); } catch(e) {}
       showBanner(entry.remote.name.toUpperCase() + ' JOINED!', true);
       toast(entry.remote.name + ' joined your run');
       tone(660, .12, 'triangle', .07, 990);
@@ -5293,14 +5287,6 @@
   function handleGuestData(msg) {
     if (!msg || !msg.t) return;
     if (msg.t === 'welcome') {
-      if (msg.world && (msg.world.w !== WORLD.w || msg.world.h !== WORLD.h)) {
-        // Host is on a different map size: reload at their size (invite
-        // auto-join re-runs from the preserved room param).
-        const u = new URL(location.href);
-        if (msg.world.w > 2400) u.searchParams.set('map', 'grand'); else u.searchParams.delete('map');
-        location.replace(u.toString());
-        return;
-      }
       guestRetried = false;
       clearTimeout(joinTimer);
       myNetId = msg.playerId;
@@ -5542,17 +5528,7 @@
   $('hostBtn').addEventListener('click', hostRoom);
   const hostPlayEl = $('hostPlayBtn');
   if (hostPlayEl) hostPlayEl.addEventListener('click', () => { ensureAudio(); startGame(); });
-  const mapSizeBtn = $('mapSizeBtn');
-  if (mapSizeBtn) {
-    mapSizeBtn.textContent = GRAND_MAP ? 'MAP: GRAND (4P) ✓' : 'MAP: STANDARD — tap for GRAND (4P)';
-    mapSizeBtn.addEventListener('click', () => {
-      if (netRole !== 'solo') { toast('Map size is locked once a room is open'); return; }
-      const u = new URL(location.href);
-      if (GRAND_MAP) u.searchParams.delete('map'); else u.searchParams.set('map', 'grand');
-      u.searchParams.delete('room'); u.searchParams.delete('slot');
-      location.href = u.toString();
-    });
-  }
+
   $('joinBtn').addEventListener('click', () => joinRoom(false));
   $('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); joinRoom(); } });
   $('mpCodeBig').addEventListener('click', () => {
