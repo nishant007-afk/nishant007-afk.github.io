@@ -800,7 +800,7 @@
   .heat-bar{width:128px; height:6px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; border:1px solid rgba(255,154,60,.35);}
   .heat-fill{height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#ff9a3c,#ffd166); transition:width .15s linear;}
   .heat-lbl{font-family:'Bungee',cursive; font-size:9px; letter-spacing:.1em; color:var(--gold); white-space:nowrap;}
-  .map-wrap.expanded #minimap{width:min(64vw, 620px); height:auto; aspect-ratio:148/104; cursor:zoom-out;}
+  .map-wrap.expanded #minimap{width:min(64vw, 620px, 74vh); height:auto; aspect-ratio:148/104; cursor:zoom-out;}
   #minimap{cursor:zoom-in;}
   /* Themed cursor: hearth flame (fine pointers only; touch devices unaffected) */
   @media (pointer:fine){
@@ -1055,7 +1055,7 @@
     <div class="boost-bar" id="boostBar"></div>
     <div id="firstHint" style="display:none;"></div>
 
-    <div class="banner" id="banner">⭐ ELITE!</div>
+    <div class="banner" id="banner" aria-live="polite">⭐ ELITE!</div>
 
     <div class="fps-meter" id="fpsMeter">60 FPS</div>
 
@@ -1087,7 +1087,7 @@
           <button class="menu-tile" id="menuSettingsBtn" title="Settings" aria-label="Settings"><span class="mi-ico" data-icon="gear"></span><span class="mi-tlabel">Settings</span></button>
         </div>
       </nav>
-      <div class="welcome-ad" id="menuAdSlot"></div>
+      <div class="welcome-ad" id="menuAdSlot" data-ad-slot="menu"></div>
     </div>
     </div>
 
@@ -1110,7 +1110,7 @@
           <span class="mp-ticket-lbl">ACTIVE ROOM CODE</span>
           <button class="mp-close-btn" id="mpCloseRoomBtn" style="display:none;" title="Close this room">CLOSE ROOM</button>
         </div>
-        <div class="mp-code-big" id="mpCodeBig" style="display:none;" title="Click to copy invite link"></div>
+        <div class="mp-code-big" id="mpCodeBig" style="display:none;" title="Click to copy invite link" tabindex="0" role="button" aria-label="Room code, activate to copy invite link"></div>
         <div class="mp-ticket-actions" id="inviteRow" style="display:none;">
           <button class="ghost-btn mp-btn" id="copyCodeBtn">COPY CODE</button>
           <button class="ghost-btn mp-btn" id="copyInviteBtn" title="Copy a link friends can open to join this room"><span data-icon="globe"></span> COPY INVITE LINK</button>
@@ -1132,7 +1132,7 @@
             <button class="ghost-btn mp-btn" id="hostBtn">⌂ HOST PRIVATE</button>
           </div>
           <div class="mp-join-row">
-            <input id="joinCode" class="mp-code mp-code-wide" placeholder="CODE OR LINK" autocomplete="off" spellcheck="false">
+            <input id="joinCode" class="mp-code mp-code-wide" placeholder="CODE OR LINK" autocomplete="off" spellcheck="false" aria-label="Room code or invite link">
             <button class="ghost-btn mp-btn" id="joinBtn">JOIN</button>
           </div>
         </div>
@@ -1164,23 +1164,23 @@
       <div class="settings-panel">
         <div class="set-row">
           <div class="set-info"><div class="set-name">Music volume</div></div>
-          <div class="set-control"><input type="range" class="set-range" id="setMusicVol" min="0" max="100" value="50"><span class="set-val" id="setMusicVal">50%</span></div>
+          <div class="set-control"><input type="range" class="set-range" id="setMusicVol" min="0" max="100" value="50" aria-label="Music volume"><span class="set-val" id="setMusicVal">50%</span></div>
         </div>
         <div class="set-row">
           <div class="set-info"><div class="set-name">Sound effects volume</div></div>
-          <div class="set-control"><input type="range" class="set-range" id="setSfxVol" min="0" max="100" value="80"><span class="set-val" id="setSfxVal">80%</span></div>
+          <div class="set-control"><input type="range" class="set-range" id="setSfxVol" min="0" max="100" value="80" aria-label="Sound effects volume"><span class="set-val" id="setSfxVal">80%</span></div>
         </div>
         <div class="set-row">
           <div class="set-info"><div class="set-name">Screen shake</div></div>
-          <label class="switch"><input type="checkbox" id="setShake" checked><span class="slider"></span></label>
+          <label class="switch"><input type="checkbox" id="setShake" checked aria-label="Screen shake"><span class="slider"></span></label>
         </div>
         <div class="set-row">
           <div class="set-info"><div class="set-name">Damage numbers</div></div>
-          <label class="switch"><input type="checkbox" id="setDmg" checked><span class="slider"></span></label>
+          <label class="switch"><input type="checkbox" id="setDmg" checked aria-label="Damage numbers"><span class="slider"></span></label>
         </div>
         <div class="set-row">
           <div class="set-info"><div class="set-name">Reduce flashes</div></div>
-          <label class="switch"><input type="checkbox" id="setFlash"><span class="slider"></span></label>
+          <label class="switch"><input type="checkbox" id="setFlash" aria-label="Reduce flashes"><span class="slider"></span></label>
         </div>
         <div class="set-row">
           <div class="set-info"><div class="set-name">Particles</div></div>
@@ -1233,7 +1233,7 @@
           <button class="ghost-btn" id="quitBtn">MAIN MENU</button>
         </div>
       </div>
-      <div id="pauseAdSlot"></div>
+      <div id="pauseAdSlot" data-ad-slot="pause"></div>
       
     </div>
     </div>
@@ -1257,7 +1257,7 @@
           <button class="ghost-btn mp-btn" id="lbSaveBtn">SAVE SCORE</button>
         </div>
       </div>
-      <div id="overAdSlot"></div>
+      <div id="overAdSlot" data-ad-slot="gameover"></div>
       <div class="btn-row">
         <button class="big-btn" id="retryBtn">↻&nbsp; PLAY AGAIN</button>
         <button class="ghost-btn" id="overArmoryBtn">✦ SHOP</button>
@@ -1283,7 +1283,7 @@
   </div><!-- /.layout -->
 </div><!-- /.page -->
 
-<div id="toasts"></div>
+<div id="toasts" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="data/config.js"></script>
 <script src="src/icons.js"></script>
@@ -1300,16 +1300,6 @@
   let VIEW_W = 900, VIEW_H = 560; // width adapts to screen aspect in fitCanvas (height fixed at 560 world units)
   const WORLD = { w: 2400, h: 1700 };
   const WX = WORLD.w / 2400, WY = WORLD.h / 1700; // world-gen scale factors (standard map = 1)
-  // Deliberate pacing: a real opening minute (not a trickle), pressure builds over ~6 minutes.
-  const TUNING = {
-    spawnBase: 1.05,     // seconds between spawns at t=0
-    spawnMin: 0.38,      // fastest spawn interval
-    spawnRamp: 0.0035,   // interval reduction per second survived
-    capBase: 20,         // simultaneous enemies at t=0
-    capPerSec: 0.15,     // +9/minute
-    capMax: 72,
-    hpScaleDiv: 220      // legacy reference (hpScaleFor uses tier/time directly)
-  };
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   const minimap = document.getElementById('minimap');
@@ -1354,6 +1344,9 @@
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (raw) {
       if (raw.meta) meta = Object.assign(meta, raw.meta);
+      for (const k of ['stardust','dmgLvl','hpLvl','speedLvl','magnetLvl','greedLvl']) { const n = Number(meta[k]); meta[k] = isFinite(n) && n > 0 ? Math.floor(n) : 0; }
+      meta.lifetime = { kills: 0, waves: 0, time: 0, ...(meta.lifetime && typeof meta.lifetime === 'object' ? meta.lifetime : {}) };
+      for (const k of ['kills','waves','time']) { const n = Number(meta.lifetime[k]); meta.lifetime[k] = isFinite(n) && n > 0 ? Math.floor(n) : 0; }
       if (raw.best) best = Object.assign(best, raw.best);
       muted = !!raw.muted;
       if (raw.settings) settings = Object.assign(settings, raw.settings);
@@ -1419,11 +1412,12 @@
       return Array.isArray(data) ? data : null;
     } catch (e) { return null; }
   }
-  function qualifiesForBoard(time) {
+  function qualifiesForBoard(time, wave) {
     if (!time || time < 5) return false;
     if (lbEntries.length < 25) return true;
     const last = lbEntries[lbEntries.length - 1];
-    return time > last.time || waveNum > last.wave;
+    wave = wave === undefined ? waveNum : wave;
+    return wave > last.wave || (wave === last.wave && time > last.time); // matches the wave-first board sort
   }
   function renderLbRows(list, highlightId) {
     const box = $('lbRows');
@@ -1556,13 +1550,6 @@
     setTimeout(() => { if (!finished) finish(false); }, 90000);
     return true;
   }
-  function showAd(kind) {
-    // kind: 'menu' | 'gameover' | 'pause' | 'rewarded'
-    if (!adsConfigured()) return false;
-    if (kind === 'rewarded') return showRewardedAd();
-    adsSeen++;
-    return true;
-  }
   function adSlotHTML(kind) {
     if (!adsConfigured()) return '';
     const slot = AD_CONFIG.slots[kind];
@@ -1598,7 +1585,7 @@
     dmgLvl: { name:'Kindled Fury', icon:'sword', desc:'+10% damage on every flame.', effect:l=>'Damage +' + (l*10) + '% to +' + ((l+1)*10) + '%' },
     hpLvl: { name:'Deep Roots', icon:'heart', desc:'+15 maximum health.', effect:l=>'Health ' + (100+l*15) + ' to ' + (100+(l+1)*15) },
     speedLvl: { name:'Swift Winds', icon:'boot', desc:'+4% movement speed.', effect:l=>'Speed +' + (l*4) + '% to +' + ((l+1)*4) + '%' },
-    magnetLvl: { name:'Star Compass', icon:'magnet', desc:'+15% starlight pickup radius.', effect:l=>'Magnet +' + (l*15) + '% to +' + ((l+1)*15) + '%' },
+    magnetLvl: { name:'Star Compass', icon:'magnet', desc:'+18% starlight pickup radius.', effect:l=>'Magnet +' + (l*18) + '% to +' + ((l+1)*18) + '%' },
     greedLvl: { name:'Stardust Charm', icon:'gem', desc:'+20% Stardust on every run.', effect:l=>'Stardust +' + (l*20) + '% to +' + ((l+1)*20) + '%' }
   };
   const ARMORY = Object.entries(window.EMBERFALL_CONFIG.tuning.armory).map(([id, c]) => ({ id, ...ARMORY_META[id], base: c.base, max: c.max }));
@@ -1616,10 +1603,9 @@
   let pendingLevels = 0;
   let runStardust = 0;
   let shake = 0, hurtFlash = 0, deathT = 0;
-  let spawnTimer = 0.5, eliteTimer = 80, leafTimer = 0;
+  let spawnTimer = 0.5, leafTimer = 0;
   let waveNum = 0, waveTimer = 0;
   let waveQueue = [], waveActive = false, waveElitePending = false;
-  const WAVE_PERIOD = 25;
   let bossTimer = 140, bossCount = 0, bossRef = null, rerolls = 1;
   let diffTier = 1;
   let frameCount = 0;
@@ -1707,6 +1693,7 @@
   let fastConn = null;
   let hostConns = [];
   let snapSeq = 0;
+  let hostNovaFx = null, novaFxSeq = 0, lastNovaFxId = 0; // host nova ring echoes to guests via snapshot
   let lastSnapSeq = 0;
   let remotes = [];
   let viewProjectiles = [];
@@ -1714,6 +1701,7 @@
   let myIndex = 0;
   let guestRunStarted = false; // true only after the host actually starts a run for us
   let guestRetried = false; // one auto-reconnect attempt per drop
+  let everWelcomed = false, lastJoinWasPublic = false, hostPausedByHost = false;
   let bondT = 0, bondOn = false; // Ember Bond: proximity bonus in multiplayer
   let comboCount = 0, comboT = 0, lastHurtAt = -99, campfireHealing = false;
   // Ember Surge heat, world events, map pings, cover obstacles, cursor aim bias
@@ -1729,7 +1717,7 @@
     const e = x >= WORLD.w / 2, n = y < WORLD.h / 2;
     return n ? (e ? 'NE' : 'NW') : (e ? 'SE' : 'SW');
   }
-  let guestDraftReady = {}, teamDraft = {};
+  let guestDraftReady = {}, teamDraft = {}, guestDraftChoices = {};
   let joinTimer = null; // join watchdog: starts at JOIN tap, covers hung signaling sockets too
   let wakeLock = null;
   async function holdWakeLock() { try { if ('wakeLock' in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
@@ -2337,6 +2325,7 @@
   window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   window.addEventListener('blur', () => { keys.clear(); joy.active = false; if (state === 'playing') togglePause(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') togglePause(true); });
+  window.addEventListener('pagehide', () => bankIfMidRun()); // closing the tab mid-run still banks earnings
 
   function pointerToGame(e) {
     const rect = canvas.getBoundingClientRect();
@@ -2389,9 +2378,11 @@
     pendingLevels = 0; runStardust = 0;
     shake = 0; hurtFlash = 0; timeScale = 1;
     comboCount = 0; comboT = 0; bondT = 0; bondOn = false; lastHurtAt = -99; campfireHealing = false; player.shrineCd = [0, 0, 0]; computeStats();
-    spawnTimer = 0.35; eliteTimer = rand(70, 95);
+    spawnTimer = 0.35;
     waveNum = 0; waveTimer = 1.2; waveQueue = []; waveActive = false; waveElitePending = false; // first wave lands just after spawn protection fades
     revivedOnce = false; pendingScore = null;
+    bankedBase = { kills: 0, minutes: 0, level: 0, run: 0 };
+    player.lastHurtAt = -99; // per-player campfire hurt timer (was only resetting the dead global)
     boosts = { inferno:0, rapid:0, magnet:0 };
     renderBoostBar();
     syncBoostButtons();
@@ -2438,6 +2429,7 @@
       return;
     }
     keys.clear(); joy.active = false;
+    bankIfMidRun(); // restart from pause banks the current run instead of discarding it
     resetRun();
     if (netRole === 'guest') { player.x = Math.min(WORLD.w - 40, player.x + 36); player.y += 6; } // spawn beside the host, not inside their flame
     state = 'playing';
@@ -2450,6 +2442,7 @@
   }
 
   function goMenu() {
+    bankIfMidRun(); // quitting mid-run keeps the run's earnings
     if (netRole === 'host') broadcastNet({ t:'hostMenu' });
     if (netRole === 'guest') guestRunStarted = false;
     releaseWakeLock();
@@ -2472,7 +2465,9 @@
   }
 
   function togglePause(force) {
+    if (netRole === 'guest' && hostPausedByHost && state === 'paused' && force !== true) return; // host owns the pause clock
     if (state === 'playing' && force !== false) {
+      if (netRole === 'host') broadcastNet({ t:'hostPause' });
       state = 'paused';
       updatePauseStats();
       syncBoostButtons();
@@ -2481,6 +2476,7 @@
       showOverlay('pauseOverlay');
       if (!isZoomedView()) preloadRewardedAd('pause');
     } else if (state === 'paused' && force !== true) {
+      if (netRole === 'host') broadcastNet({ t:'hostResume' });
       state = 'playing';
       hideOverlays();
       holdWakeLock();
@@ -2490,27 +2486,40 @@
   }
 
   let revivedOnce = false, pendingScore = null;
-  function gameOver() {
-    state = 'over';
-    releaseWakeLock();
-    timeScale = 1;
+  // Bank the run's earnings ONCE per delta: quit/restart/tab-close all bank, and an
+  // ad-revive continues from the banked totals instead of paying the same run twice.
+  let bankedBase = { kills: 0, minutes: 0, level: 0, run: 0 };
+  function greedMul() { return 1 + meta.greedLvl * ECON.greedPerLevel; } // stardust popups/banners show greed-multiplied values
+  function bankRun() {
     const minutes = elapsed / 60;
-    const earned = Math.floor((kills * ECON.stardustPerKill + minutes * ECON.stardustPerMinute + level * ECON.stardustPerLevel + runStardust) * (1 + meta.greedLvl * ECON.greedPerLevel));
+    const earned = Math.floor(((kills - bankedBase.kills) * ECON.stardustPerKill + (minutes - bankedBase.minutes) * ECON.stardustPerMinute + (level - bankedBase.level) * ECON.stardustPerLevel + (runStardust - bankedBase.run)) * greedMul());
     meta.stardust += earned;
-    const isRecord = elapsed > best.time;
-    if (isRecord) { best.time = Math.floor(elapsed); }
+    if (elapsed > best.time) best.time = Math.floor(elapsed);
     if (kills > best.kills) best.kills = kills;
     if (level > best.level) best.level = level;
     if (waveNum > best.wave) best.wave = waveNum;
     meta.lifetime = meta.lifetime || { kills: 0, waves: 0, time: 0 };
-    meta.lifetime.kills += kills;
+    meta.lifetime.kills = (meta.lifetime.kills || 0) + (kills - bankedBase.kills);
     meta.lifetime.waves = Math.max(meta.lifetime.waves || 0, waveNum);
-    meta.lifetime.time += Math.floor(elapsed);
-    const qualifies = qualifiesForBoard(Math.floor(elapsed));
+    meta.lifetime.time = (meta.lifetime.time || 0) + Math.floor(elapsed - bankedBase.minutes * 60);
+    bankedBase = { kills, minutes, level, run: runStardust };
+    saveGame();
+    return earned;
+  }
+  function bankIfMidRun() {
+    if ((state === 'playing' || state === 'paused' || state === 'draft') && elapsed > 3) bankRun();
+  }
+  function gameOver() {
+    state = 'over';
+    releaseWakeLock();
+    timeScale = 1;
+    const isRecord = elapsed > best.time;
+    const earned = bankRun();
+    try { if (window.parent && window.parent !== window && typeof window.parent.PlayHiveReportStats === 'function') window.parent.PlayHiveReportStats('emberfall', { time: Math.floor(elapsed), kills, level, wave: waveNum }); } catch (e) {}
+    const qualifies = qualifiesForBoard(Math.floor(elapsed), waveNum);
     if (qualifies) {
       pendingScore = { id: Date.now() + Math.floor(Math.random() * 9999), name: lbName || 'Flame', time: Math.floor(elapsed), kills, level, wave: waveNum };
     } else pendingScore = null;
-    saveGame();
     $('finalTime').textContent = fmtTime(elapsed);
     $('finalKills').textContent = fmt(kills);
     $('finalLevel').textContent = level;
@@ -2521,7 +2530,7 @@
     if (qualifies) $('lbNameInput').value = lbName || '';
     $('overAdSlot').innerHTML = adSlotHTML('gameover');
     pushDisplayAds($('overAdSlot'));
-    const canRevive = rewardedConfigured() && !revivedOnce && elapsed > 8;
+    const canRevive = rewardedConfigured() && !revivedOnce && elapsed > 8 && netRole === 'solo'; // revive is solo-only (co-op has partner revives)
     $('reviveBtn').style.display = canRevive ? '' : 'none';
     setHudVisible(false);
     $('bossBar').style.display = 'none';
@@ -2530,9 +2539,11 @@
     sndOver();
   }
   function reviveFromAd() {
+    if (netRole !== 'solo') { toast('Revive is solo-only — your partner can raise you'); return; }
     showRewardedAd(complete => {
       if (!complete || revivedOnce || state !== 'over') return;
       revivedOnce = true;
+      pendingScore = null; // pre-revive score was already banked; only post-revive deltas pay out now
       player.alive = true;
       player.hp = Math.round(S.maxHp * 0.5);
       player.invulnT = 2.5;
@@ -2624,13 +2635,15 @@
   }
 
   function hpScaleFor() {
-    return Math.pow(1.16, diffTier - 1) * (1 + elapsed / 300);
+    return Math.min(WAVES_CFG.hpScaleCap || 40, Math.pow(1.16, diffTier - 1) * (1 + elapsed / 300)); // capped: exponential HP wall made late runs unkillable
   }
+  function enemyDmgScale() { return 1 + (diffTier - 1) * (WAVES_CFG.dmgPerTier || 0.08); }
 
-  function spawnEnemy(forceElite, forceType) {
+  function spawnEnemy(forceElite, forceType, opts) {
+    opts = opts || {};
     const type = forceType || pickEnemyType();
     const pos = spawnPos();
-    const elite = !!forceElite || (elapsed > 80 && Math.random() < Math.min(0.05, (elapsed-80)/4000));
+    const elite = !!forceElite || (!opts.forceNormal && elapsed > 80 && Math.random() < Math.min(0.05, (elapsed-80)/4000));
     const hpScale = hpScaleFor();
     const e = {
       id: nextId++, type, elite,
@@ -2647,12 +2660,11 @@
     if (elite) {
       e.r *= 1.65; e.hp *= 8; e.maxHp = e.hp; e.dmg = Math.round(e.dmg*1.6);
       e.speed *= 0.92; e.xp *= 6;
-      showBanner('⭐ AN ELITE SHADOW APPROACHES!');
-      tone(196,.3,'sawtooth',.07,98);
+      if (!opts.quiet) { showBanner('⭐ AN ELITE SHADOW APPROACHES!'); tone(196,.3,'sawtooth',.07,98); }
     }
     const tierNow = 1 + Math.floor(elapsed / 60);
     e.speed *= 1 + Math.min(0.35, (tierNow - 1) * 0.03);
-    e.dmg = Math.max(1, Math.round(e.dmg * (1 + (tierNow - 1) * 0.08)));
+    e.dmg = Math.max(1, Math.round(e.dmg * (1 + (tierNow - 1) * (WAVES_CFG.dmgPerTier || 0.08))));
     enemies.push(e);
     return e;
   }
@@ -2663,7 +2675,7 @@
     const e = {
       id: nextId++, type: 'boss', elite: true,
       x: pos.x, y: pos.y, vx: 0, vy: 0, kbx: 0, kby: 0,
-      r: 46, hp, maxHp: hp, speed: 58, dmg: 26, xp: 36, color: '#241a38',
+      r: 46, hp, maxHp: hp, speed: 58, dmg: Math.round(26 * (1 + Math.floor(elapsed / 60) * (WAVES_CFG.dmgPerTier || 0.08))), xp: 36, color: '#241a38',
       state: 'chase', stateT: 0, dashDX: 0, dashDY: 0, dashCd: 0,
       patternT: 2.2, patternIdx: 0, enraged: false,
       flashT: 0, touchCd: 0, orbitCd: 0, spawnT: 0.6, squashT: 0, wob: 0, dead: false
@@ -2720,6 +2732,7 @@
     popups.push({ x, y: y - 9, text, color, life: big ? 1.1 : 0.75, big: !!big });
   }
 
+  let tickSilent = false; // set around burn/scorch DoT ticks so they don't buzz or spam particles
   function damageEnemy(e, dmg, kx, ky) {
     if (e.dead) return false;
     if (netRole === 'guest') {
@@ -2733,11 +2746,11 @@
     e.hp -= dmg;
     e.flashT = 0.09;
     e.squashT = 0.12;
-    const resist = e.type==='brute' ? 0.25 : 1;
+    const resist = e.type==='boss' ? 0.12 : e.elite ? 0.5 : e.type==='brute' ? 0.25 : 1; // boss/elites must not be perma-kited by bolt knockback
     e.kbx += kx * resist; e.kby += ky * resist;
-    burst(e.x, e.y, e.elite ? '#ffb020' : '#b79cff', 2, 150, 0.28, 2.2);
-    if (settings.dmgNumbers && (dmg >= 20 || e.hp <= 0)) addPopup(e.x + rand(-8,8), e.y - e.r - 6, '' + Math.round(dmg), dmg >= 30 ? '#ffd166' : '#ffffff', dmg >= 30);
-    sndHitE();
+    if (!tickSilent) burst(e.x, e.y, e.elite ? '#ffb020' : '#b79cff', 2, 150, 0.28, 2.2);
+    if (!tickSilent && settings.dmgNumbers && (dmg >= 20 || e.hp <= 0)) addPopup(e.x + rand(-8,8), e.y - e.r - 6, '' + Math.round(dmg), dmg >= 30 ? '#ffd166' : '#ffffff', dmg >= 30);
+    if (!tickSilent) sndHitE(); // DoT ticks (burn/scorch) stay silent instead of buzzing & draining the particle cap
     if (e.hp <= 0) {
       e.dead = true;
       killEnemy(e);
@@ -2758,7 +2771,7 @@
     if (e.elite) {
       shake = Math.max(shake, 7);
       runStardust += 5;
-      addPopup(e.x, e.y-30, '+5 ✦', '#67e8f9', true);
+      addPopup(e.x, e.y-30, '+' + Math.round(5 * greedMul()) + ' ✦', '#67e8f9', true);
       if (Math.random() < 0.65) pickups.push({ id: nextId++, x:e.x, y:e.y, type:'heart', t:0 });
       pickups.push({ id: nextId++, x:e.x + rand(-14, 14), y:e.y + rand(-14, 14), type:'kindling', t:0 });
     } else if (e.type === 'brute' && Math.random() < 0.18) {
@@ -2767,13 +2780,15 @@
     // xp gems: tougher shadows burst into more diamonds
     let gemCount = e.type==='boss' ? 24 : e.type==='brute' ? 10 : e.type==='splitter' ? 4 : e.type==='charger' ? 4 : e.type==='spitter' ? 5 : 2;
     if (e.elite && e.type !== 'boss') gemCount = Math.round(gemCount * 3);
+    gemCount = Math.max(1, Math.min(gemCount, e.xp)); // gems always sum EXACTLY to e.xp (was ~2x overpay)
     for (let i=0;i<gemCount;i++) {
-      const v = i === 0 ? Math.max(1, e.xp - (gemCount - 1)) : 1;
+      const v = Math.floor(e.xp / gemCount) + (i === gemCount - 1 ? (e.xp - Math.floor(e.xp / gemCount) * gemCount) : 0);
       const a = rand(0, Math.PI*2), sp = rand(30, 125);
       gems.push({ id: nextId++, x:e.x, y:e.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, val:v, t:rand(0,6) });
     }
     if (e.type === 'boss') {
       bossRef = null;
+      bossTimer = Math.max(105, 165 - bossCount * 12); // cadence runs death-to-spawn, not spawn-to-spawn
       runStardust += 15;
       shake = Math.max(shake, 12);
       burst(e.x, e.y, '#ffb020', 26, 340, 0.8, 4);
@@ -2781,11 +2796,11 @@
       enemyBullets = [];
       pickups.push({ id: nextId++, x: e.x, y: e.y, type:'heart', t:0 });
       showBanner('★ THE HUNGRY DARK FALLS ★');
-      addPopup(e.x, e.y - 40, '+15 ✦', '#67e8f9', true);
+      addPopup(e.x, e.y - 40, '+' + Math.round(15 * greedMul()) + ' ✦', '#67e8f9', true);
       tone(98, .6, 'sawtooth', .09, 49);
     } else if (e.type === 'splitter') {
       for (let i=0;i<2;i++) {
-        const m = spawnEnemy(false);
+        const m = spawnEnemy(false, undefined, { forceNormal: true });
         m.type = 'mite'; m.r=15; m.hp=m.maxHp=11*hpScaleFor(); m.speed=rand(118,140); m.dmg=8; m.xp=1; m.color='#3b2d57'; m.elite=false;
         m.x = e.x + rand(-18,18); m.y = e.y + rand(-18,18);
       }
@@ -2818,7 +2833,7 @@
     burst(p.x, p.y, '#ff9a3c', 22, 280, 0.6, 3.2);
     if (p === player) {
       tone(200, .4, 'sawtooth', .08, 60);
-      showBanner('DOWN! RESPAWNING NEAR YOUR FLAME...');
+      showBanner(allPlayers().length > 1 ? 'DOWN! RESPAWNING NEAR YOUR FLAME...' : 'THE FLAME GOES OUT...'); // solo has no respawn - say so
     } else {
       showBanner('A FLAME HAS FALLEN!');
     }
@@ -2862,7 +2877,6 @@
     updateHud(true);
   }
 
-  function damagePlayer(dmg, fromX, fromY) { damagePlayerEntity(player, dmg, fromX, fromY); }
 
   function addXP(v) {
     xp += v * S.xpMul * (1 + 0.1 * Math.min(5, Math.floor(comboCount / 8))); // kill-chain combo bonus
@@ -2915,8 +2929,11 @@
     const pool = DRAFT_ITEMS.filter(it => (R[it.id] || 0) < it.max && evoReady(it));
     for (let i=pool.length-1;i>0;i--) { const j = Math.floor(nextRand()*(i+1)); const t = pool[i]; pool[i]=pool[j]; pool[j]=t; }
     draftChoices = pool.slice(0,3);
-    while (draftChoices.length < 3) {
-      draftChoices.push(player.hp < S.maxHp * 0.85 ? FALLBACK_DEFS.fallbackHeal : FALLBACK_DEFS.fallbackCache);
+    while (draftChoices.length < 3) { // alternate fallbacks so an exhausted pool never offers the same card x3
+      const hurt = player.hp < S.maxHp * 0.85;
+      draftChoices.push(draftChoices.length % 2 === 0
+        ? (hurt ? FALLBACK_DEFS.fallbackHeal : FALLBACK_DEFS.fallbackCache)
+        : (hurt ? FALLBACK_DEFS.fallbackCache : FALLBACK_DEFS.fallbackHeal));
     }
   }
 
@@ -2956,7 +2973,7 @@
       rb.disabled = rerolls <= 0 || draftTakeAll;
     }
     const dab = $('draftAdBtn');
-    if (dab) dab.style.display = (!draftTakeAll && netRole !== 'guest') ? '' : 'none';
+    if (dab) dab.style.display = (!draftTakeAll && netRole !== 'guest' && rewardedConfigured()) ? '' : 'none'; // never show a dead CTA while rewarded ads are off
     const dp = $('draftPending');
     dp.style.display = pendingLevels > 1 ? 'block' : 'none';
     if (pendingLevels > 1) dp.textContent = '+' + (pendingLevels - 1) + ' more';
@@ -2975,7 +2992,7 @@
 
   function openDraft() {
     state = 'draft';
-    guestDraftReady = {};
+    guestDraftReady = {}; guestDraftChoices = {};
     draftTakeAll = false; draftTaken = new Set();
     rollDraft();
     renderDraftCards();
@@ -3034,7 +3051,10 @@
     const it = draftChoices[idx];
     if (!it) return;
     if (netRole === 'guest') {
+      if (teamDraft[myNetId]) return; // one recorded pick per guest per draft
       teamDraft[myNetId] = true;
+      draftTaken.add(idx);
+      renderDraftCards(); // immediate local feedback; the HOST's pick still closes the shared draft
       if (netConn && netConn.open) netConn.send({ t:'draftPick', idx });
       return;
     }
@@ -3179,7 +3199,7 @@
     // and a shockwave that burns away nearby shadow bolts.
     const dc = Math.hypot(p.x - WORLD.w / 2, p.y - WORLD.h / 2);
     if (dc < 130 && (p.kindling || 0) > 0 && !(p.stokeT > 0)) {
-      const n = p.kindling; p.kindling = 0; p.stokeT = WORLD_CFG.kindling.stokeSec;
+      const n = p.kindling; p.kindling = 0; p.stokeT = Math.min(60, WORLD_CFG.kindling.stokeSec + (n - 1) * 8); // more kindling = longer stoke (was: any amount = same 25s)
       rings.push({ x: WORLD.w / 2, y: WORLD.h / 2, r: 10, maxR: WORLD_CFG.kindling.shockwaveR, life: 0.55, maxLife: 0.55, color: '#ffd166' });
       burst(WORLD.w / 2, WORLD.h / 2, '#ff9a3c', 30, 340, 0.7, 3.6);
       for (let i = enemyBullets.length - 1; i >= 0; i--) {
@@ -3301,7 +3321,7 @@
     player.orbitAngle += dt * 2.7;
     if (R.orbit > 0) {
       const count = 1 + R.orbit + (R.evoSolar ? 2 : 0);
-      const dmg = 11 * S.dmgMul * (R.evoSolar ? 1.5 : 1);
+      const dmg = 11 * S.dmgMul * (R.evoSolar ? 1.5 : 1) * heatMul();
       for (const e of enemies) {
         if (e.dead || e.orbitCd > 0) continue;
         for (let i=0;i<count;i++) {
@@ -3310,6 +3330,7 @@
           if (dist2(ox, oy, e.x, e.y) < (e.r + 12) * (e.r + 12)) {
             const ka = Math.atan2(e.y - player.y, e.x - player.x);
             damageEnemy(e, dmg, Math.cos(ka)*180, Math.sin(ka)*180);
+            if (!e.dead && heatTier() >= 1) { e.burnT = HC.burnSec; e.burnDps = Math.max(e.burnDps || 0, dmg * HC.burnDpsFrac); }
             e.orbitCd = 0.38;
             break;
           }
@@ -3322,8 +3343,9 @@
       player.novaT -= dt;
       if (player.novaT <= 0 && nearestEnemy(player.x, player.y, 340)) {
         const radius = (115 + R.nova * 18) * (R.evoSolar ? 1.4 : 1);
-        const dmg = (17 + R.nova * 4) * S.dmgMul * (R.evoSolar ? 1.5 : 1);
+        const dmg = (17 + R.nova * 4) * S.dmgMul * (R.evoSolar ? 1.5 : 1) * heatMul();
         rings.push({ x: player.x, y: player.y, r: 16, maxR: radius, life: 0.38, maxLife: 0.38 });
+        hostNovaFx = { id: ++novaFxSeq, x: Math.round(player.x), y: Math.round(player.y), r: Math.round(radius) };
         burst(player.x, player.y, '#ffb020', 18, 300, 0.4, 3);
         for (const e of enemies.slice()) {
           if (e.dead) continue;
@@ -3331,6 +3353,7 @@
           if (d < radius + e.r) {
             const a = Math.atan2(e.y - player.y, e.x - player.x);
             damageEnemy(e, dmg, Math.cos(a)*340, Math.sin(a)*340);
+            if (!e.dead && heatTier() >= 1) { e.burnT = HC.burnSec; e.burnDps = Math.max(e.burnDps || 0, dmg * HC.burnDpsFrac); }
           }
         }
         tone(160,.25,'sawtooth',.06,60,0,'nova',200);
@@ -3371,13 +3394,13 @@
       const base = Math.atan2(tp.y - e.y, tp.x - e.x);
       for (let i=-2;i<=2;i++) {
         const a = base + i * 0.16;
-        enemyBullets.push({ id: nextId++, x: e.x + Math.cos(a)*e.r, y: e.y + Math.sin(a)*e.r, vx: Math.cos(a)*300, vy: Math.sin(a)*300, r: 6, dmg: 12, life: 4 });
+        enemyBullets.push({ id: nextId++, x: e.x + Math.cos(a)*e.r, y: e.y + Math.sin(a)*e.r, vx: Math.cos(a)*300, vy: Math.sin(a)*300, r: 6, dmg: Math.round(12 * enemyDmgScale()), life: 4 });
       }
       tone(220, .25, 'sawtooth', .05, 90, 0, 'bfan', 200);
       e.patternT = e.enraged ? 1.5 : 2.1;
     } else {
       for (let i=0;i<4 && enemies.length < 95;i++) {
-        const m = spawnEnemy(false, 'mite');
+        const m = spawnEnemy(false, 'mite', { forceNormal: true });
         m.elite = false;
         m.x = e.x + rand(-60, 60);
         m.y = e.y + rand(-60, 60);
@@ -3422,9 +3445,14 @@
         const n = 14, off = rand(0, Math.PI*2);
         for (let i=0;i<n;i++) {
           const a = off + (i/n) * Math.PI*2;
-          enemyBullets.push({ id: nextId++, x: e.x, y: e.y, vx: Math.cos(a)*215, vy: Math.sin(a)*215, r: 6, dmg: 12, life: 4 });
+          enemyBullets.push({ id: nextId++, x: e.x, y: e.y, vx: Math.cos(a)*215, vy: Math.sin(a)*215, r: 6, dmg: Math.round(12 * enemyDmgScale()), life: 4 });
         }
         rings.push({ x: e.x, y: e.y, r: 16, maxR: 175, life: 0.45, maxLife: 0.45 });
+        if (netRole !== 'guest') { // slam AoE matches its telegraph ring
+          for (const q of allPlayers()) {
+            if (q.alive && !q.downed && Math.hypot(q.x - e.x, q.y - e.y) < 175 + q.r) damagePlayerEntity(q, Math.round(18 * enemyDmgScale()), e.x, e.y);
+          }
+        }
         burst(e.x, e.y, '#b79cff', 20, 300, 0.5, 3.2);
         if (!settings.reduceFlash) shake = Math.max(shake, 7);
         tone(90, .4, 'sawtooth', .09, 45, 0, 'slam', 250);
@@ -3456,6 +3484,7 @@
   }
 
   function updateRemotePlayer(p, dt) {
+    if (p.inputAt !== undefined && elapsed - p.inputAt > 0.4) { p.input.x = 0; p.input.y = 0; } // stale input (paused/backgrounded guest) decays to still
     if (p.downed) {
       if (allPlayers().some(q => q !== p && q.alive && !q.downed && Math.hypot(q.x - p.x, q.y - p.y) < 95)) p.respawnT -= dt * 2; // revive ring 3x
       p.respawnT -= dt;
@@ -3522,7 +3551,7 @@
     }
     if (R.orbit > 0) {
       const count = 1 + R.orbit + (R.evoSolar ? 2 : 0);
-      const dmg = 11 * S.dmgMul * (R.evoSolar ? 1.5 : 1);
+      const dmg = 11 * S.dmgMul * (R.evoSolar ? 1.5 : 1) * heatMul();
       for (const e of enemies) {
         if (e.dead || e.orbitCd > 0) continue;
         for (let i=0;i<count;i++) {
@@ -3531,6 +3560,7 @@
           if (dist2(ox, oy, e.x, e.y) < (e.r + 12) * (e.r + 12)) {
             const ka = Math.atan2(e.y - p.y, e.x - p.x);
             damageEnemy(e, dmg, Math.cos(ka)*180, Math.sin(ka)*180);
+            if (!e.dead && heatTier() >= 1) { e.burnT = HC.burnSec; e.burnDps = Math.max(e.burnDps || 0, dmg * HC.burnDpsFrac); }
             e.orbitCd = 0.38;
             break;
           }
@@ -3541,8 +3571,9 @@
       p.novaT -= dt;
       if (p.novaT <= 0 && nearestEnemy(p.x, p.y, 340)) {
         const radius = (115 + R.nova * 18) * (R.evoSolar ? 1.4 : 1);
-        const dmg = (17 + R.nova * 4) * S.dmgMul * (R.evoSolar ? 1.5 : 1);
+        const dmg = (17 + R.nova * 4) * S.dmgMul * (R.evoSolar ? 1.5 : 1) * heatMul();
         rings.push({ x: p.x, y: p.y, r: 16, maxR: radius, life: 0.38, maxLife: 0.38 });
+        hostNovaFx = { id: ++novaFxSeq, x: Math.round(p.x), y: Math.round(p.y), r: Math.round(radius) };
         burst(p.x, p.y, '#ffb020', 18, 300, 0.4, 3);
         broadcastNet({ t: 'nova', x: Math.round(p.x), y: Math.round(p.y), r: radius });
         for (const e of enemies.slice()) {
@@ -3551,6 +3582,7 @@
           if (d < radius + e.r) {
             const a = Math.atan2(e.y - p.y, e.x - p.x);
             damageEnemy(e, dmg, Math.cos(a)*340, Math.sin(a)*340);
+            if (!e.dead && heatTier() >= 1) { e.burnT = HC.burnSec; e.burnDps = Math.max(e.burnDps || 0, dmg * HC.burnDpsFrac); }
           }
         }
         p.novaT = Math.max(1.5, 3.4 - R.nova*0.35) / S.rateMul;
@@ -3559,9 +3591,9 @@
     if (R.seekers > 0) {
       p.seekerT -= dt;
       if (p.seekerT <= 0 && enemies.some(e=>!e.dead)) {
-        for (let i=0;i<R.seekers;i++) {
+        for (let i=0;i<R.seekers + (R.evoPhoenix ? 2 : 0);i++) {
           const a = rand(0, Math.PI*2);
-          projectiles.push({ id: nextId++, type:'seeker', x: p.x, y: p.y - 14, vx: Math.cos(a)*180, vy: Math.sin(a)*180 - 60, r: 7, dmg: 17 * S.dmgMul * heatMul(), life: 3.2, targetId: null, src: p.netId });
+          projectiles.push({ id: nextId++, type:'seeker', x: p.x, y: p.y - 14, vx: Math.cos(a)*180, vy: Math.sin(a)*180 - 60, r: 7, dmg: 17 * S.dmgMul * heatMul() * (R.evoPhoenix ? 1.4 : 1), life: 3.2, targetId: null, src: p.netId });
         }
         p.seekerT = 2.6 / S.rateMul;
       }
@@ -3573,7 +3605,10 @@
     return {
       t: 'snap',
       seq: ++snapSeq,
-      time: elapsed, kills, level, xp, xpNext: xpNextVal, rerolls, R, wave: waveNum, heat,
+      time: elapsed, kills, level, xp, xpNext: xpNextVal, rerolls, R, wave: waveNum, heat, runStardust,
+      comboCount, comboT: q(comboT),
+      meteor: meteor ? { x: q(meteor.x), y: q(meteor.y), t: q(meteor.t) } : null,
+      novaFx: hostNovaFx,
       braziers: braziers.map(b => Math.round(b.litT * 10) / 10),
       event: eventMark ? { x: Math.round(eventMark.x), y: Math.round(eventMark.y), label: eventMark.label, kind: eventMark.kind, until: eventMark.until } : null,
       draftPick: guestDraftReady,
@@ -3585,12 +3620,14 @@
         x: q(p.x), y: q(p.y), vx: q(p.vx), vy: q(p.vy), hp: p.hp, maxHp: S.maxHp, face: p.faceDir,
         invulnT: p.invulnT > 0 ? q(p.invulnT) : 0,
         downed: !!p.downed, respawnT: p.respawnT || 0,
-        kindling: p.kindling || 0, stokeT: p.stokeT > 0 ? q(p.stokeT) : 0
+        kindling: p.kindling || 0, stokeT: p.stokeT > 0 ? q(p.stokeT) : 0,
+        shrineCd: p.shrineCd ? [...p.shrineCd] : null, shrineCharge: p.shrineCharge ? [...p.shrineCharge] : null
       })),
       enemies: enemies.filter(e => !e.dead).map(e => ({
         id: e.id, type: e.type, x: q(e.x), y: q(e.y), vx: q(e.vx + (e.kbx||0)), vy: q(e.vy + (e.kby||0)),
         r: e.r, hp: e.hp, maxHp: e.maxHp,
-        elite: e.elite, state: e.state, flash: e.flashT > 0 ? e.flashT : 0,
+        elite: e.elite, state: e.state, flash: e.flashT > 0 ? e.flashT : 0, color: e.color,
+        stateT: q(e.stateT || 0), burnT: q(e.burnT || 0), enraged: !!e.enraged,
         spawnT: e.spawnT || 0, dashDX: e.dashDX || 0, dashDY: e.dashDY || 0
       })),
       ebullets: enemyBullets.map(b => ({ id: b.id, x: q(b.x), y: q(b.y), vx: q(b.vx), vy: q(b.vy), r: b.r, life: q(b.life) })),
@@ -3609,6 +3646,11 @@
     elapsed = snap.time; kills = snap.kills; level = snap.level;
     xp = snap.xp; xpNextVal = snap.xpNext; rerolls = snap.rerolls;
     if (typeof snap.heat === 'number') heat = snap.heat;
+    if (typeof snap.runStardust === 'number') runStardust = snap.runStardust; // guest payouts include host-earned bonuses
+    if (typeof snap.comboCount === 'number') { comboCount = snap.comboCount; comboT = snap.comboT || 0; }
+    meteor = snap.meteor ? { x: snap.meteor.x, y: snap.meteor.y, t: snap.meteor.t } : null;
+    diffTier = 1 + Math.floor(snap.time / 60); // silent tier sync (no spurious banner on late join)
+    if (snap.novaFx && snap.novaFx.id !== lastNovaFxId) { lastNovaFxId = snap.novaFx.id; rings.push({ x: snap.novaFx.x, y: snap.novaFx.y, r: 16, maxR: snap.novaFx.r, life: 0.38, maxLife: 0.38 }); }
     if (snap.braziers) braziers.forEach((b, i) => { if (typeof snap.braziers[i] === 'number') b.litT = snap.braziers[i]; });
     eventMark = snap.event ? { x: snap.event.x, y: snap.event.y, label: snap.event.label, kind: snap.event.kind, until: snap.event.until } : null;
     teamDraft = snap.draftPick || {};
@@ -3632,6 +3674,9 @@
       player.respawnT = me.respawnT || 0;
       player.kindling = me.kindling || 0;
       player.stokeT = me.stokeT || 0;
+      player.invulnT = me.invulnT || 0;
+      if (me.shrineCd) player.shrineCd = [...me.shrineCd];
+      if (me.shrineCharge) player.shrineCharge = [...me.shrineCharge];
       if (me.hp < wasHp && me.hp > 0 && !player.downed) {
         hurtFlash = settings.reduceFlash ? 0.35 : 1;
         shake = Math.max(shake, 6);
@@ -3660,6 +3705,7 @@
       }
       r.tx = sp.x; r.ty = sp.y; r.vx = sp.vx || 0; r.vy = sp.vy || 0;
       r.hp = sp.hp; r.maxHp = sp.maxHp || (S && S.maxHp) || 100; r.invulnT = sp.invulnT || 0; r.downed = !!sp.downed; r.respawnT = sp.respawnT || 0;
+      r.kindling = sp.kindling || 0; r.stokeT = sp.stokeT || 0;
       r.faceDir = sp.face || 1; r.netIndex = sp.idx;
       if (sp.name) r.name = sp.name;
     }
@@ -3682,6 +3728,7 @@
       e.tx = se.x; e.ty = se.y; e.vx = se.vx || 0; e.vy = se.vy || 0;
       e.hp = se.hp; e.maxHp = se.maxHp; e.r = se.r;
       e.state = se.state; e.elite = se.elite; e.type = se.type;
+      e.color = se.color || e.color; e.stateT = se.stateT || 0; e.burnT = se.burnT || 0; e.enraged = !!se.enraged;
       e.dashDX = se.dashDX || 0; e.dashDY = se.dashDY || 0;
       if (se.flash) e.flashT = Math.max(e.flashT, se.flash);
       if (se.spawnT) e.spawnT = Math.max(e.spawnT, se.spawnT);
@@ -3718,6 +3765,8 @@
   }
 
   function guestTick(dt) {
+    tickPings(dt);
+    updateBraziers(dt); // guests predict ignition locally (no decay/scorch; host litT syncs back)
     if (!player.downed) updatePlayer(dt);
     else { player.animT += dt; }
     updateProjectiles(dt);
@@ -3806,7 +3855,7 @@
       if (e.squashT > 0) e.squashT -= dt;
       if (e.burnT > 0) {
         e.burnT -= dt;
-        damageEnemy(e, (e.burnDps || 0) * dt, 0, 0);
+        tickSilent = true; damageEnemy(e, (e.burnDps || 0) * dt, 0, 0); tickSilent = false;
         if (!e.dead && Math.random() < 0.35 && particles.length < 520) particles.push({ x: e.x + rand(-e.r, e.r) * 0.6, y: e.y - e.r * 0.4, vx: rand(-8, 8), vy: rand(-46, -18), life: 0.4, maxLife: 0.4, r: rand(1.6, 3), color: '#ff9a3c' });
         if (e.dead) continue;
       }
@@ -3832,7 +3881,7 @@
           if (e.stateT <= 0) {
             const txp = tp.x + tp.vx*0.25, typ = tp.y + tp.vy*0.25;
             const a = Math.atan2(typ - e.y, txp - e.x);
-            enemyBullets.push({ id: nextId++, x: e.x + Math.cos(a)*e.r, y: e.y + Math.sin(a)*e.r, vx: Math.cos(a)*305, vy: Math.sin(a)*305, r: 6, dmg: 9, life: 4 });
+            enemyBullets.push({ id: nextId++, x: e.x + Math.cos(a)*e.r, y: e.y + Math.sin(a)*e.r, vx: Math.cos(a)*305, vy: Math.sin(a)*305, r: 6, dmg: Math.round(9 * enemyDmgScale()), life: 4 });
             tone(340, .15, 'sine', .04, 180, 0, 'spit', 250);
             burst(e.x + Math.cos(a)*e.r, e.y + Math.sin(a)*e.r, '#b79cff', 4, 120, 0.3, 2.4);
             e.state = 'chase';
@@ -3867,7 +3916,7 @@
 
       // knockback decay
       const mudF = inMud(e.x, e.y) ? WORLD_CFG.mudSlowMul : 1;
-      const darkF = Math.hypot(e.x - player.x, e.y - player.y) > playerLightR() + 60 ? 1.18 : 1; // shadows emboldened beyond your light
+      const darkF = Math.hypot(e.x - tp.x, e.y - tp.y) > playerLightR() + 60 ? 1.18 : 1; // shadows emboldened beyond their TARGET's light (not always the host's)
       e.x += (e.vx + e.kbx) * dt * mudF * darkF;
       e.y += (e.vy + e.kby) * dt * mudF * darkF;
       const kbDecay = Math.exp(-7 * dt);
@@ -3883,7 +3932,7 @@
       // contact damage
       if (e.spawnT <= 0 && e.touchCd <= 0) {
         for (const q of allPlayers()) {
-          if (q.alive && !q.downed && dist2(e.x, e.y, q.x, q.y) < (e.r + q.r - 2) ** 2) {
+          if (q.alive && !q.downed && q.invulnT <= 0 && q.dashT <= 0 && dist2(e.x, e.y, q.x, q.y) < (e.r + q.r - 2) ** 2) { // don't waste the attack (or block the other player) on an invulnerable target
             e.touchCd = 0.85;
             damagePlayerEntity(q, e.dmg, e.x, e.y);
             const back = e.type==='brute' ? 60 : 170;
@@ -3964,11 +4013,11 @@
   // Braziers: dashing past or shooting an unlit brazier ignites it for 25s.
   // Lit braziers scorch shadows that linger in their light (host-simulated).
   function updateBraziers(dt) {
-    if (netRole === 'guest') return;
+    const hostSim = netRole !== 'guest'; // guests predict ignition locally; host stays authoritative via snapshot litT
     const BC = WORLD_CFG.brazier;
     for (const b of braziers) {
-      if (b.litT > 0) { b.litT -= dt; continue; }
-      let ignite = player.dashT > 0 && Math.hypot(player.x - b.x, player.y - b.y) < BC.igniteR;
+      if (b.litT > 0) { if (hostSim) b.litT -= dt; continue; }
+      let ignite = allPlayers().some(q => q.dashT > 0 && Math.hypot(q.x - b.x, q.y - b.y) < BC.igniteR);
       if (!ignite) {
         for (const pr of projectiles) {
           if (Math.hypot(pr.x - b.x, pr.y - b.y) < BC.shootR) { ignite = true; break; }
@@ -3980,19 +4029,23 @@
         tone(520, .18, 'triangle', .05, 880);
       }
     }
+    if (!hostSim) return;
     for (const b of braziers) {
       if (b.litT <= 0) continue;
       for (const e of enemies) {
         if (e.dead) continue;
-        if (Math.hypot(e.x - b.x, e.y - b.y) < BC.scorchR) damageEnemy(e, BC.scorchDps * dt, 0, 0);
+        if (Math.hypot(e.x - b.x, e.y - b.y) < BC.scorchR) { tickSilent = true; damageEnemy(e, BC.scorchDps * dt, 0, 0); tickSilent = false; }
       }
     }
   }
 
-  function tickHeat(dt) {
-    if (comboT <= 0 && heat > 0) heat = Math.max(0, heat - HC.decayPerSec * dt);
+  function tickPings(dt) { // runs on host AND guest paths (was host-only: guest pings never aged, cooldown never recovered)
     if (pingCdT > 0) pingCdT -= dt;
     for (let i = pings.length - 1; i >= 0; i--) { pings[i].t += dt; if (pings[i].t > 1.6) pings.splice(i, 1); }
+  }
+  function tickHeat(dt) {
+    if (comboT <= 0 && heat > 0) heat = Math.max(0, heat - HC.decayPerSec * dt);
+    tickPings(dt);
     if (eventMark && elapsed > eventMark.until) eventMark = null;
   }
 
@@ -4019,12 +4072,12 @@
     const qn = quadrantName(far.x, far.y);
     if (Math.random() < 0.5) {
       meteor = { x: far.x, y: far.y, t: WORLD_CFG.worldEvent.meteorFallSec };
-      eventMark = { x: far.x, y: far.y, label: 'METEOR CACHE · ' + qn, kind: 'cache', until: elapsed + 30 };
+      eventMark = { x: far.x, y: far.y, label: 'METEOR CACHE · ' + qn, kind: 'cache', until: elapsed + 58 }; // mark lasts until the cache pickup expires
       toast('Meteor cache crashing ' + qn + ' — crack it open');
       tone(740, .3, 'sine', .05, 1108);
     } else {
       for (let i = 0; i < WORLD_CFG.worldEvent.riftElites; i++) {
-        const e = spawnEnemy(true);
+        const e = spawnEnemy(true, undefined, { quiet: true }); // one Rift toast total, not a banner per elite
         e.x = clamp(far.x + rand(-90, 90), 30, WORLD.w - 30);
         e.y = clamp(far.y + rand(-90, 90), 30, WORLD.h - 30);
         e.spawnT = 0.5;
@@ -4101,7 +4154,7 @@
         if (p.type === 'cache') {
           runStardust += ECON.cacheStardust;
           if (hpT === player) addXP(10);
-          addPopup(hpT.x, hpT.y - 30, '+' + ECON.cacheStardust + ' STARDUST', '#67e8f9', true);
+          addPopup(hpT.x, hpT.y - 30, '+' + Math.round(ECON.cacheStardust * greedMul()) + ' STARDUST', '#67e8f9', true);
           burst(p.x, p.y, '#ffd166', 20, 260, 0.6, 3.2);
           tone(880, .2, 'triangle', .06, 1318);
           if (eventMark && eventMark.kind === 'cache') eventMark = null;
@@ -4199,7 +4252,8 @@
   }
   function updateBond(dt) {
     if (comboT > 0) { comboT -= dt; if (comboT <= 0) comboCount = 0; }
-    const partner = netRole === 'solo' ? null : remotes.find(r => r.alive && !r.downed);
+    let partner = null, partnerD = Infinity; // NEAREST living partner, not just remotes[0]
+    if (netRole !== 'solo') for (const r of remotes) { if (!r.alive || r.downed) continue; const dd = Math.hypot(r.x - player.x, r.y - player.y); if (dd < partnerD) { partnerD = dd; partner = r; } }
     const near = partner && player.alive && !player.downed && Math.hypot(partner.x - player.x, partner.y - player.y) < 260; // matches the drawn tether range
     bondT = near ? Math.min(1.5, bondT + dt) : Math.max(0, bondT - dt * 0.5);
     const on = bondT >= 1.2;
@@ -4236,7 +4290,7 @@
         // (bounded counts keep the field readable and the frame rate stable).
         // The boss owns its own longer cadence and joins the current wave if alive.
         bossTimer -= dt;
-        if (bossTimer <= 0 && !bossRef) { spawnBoss(); bossTimer = Math.max(105, 165 - bossCount * 12); }
+        if (bossTimer <= 0 && !bossRef) { spawnBoss(); } // cadence resets on boss DEATH (killEnemy), not here
         if (waveActive) {
           if (waveQueue.length) {
             spawnTimer -= dt;
@@ -4250,7 +4304,7 @@
             waveActive = false;
             const clearBonus = (WAVES_CFG.clearBonusBase + waveNum * WAVES_CFG.clearBonusPerWave) * (waveNum % 5 === 0 ? 3 : 1); // milestone waves pay triple
             runStardust += clearBonus;
-            showBanner('★ WAVE ' + waveNum + ' CLEARED · +' + clearBonus + ' ★', true);
+            showBanner('★ WAVE ' + waveNum + ' CLEARED · +' + Math.round(clearBonus * greedMul()) + ' ★', true);
             burst(player.x, player.y, '#ffd166', 30, 320, 0.8, 3.4);
             tone(880, .18, 'sine', .05, 1320);
             waveTimer = WAVES_CFG.breakSeconds;
@@ -4305,6 +4359,16 @@
       updateParticles(dt);
       updateFireflies(dt);
     } else {
+      if (state === 'draft' && netRole !== 'guest') {
+        // Revive timers keep ticking behind the draft cards (were frozen until a pick).
+        for (const p of allPlayers()) {
+          if (!p.downed) continue;
+          const mateNear = allPlayers().some(q => q !== p && q.alive && !q.downed && Math.hypot(q.x - p.x, q.y - p.y) < 95);
+          p.respawnT -= dt * (mateNear ? 3 : 1);
+          p.animT += dt;
+          if (p.respawnT <= 0) respawnPlayerEntity(p);
+        }
+      }
       // menu / draft / paused / over: ambient only
       if (shake > 0) shake = Math.max(0, shake - dt*38);
       if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt*2.2);
@@ -4550,7 +4614,7 @@
       ctx.globalAlpha = 0.35 + 0.3*Math.sin(performance.now()/60);
       ctx.fillStyle = '#ff5a4d';
       ctx.beginPath();
-      ctx.moveTo(0, -7); ctx.lineTo(230, -16); ctx.lineTo(230, 16); ctx.lineTo(0, 7);
+      ctx.moveTo(0, -7); ctx.lineTo(190, -16); ctx.lineTo(190, 16); ctx.lineTo(0, 7); // matches actual dash travel (~184px)
       ctx.closePath(); ctx.fill();
       ctx.restore();
       ctx.translate(rand(-1.5,1.5), rand(-1.5,1.5));
@@ -4631,7 +4695,7 @@
       ctx.globalAlpha = 0.20 + 0.16*Math.sin(performance.now()/55);
       ctx.fillStyle = '#ff5a4d';
       ctx.beginPath();
-      ctx.moveTo(0, -e.r*0.7); ctx.lineTo(340, -e.r*1.05); ctx.lineTo(340, e.r*1.05); ctx.lineTo(0, e.r*0.7);
+      ctx.moveTo(0, -e.r*0.7); ctx.lineTo(240, -e.r*1.05); ctx.lineTo(240, e.r*1.05); ctx.lineTo(0, e.r*0.7); // matches actual dash travel (~235px)
       ctx.closePath(); ctx.fill();
       ctx.restore();
     }
@@ -5232,7 +5296,7 @@
       const rCols = FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex, 3)];
       drawPlayerShape(r.x, r.y, r.downed ? 0.35 : 1, false, rCols, false, r); // partners are blue first
       if (R && R.orbit > 0 && !r.downed) {
-        const count = 1 + R.orbit;
+        const count = 1 + R.orbit + (R.evoSolar ? 2 : 0); // render must match the simulated orbit count (Solar Ring)
         for (let i=0;i<count;i++) {
           const a = (r.orbitAngle || 0) + (i/count) * Math.PI*2;
           const ox = r.x + Math.cos(a)*64, oy = r.y + Math.sin(a)*64;
@@ -5266,7 +5330,7 @@
     }
     // orbit embers
     if (R && R.orbit > 0 && player.alive) {
-      const count = 1 + R.orbit;
+      const count = 1 + R.orbit + (R.evoSolar ? 2 : 0); // render must match the simulated orbit count (Solar Ring)
       for (let i=0;i<count;i++) {
         const a = player.orbitAngle + (i/count) * Math.PI*2;
         const ox = player.x + Math.cos(a)*64, oy = player.y + Math.sin(a)*64;
@@ -5602,7 +5666,7 @@
     if (nwEl) {
       const showNw = state === 'playing' && !waveActive;
       nwEl.style.display = showNw ? 'block' : 'none';
-      if (showNw) nwEl.textContent = 'NEXT WAVE ' + Math.max(1, Math.ceil(waveTimer));
+      if (showNw) nwEl.textContent = 'NEXT WAVE ' + (waveNum + 1) + ' IN ' + Math.max(1, Math.ceil(waveTimer));
     }
     const ready = player.dashCdT <= 0;
     const frac = ready ? 1 : 1 - player.dashCdT / S.dashCdMax;
@@ -5986,6 +6050,8 @@
         conn.on('error', () => {});
         return;
       }
+      try { conn.close(); } catch(e) {} // fast channel for an unknown player: discard, never phantom-create
+      return;
     }
     const entry = { conn, fastConn: null, remote: null, netId: null };
     hostConns.push(entry);
@@ -6007,6 +6073,11 @@
     if (!msg || !msg.t) return;
     if (msg.t === 'hello') {
       if (entry.remote) return;
+      if (remotes.length >= 3) { // 4-flame palette/room design cap: refuse politely instead of breaking colors/sim
+        try { entry.conn.send({ t:'full' }); } catch(e) {}
+        try { entry.conn.close(); } catch(e) {}
+        return;
+      }
       const idx = nextPlayerIdx++; // never reused, even after a leave (no color/index collisions)
       entry.netId = 'p' + (++netCounter);
       entry.remote = createRemotePlayer(entry.netId, idx, msg.name);
@@ -6021,30 +6092,50 @@
     }
     const p = entry.remote;
     if (!p) return;
-    if (msg.t === 'input') { p.input.x = msg.x || 0; p.input.y = msg.y || 0; }
+    if (msg.t === 'input') {
+      let ix = Number(msg.x) || 0, iy = Number(msg.y) || 0;
+      const il = Math.hypot(ix, iy);
+      if (il > 1) { ix /= il; iy /= il; } // clamp forged vectors (honest clients send <=1)
+      p.input.x = ix; p.input.y = iy; p.inputAt = elapsed;
+    }
     else if (msg.t === 'dash') { p.wantDash = true; }
-    else if (msg.t === 'hit') {
-      const e = enemies.find(x => x.id === msg.id && !x.dead);
-      if (e) damageEnemy(e, msg.dmg, msg.kx || 0, msg.ky || 0);
-    } else if (msg.t === 'collect') {
+    else if (msg.t === 'collect') {
       const gi = gems.findIndex(g => g.id === msg.id);
-      if (gi >= 0) { const g = gems[gi]; gems.splice(gi, 1); addXP(g.val); }
+      if (gi >= 0) { const g = gems[gi]; if (Math.hypot(g.x - p.x, g.y - p.y) < 170) { gems.splice(gi, 1); addXP(g.val); } }
     } else if (msg.t === 'pickup') {
       const pi = pickups.findIndex(pk => pk.id === msg.id);
       if (pi >= 0) {
+        const pk = pickups[pi];
+        if (Math.hypot(pk.x - p.x, pk.y - p.y) > 110) return; // proximity sanity: no remote vacuuming
         pickups.splice(pi, 1);
         if (!p.downed) {
-          const heal = Math.round(S.maxHp * 0.25);
-          p.hp = Math.min(S.maxHp, p.hp + heal);
-          addPopup(p.x, p.y - 30, '+' + heal, '#7dd87d', true);
+          if (pk.type === 'kindling') {
+            p.kindling = (p.kindling || 0) + WORLD_CFG.kindling.perDrop;
+            addPopup(p.x, p.y - 30, '+1 KINDLING', '#ff9a3c', true);
+          } else if (pk.type === 'cache') {
+            runStardust += ECON.cacheStardust;
+            addXP(10);
+            addPopup(p.x, p.y - 30, '+' + Math.round(ECON.cacheStardust * greedMul()) + ' STARDUST', '#67e8f9', true);
+            if (eventMark && eventMark.kind === 'cache') eventMark = null;
+          } else {
+            const heal = Math.round(S.maxHp * 0.25);
+            p.hp = Math.min(S.maxHp, p.hp + heal);
+            addPopup(p.x, p.y - 30, '+' + heal, '#7dd87d', true);
+          }
         }
       }
     } else if (msg.t === 'reroll') {
-      if (state === 'draft') doReroll();
+      if (state === 'draft' && !guestDraftReady[entry.netId]) doReroll();
     } else if (msg.t === 'draftPick') {
+      // Quorum model: a guest pick is RECORDED, never applied directly. The draft
+      // stays open until the HOST picks (shared build); one pick per guest per draft.
+      if (state !== 'draft' || guestDraftReady[entry.netId]) return;
       guestDraftReady[entry.netId] = true;
-      if (state === 'draft') { chooseDraft(msg.idx); renderDraftCards(); }
+      guestDraftChoices[entry.netId] = msg.idx;
+      renderDraftCards();
     } else if (msg.t === 'ping') {
+      if (elapsed - (entry.lastPingAt || -9) < 2) return; // host-side relay cooldown (anti-spam)
+      entry.lastPingAt = elapsed;
       pings.push({ x: msg.x, y: msg.y, label: msg.label || 'HERE', t: 0 });
       for (const e of hostConns) { if (e === entry) continue; try { if (e.conn.open) e.conn.send(msg); } catch(err) {} }
       tone(1175, .12, 'sine', .03, 1568);
@@ -6055,6 +6146,7 @@
     if (!msg || !msg.t) return;
     if (msg.t === 'welcome') {
       guestRetried = false;
+      everWelcomed = true;
       clearTimeout(joinTimer);
       myNetId = msg.playerId;
       myIndex = msg.index;
@@ -6122,6 +6214,15 @@
     } else if (msg.t === 'ping') {
       pings.push({ x: msg.x, y: msg.y, label: msg.label || 'HERE', t: 0 });
       tone(1175, .12, 'sine', .03, 1568);
+    } else if (msg.t === 'hostPause') {
+      hostPausedByHost = true;
+      if (state === 'playing') togglePause(true);
+    } else if (msg.t === 'hostResume') {
+      hostPausedByHost = false;
+      if (state === 'paused') togglePause();
+    } else if (msg.t === 'full') {
+      toast('Room is full (4 flames max)');
+      leaveMultiplayer();
     } else if (msg.t === 'draftEnd') {
       if (msg.R) { R = msg.R; computeStats(); }
       rerolls = msg.rerolls;
@@ -6130,7 +6231,9 @@
       player.invulnT = Math.max(player.invulnT, 0.8);
       renderBuildBar();
     } else if (msg.t === 'gameover') {
-      if (state === 'playing' || state === 'draft') {
+      guestRunStarted = false; // next run must come from the host's runStart, not a local ghost retry
+      if (state === 'playing' || state === 'draft' || state === 'paused') {
+        hideOverlays();
         player.alive = false;
         state = 'dying';
         timeScale = 0.3;
@@ -6150,13 +6253,15 @@
     if (!guestRetried) {
       guestRetried = true;
       setTimeout(() => {
-        if (netRole !== 'guest' || Date.now() - lastJoinAt < 15000) return; // a watchdog retry is already in flight
+        // Skip only while a pre-welcome watchdog retry may be in flight; once welcomed,
+        // an early drop must still reconnect (the watchdog was already cleared).
+        if (netRole !== 'guest' || (!everWelcomed && Date.now() - lastJoinAt < 15000)) return;
         try { if (fastConn) fastConn.close(); } catch(e) {}
         try { if (guestPeer) guestPeer.destroy(); } catch(e) {}
         guestPeer = null; netConn = null; fastConn = null;
         setMpStatus('Reconnecting…');
         prewarmGuestPeer();
-        setTimeout(() => joinRoom(true), 700);
+        setTimeout(() => { if (lastJoinWasPublic) joinPublicRoom(); else joinRoom(true); }, 700);
       }, 4000);
     }
   }
@@ -6231,6 +6336,8 @@
     netRole = 'guest';
     myNetId = null;
     lastJoinAt = Date.now();
+    lastJoinWasPublic = false;
+    if (guestPeer && (!preGuestPeer || guestPeer !== preGuestPeer)) { try { guestPeer.destroy(); } catch(e) {} guestPeer = null; } // re-entry: don't leak the previous attempt's peer
     if (!isRetry) joinSawSignaling = false;
     roomCode = code; roomLabel = code;
     let taken;
@@ -6240,7 +6347,7 @@
       // broker if signaling already worked (the host is registered there);
       // only fall back to the cloud broker when signaling itself never opened.
       if (preGuestPeer) { try { preGuestPeer.destroy(); } catch(e) {} preGuestPeer = null; preGuestOpen = false; }
-      guestPeer = new Peer(genGuestId(), peerOptions(true, !joinSawSignaling));
+      guestPeer = new Peer(genGuestId(), peerOptions(true, !joinSawSignaling && !(window.EMBERFALL_CONFIG && window.EMBERFALL_CONFIG.multiplayer && window.EMBERFALL_CONFIG.multiplayer.signalHost))); // cloud broker only when no custom signaling is configured (host registers on the custom worker)
       taken = { peer: guestPeer, open: false };
     } else {
       taken = takeGuestPeer();
@@ -6290,7 +6397,7 @@
     guestPeer.on('disconnected', () => { try { guestPeer.reconnect(); } catch(e) {} });
     guestPeer.on('error', err => {
       console.warn('peer error', err);
-      if (err && err.type === 'peer-unavailable') { netRole = 'solo'; roomLabel = ''; setMpStatus('No room found with code ' + code + '. Check the code and try again.'); updateRoomUI(); }
+      if (err && err.type === 'peer-unavailable') { netRole = 'solo'; roomLabel = ''; setMpStatus('No room found with code ' + code + '. Check the code and try again.'); updateRoomUI(); try { if (guestPeer) guestPeer.destroy(); } catch(e) {} guestPeer = null; prewarmGuestPeer(); }
       else setMpStatus('Connection problem. Check your internet and try again.');
     });
   }
@@ -6350,7 +6457,8 @@
     setMpStatus('Searching for a public room...');
     // All six slots in parallel: the first to answer wins, so join time no longer
     // depends on which slot the host claimed.
-    let settled = false, failures = 0;
+    let settled = false, failures = 0, winConn = null;
+    lastJoinWasPublic = true; lastJoinAt = Date.now();
     const searchTimer = setTimeout(() => {
       if (settled) return;
       settled = true;
@@ -6369,6 +6477,9 @@
       netRole = 'solo'; roomLabel = '';
       setMpStatus('No public room is open right now. Host one yourself, or join with a private code.');
       updateRoomUI();
+      try { if (guestPeer) guestPeer.destroy(); } catch(e) {}
+      guestPeer = null;
+      prewarmGuestPeer();
       for (const t of timers) clearTimeout(t);
       for (const c of conns) { try { c.close(); } catch(e) {} }
     };
@@ -6403,6 +6514,7 @@
             if (msg && msg.t === 'welcome') {
               if (settled) return;
               settled = true;
+              winConn = conn;
               clearTimeout(searchTimer);
               attempt.done = true;
               clearTimeout(attempt.timer);
@@ -6411,7 +6523,7 @@
             }
             handleGuestData(msg);
           });
-          conn.on('close', () => { if (!settled) fail(); else guestLost(); });
+          conn.on('close', () => { if (!settled) fail(); else if (conn === winConn) guestLost(); }); // loser-slot closes must NOT kill the winning session
           conn.on('error', () => { if (!settled) fail(); });
           conn.send({ t:'hello', name: playerName || 'Flame' });
         });

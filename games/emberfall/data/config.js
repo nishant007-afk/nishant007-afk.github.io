@@ -54,7 +54,9 @@ window.EMBERFALL_CONFIG = {
       maxCount: 42,
       eliteEveryWaves: 4,
       clearBonusBase: 4,
-      clearBonusPerWave: 1
+      clearBonusPerWave: 1,
+      dmgPerTier: 0.08, // enemy damage growth per difficulty tier (contact AND projectiles AND boss)
+      hpScaleCap: 40 // ceiling for the exponential HP scale so late runs stay killable
     }
   },
   world: {
