@@ -3648,11 +3648,15 @@
         // dying: world drifts in slow motion
         for (const e of enemies) { e.x += e.vx*dt*0.4; e.y += e.vy*dt*0.4; }
         updateProjectiles(dt);
+        if (shake > 0) shake = Math.max(0, shake - dt*38);
+        if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt*2.2);
       }
       updateParticles(dt);
       updateFireflies(dt);
     } else {
       // menu / draft / paused / over: ambient only
+      if (shake > 0) shake = Math.max(0, shake - dt*38);
+      if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt*2.2);
       updateParticles(dt * 0.25);
       updateFireflies(dt);
       if (state === 'menu') {
