@@ -1279,6 +1279,7 @@
 <script src="src/icons.js"></script>
 <script src="src/input.js"></script>
 <script src="src/minimap.js"></script>
+<script src="src/audio.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1535,10 +1536,10 @@
           try { showAdFn(); } catch(e) { finish(false); }
         },
         beforeAd: () => {
-          if (audioCtx && audioCtx.state === 'running') audioCtx.suspend();
+          const _ac = _audio.ctx(); if (_ac && _ac.state === 'running') _ac.suspend();
         },
         afterAd: () => {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          const _ac2 = _audio.ctx(); if (_ac2 && _ac2.state === 'suspended') _ac2.resume();
         },
         adViewed: () => { granted = true; },
         adDismissed: () => { granted = false; },
@@ -1601,47 +1602,10 @@
   const ARMORY = Object.entries(window.EMBERFALL_CONFIG.tuning.armory).map(([id, c]) => ({ id, ...ARMORY_META[id], base: c.base, max: c.max }));
   function armoryCost(def) { return Math.round(def.base * Math.pow(1.55, meta[def.id]) / 5) * 5; }
 
-  // ================= audio =================
-  let audioCtx = null, lastSnd = {};
-  function ensureAudio() {
-    if (!audioCtx) {
-      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { audioCtx = null; }
-    }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-  }
-  function tone(freq, dur, type, vol, slideTo, delay, throttleKey, throttleMs) {
-    if (!audioCtx || muted) return;
-    if (throttleKey) {
-      const now = performance.now();
-      if (now - (lastSnd[throttleKey] || 0) < (throttleMs || 80)) return;
-      lastSnd[throttleKey] = now;
-    }
-    const t = audioCtx.currentTime + (delay || 0);
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = type || 'triangle';
-    o.frequency.setValueAtTime(freq, t);
-    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
-    g.gain.setValueAtTime((vol || 0.06) * settings.sfxVol, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(t); o.stop(t + dur);
-  }
-  const sndShoot = () => tone(720, .07, 'square', .018, 260, 0, 'shoot', 90);
-  const sndHitE = () => tone(300, .05, 'square', .02, 160, 0, 'hite', 70);
-  const sndDie = () => tone(240, .18, 'sawtooth', .045, 60, 0, 'die', 60);
-  const sndHurt = () => tone(150, .22, 'sawtooth', .09, 55);
-  const sndDash = () => tone(280, .18, 'sine', .07, 900);
-  const sndLevel = () => { [523,659,784,1046].forEach((f,i)=>tone(f,.16,'triangle',.08,null,i*.08)); };
-  const sndDraft = () => { tone(880,.1,'triangle',.08); tone(1318,.16,'triangle',.08,null,.08); };
-  const sndOver = () => { tone(392,.3,'triangle',.09); tone(311,.3,'triangle',.09,null,.22); tone(233,.5,'triangle',.09,null,.44); };
-  let pickupStreak = 0, pickupStreakT = 0;
-  function sndPickup() {
-    const now = performance.now();
-    if (now - pickupStreakT > 900) pickupStreak = 0;
-    pickupStreakT = now;
-    pickupStreak = Math.min(pickupStreak + 1, 24);
-    tone(620 + pickupStreak*36, .07, 'sine', .035, null, 0, 'pick', 45);
-  }
+  // ================= audio (src/audio.js) =================
+  const _audio = window.EMBERFALL_AUDIO(() => settings, () => muted);
+  const ensureAudio = _audio.ensureAudio, tone = _audio.tone;
+  const sndShoot = _audio.sndShoot, sndHitE = _audio.sndHitE, sndDie = _audio.sndDie, sndHurt = _audio.sndHurt, sndDash = _audio.sndDash, sndLevel = _audio.sndLevel, sndDraft = _audio.sndDraft, sndOver = _audio.sndOver, sndPickup = _audio.sndPickup;
 
   // ================= run state =================
   let state = 'menu'; // menu | playing | draft | paused | dying | over
@@ -2424,7 +2388,7 @@
     player.downed = false; player.respawnT = 0;
     cam.x = clamp(player.x - VIEW_W/2, 0, WORLD.w - VIEW_W);
     cam.y = clamp(player.y - VIEW_H/2, 0, WORLD.h - VIEW_H);
-    pickupStreak = 0;
+    _audio.resetStreak();
     player.name = playerName || 'Flame';
     renderBuildBar();
   }
@@ -6641,6 +6605,7 @@
   let musicNext = 0, musicStep = 0;
   const CHORDS = [[110, 164.81, 220, 261.63], [87.31, 130.81, 174.61, 220], [98, 146.83, 196, 246.94], [110, 164.81, 220, 329.63]];
   function musicTick() {
+    const audioCtx = _audio.ctx();
     if (!audioCtx || muted || !settings.music || document.hidden) return;
     const now = audioCtx.currentTime;
     if (now < musicNext) return;
