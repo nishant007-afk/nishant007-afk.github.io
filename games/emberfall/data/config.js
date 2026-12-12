@@ -25,6 +25,7 @@ window.EMBERFALL_CONFIG = {
       magnetPerMetaLevel: 0.18,
       magnetPerLevel: 1.35,
       magnetBoostMul: 2.5,
+      magnetCap: 420, // hard ceiling: shop x boons x boost otherwise vacuums the whole map
       dashCdBase: 2.2,
       dashCdPerLevel: 0.88,
       armorPerLevel: 0.92,

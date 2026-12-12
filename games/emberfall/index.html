@@ -1645,7 +1645,7 @@
       dmgMul: (1 + meta.dmgLvl*TUNE.dmgPerMetaLevel) * Math.pow(TUNE.dmgPerLevel, R.dmg) * (boosts.inferno > 0 ? TUNE.infernoMul : 1),
       rateMul: Math.pow(TUNE.ratePerLevel, R.rate) * (boosts.rapid > 0 ? TUNE.rapidMul : 1) * (R.evoWildfire ? 1.25 : 1),
       boltCount: 1 + R.proj + (R.evoWildfire ? 2 : 0),
-      magnetR: TUNE.baseMagnetR * (1 + meta.magnetLvl*TUNE.magnetPerMetaLevel) * Math.pow(TUNE.magnetPerLevel, R.magnet) * (boosts.magnet > 0 ? TUNE.magnetBoostMul : 1),
+      magnetR: Math.min(TUNE.magnetCap || Infinity, TUNE.baseMagnetR * (1 + meta.magnetLvl*TUNE.magnetPerMetaLevel) * Math.pow(TUNE.magnetPerLevel, R.magnet) * (boosts.magnet > 0 ? TUNE.magnetBoostMul : 1)),
       dashCdMax: TUNE.dashCdBase * Math.pow(TUNE.dashCdPerLevel, R.dashcd),
       armorMul: Math.pow(TUNE.armorPerLevel, R.armor),
       xpMul: Math.pow(TUNE.xpPerLevel, R.xp)
