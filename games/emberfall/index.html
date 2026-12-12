@@ -157,7 +157,6 @@
   }
   .hud-btn:hover{color:var(--ember); border-color:rgba(255,154,60,.6);}
   .hud-btn .svgicon{width:18px; height:18px;}
-  #minimap{width:148px; height:104px; border:2px solid rgba(255,255,255,.16); border-radius:10px; background:rgba(8,14,10,.75); box-shadow:0 6px 16px rgba(0,0,0,.35);}
   .dash-meter{
     position:absolute; left:12px; bottom:12px; z-index:20; pointer-events:none;
     display:flex; align-items:center;
@@ -290,7 +289,6 @@
   .mp-row{margin-top:7px;}
   .mp-btn{padding:8px 14px;}
   .menu-controls{margin-top:10px;}
-  .best-line{margin-top:8px;}
   #menuOverlay .menu-card{margin:auto;}
   #menuOverlay .kicker{margin-bottom:6px;}
   #bestStats{margin-top:12px;}
@@ -377,7 +375,6 @@
   .menu-item.open .mi-arrow{transform:rotate(90deg); opacity:1;}
   .coop-panel{max-height:0; overflow:hidden; opacity:0; transition:max-height .35s ease, opacity .3s ease, margin .3s ease; margin-top:0;}
   .coop-panel.on{max-height:340px; opacity:1; margin-top:12px;}
-  .best-line{margin-top:12px; font-family:'Bungee',cursive; font-size:12px; color:var(--gold); letter-spacing:.1em; min-height:16px;}
   @media (max-width:560px){ .how-row{grid-template-columns:1fr;} .menu-card{padding:24px 20px 18px;} }
   .mp-box{margin-top:12px; border-top:1.5px solid rgba(255,255,255,.08); padding-top:10px;}
   .mp-title{font-family:'Bungee',cursive; font-size:11px; letter-spacing:.22em; color:var(--cyan);}
@@ -418,7 +415,6 @@
   h1.logo span{color:var(--ember);}
   h2{font-family:'Bungee',cursive; font-size:clamp(26px,6vw,44px); color:#fff; letter-spacing:.03em; text-shadow:0 4px 0 rgba(0,0,0,.4);}
   .sub{color:#cfe0d2; max-width:540px; margin:13px auto 0; font-size:15px; line-height:1.6; font-weight:600;}
-  .best-line{margin-top:14px; font-family:'Bungee',cursive; font-size:13px; color:var(--gold); letter-spacing:.06em; min-height:18px;}
   .big-btn{
     margin-top:24px; font-family:'Bungee',cursive; font-size:17px; letter-spacing:.08em;
     color:#2a1400; background:var(--ember); border:none; border-radius:14px; padding:16px 46px; cursor:pointer;
@@ -757,13 +753,6 @@
     width:min(450px, 100%); padding:24px 24px 18px;
     background:radial-gradient(120% 70% at 50% 0%, rgba(255,154,60,.14), transparent 55%), linear-gradient(180deg,#14241a,#0c1710);
   }
-  #bestLine{
-    display:inline-flex; align-items:center; justify-content:center; gap:6px;
-    margin:10px auto 0; padding:5px 13px; border-radius:999px;
-    background:rgba(255,209,102,.08); border:1.5px solid rgba(255,209,102,.24);
-    font-family:'Bungee',cursive; font-size:10.5px; letter-spacing:.08em; color:var(--gold);
-    max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
   #menuOverlay .main-menu{width:100%; margin-top:16px; gap:18px;}
   #menuOverlay .menu-item.primary{flex-direction:column; gap:2px; padding:13px 20px 11px;}
   .menu-item.primary .mi-top{display:flex; align-items:center; justify-content:center; gap:10px;}
@@ -774,28 +763,8 @@
   #menuOverlay .mi-tlabel{font-size:10px; letter-spacing:.04em; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   #menuOverlay .welcome-ad:empty{display:none;}
 
-  /* HUD tactical minimap + party roster + campfire indicator */
-  .map-wrap{
-    display:flex; flex-direction:column; gap:4px; align-items:stretch;
-    background:transparent; border:none;
-    border-radius:0; padding:0; box-shadow:none;
-    pointer-events:auto;
-  }
-  .map-wrap.collapsed{display:none;}
-  .map-head{
-    display:flex; align-items:center; justify-content:space-between; gap:8px;
-    padding:0 2px; font-family:'Bungee',cursive; font-size:9px; letter-spacing:.14em; color:var(--muted);
-  }
-  .map-head .map-key{
-    background:transparent; border:none; border-bottom:1px solid rgba(255,255,255,.25);
-    border-radius:0; padding:0 1px 1px; font-size:8.5px; color:var(--cream);
-  }
-  #minimap{width:148px; height:104px; border:1px solid rgba(255,255,255,.1); border-radius:8px; background:#0d1812; box-shadow:none; display:block;}
+  /* HUD party roster + campfire indicator */
   .hud-btn.active{color:var(--gold); border-color:rgba(255,209,102,.55); background:rgba(255,209,102,.12);}
-  @media (max-width:680px), (max-height:460px){
-    #minimap{width:124px; height:88px;}
-    .map-head .map-key{display:none;}
-  }
   .campfire-chip{
     display:none; align-items:center; gap:5px; margin-top:4px;
     background:transparent; border:none; border-radius:0;
@@ -808,8 +777,6 @@
   .heat-bar{width:128px; height:6px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; border:none;}
   .heat-fill{height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#ff9a3c,#ffd166); transition:width .15s linear;}
   .heat-lbl{font-family:'Bungee',cursive; font-size:9px; letter-spacing:.1em; color:var(--gold); white-space:nowrap;}
-  .map-wrap.expanded #minimap{width:min(64vw, 620px, 74vh); height:auto; aspect-ratio:148/104; cursor:zoom-out;}
-  #minimap{cursor:zoom-in;}
   /* Themed cursor: hearth flame (fine pointers only; touch devices unaffected) */
   @media (pointer:fine){
     body, canvas#game{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 64 64'%3E%3Cpath d='M32 5c3 11 15 16 15 29a15 15 0 0 1-30 0c0-8 5-12 8-17 1 4 2 7 5 9-2-8-1-15 2-21Z' fill='%23ff8a2a' stroke='%232a1a0e' stroke-width='4'/%3E%3Cpath d='M32 39c-4-3-6-7-4-12 1-3 4-5 4-9 3 4 7 8 7 13a7 7 0 0 1-7 8Z' fill='%23ffd166'/%3E%3C/svg%3E") 16 3, crosshair;}
@@ -817,8 +784,6 @@
     button:disabled, .boost-btn:disabled, .ghost-btn:disabled{cursor:not-allowed;}
     input[type="text"], textarea{cursor:text;}
     input[type="range"], select{cursor:pointer;}
-    #minimap{cursor:zoom-in;}
-    .map-wrap.expanded #minimap{cursor:zoom-out;}
   }
   .hud-tc-wrap{position:absolute; top:var(--hud-pad); left:50%; transform:translateX(-50%) scale(var(--ui-scale,1)); transform-origin:top center; z-index:20; pointer-events:none; display:flex; flex-direction:column; align-items:center;}
   .hud-tc-wrap .hud-tc{position:static; transform:none;}
@@ -1039,16 +1004,11 @@
       <div class="tr-row">
         <div class="wave-pill"><span class="wv-l">WAVE</span><span id="waveVal">1</span></div>
         <button class="hud-btn" id="pingBtn" title="Ping (G)" aria-label="Ping"><span data-icon="pin"></span></button>
-        <button class="hud-btn active" id="mapToggleBtn" title="Toggle Map (Tab)" aria-label="Toggle Map"><span data-icon="map"></span></button>
         <button class="hud-btn fsBtn" id="hudFsBtn" title="Fullscreen (F)" aria-label="Fullscreen"><span data-icon="expand"></span></button>
         <button class="hud-btn" id="pauseBtn" title="Pause (P)" aria-label="Pause"><span data-icon="pause"></span></button>
       </div>
       <div class="players-pill" id="playersPill" style="display:none;"><span class="pp-dot"></span><span id="playersPillText">2 IN ROOM</span></div>
       <div class="next-wave" id="nextWaveHint" style="display:none;">NEXT WAVE 3</div>
-      <div class="map-wrap" id="mapWrap">
-        <div class="map-head"><span id="mapTitle">FOREST MAP</span><span class="map-key">TAB</span></div>
-        <canvas id="minimap" width="296" height="208"></canvas>
-      </div>
       <button class="room-pill" id="roomPill" style="display:none;" title="Copy invite link"><span data-icon="globe"></span><span id="roomPillText"></span></button>
     </div>
 
@@ -1091,7 +1051,6 @@
     <div class="overlay" id="menuOverlay">
     <div class="menu-screen menu-card" id="menuCard">
       <h1 class="logo">EMBER<span>FALL</span></h1>
-      <div class="best-line" id="bestLine" style="display:none;"></div>
       <nav class="main-menu" aria-label="Main menu">
         <button class="menu-item primary" id="playBtn"><div class="mi-top"><span class="mi-arrow">▶</span><span class="mi-label">PLAY</span></div><span class="mi-sub" id="playSub">Solo run</span></button>
         <div class="menu-tiles">
@@ -1303,7 +1262,6 @@
 <script src="data/config.js"></script>
 <script src="src/icons.js"></script>
 <script src="src/input.js"></script>
-<script src="src/minimap.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/utils.js"></script>
 <script src="src/ui.js"></script>
@@ -1317,8 +1275,6 @@
   const WX = WORLD.w / 2400, WY = WORLD.h / 1700; // world-gen scale factors (standard map = 1)
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
-  const minimap = document.getElementById('minimap');
-  const mmctx = minimap.getContext('2d');
   const frameEl = document.getElementById('frame');
   let DPR = 1, renderScale = 1; // adaptive resolution: drops under sustained frame pressure (thermal), recovers when smooth
   function fitCanvas() {
@@ -2290,29 +2246,6 @@
   const MOVE_KEYS = window.EMBERFALL_INPUT.MOVE_KEYS; // src/input.js
   const heldMove = name => MOVE_KEYS[name].some(kk => keys.has(kk));
   const KEY_ACTIONS = window.EMBERFALL_INPUT.KEY_ACTIONS; // src/input.js
-  let mapVisible = !(window.innerWidth <= 680 || window.innerHeight <= 460);
-  let mapBig = false;
-  const MAP_BASE_W = minimap.width, MAP_BASE_H = minimap.height;
-  function setMapBig(big) {
-    mapBig = big;
-    const wrap = $('mapWrap');
-    if (wrap) wrap.classList.toggle('expanded', big);
-    const mt = $('mapTitle');
-    if (mt) mt.textContent = big ? 'TAP MAP OR WORLD TO RESUME' : 'FOREST MAP';
-    minimap.width = big ? MAP_BASE_W * 3 : MAP_BASE_W;
-    minimap.height = big ? MAP_BASE_H * 3 : MAP_BASE_H;
-    if (big && mapVisible) drawMinimap();
-  }
-  function syncMapToggle() {
-    const wrap = $('mapWrap'), btn = $('mapToggleBtn');
-    if (wrap) wrap.classList.toggle('collapsed', !mapVisible);
-    if (btn) btn.classList.toggle('active', mapVisible);
-    if (mapVisible) drawMinimap();
-  }
-  function toggleMap() {
-    mapVisible = !mapVisible;
-    syncMapToggle();
-  }
   window.addEventListener('mousemove', e => {
     const r = canvas.getBoundingClientRect();
     aimSX = e.clientX - r.left; aimSY = e.clientY - r.top;
@@ -2336,11 +2269,9 @@
       else if (act === 'reroll') doReroll();
       return;
     }
-    if (act === 'toggleMap' && !e.repeat && (state === 'playing' || state === 'paused')) { toggleMap(); return; }
     if (act === 'fullscreen' && !e.repeat) { toggleFullscreen(); return; }
     if (act === 'mute') { toggleMute(); return; }
     if (act === 'ping' && !e.repeat && state === 'playing') { doPing(); return; }
-    if (mapBig && (act === 'pause' || act === 'toggleMap') && !e.repeat) { setMapBig(false); return; }
     if (k === 'escape' && frameEl.classList.contains('fake-fs')) {
       frameEl.classList.remove('fake-fs');
       document.querySelectorAll('.fsBtn').forEach(b=>b.classList.remove('active'));
@@ -2359,7 +2290,6 @@
   }
   canvas.addEventListener('pointerdown', e => {
     ensureAudio();
-    if (mapBig) { setMapBig(false); return; } // tap the world to close the tactical map and resume
     if (state !== 'playing') return;
     if (joy.active) return; // second finger never hijacks steering joystick
     const p = pointerToGame(e);
@@ -2441,7 +2371,6 @@
     $('hudTl').style.display = d;
     if ($('hudTcWrap')) $('hudTcWrap').style.display = d;
     $('hudTr').style.display = d; $('dashMeter').style.display = d; $('buildBar').style.display = d; $('dashTouch').style.visibility = on ? 'visible' : 'hidden';
-    if (on) syncMapToggle();
   }
 
   function startGame() {
@@ -2482,7 +2411,7 @@
     showOverlay('menuOverlay');
     $('menuAdSlot').innerHTML = adSlotHTML('menu');
     pushDisplayAds($('menuAdSlot'));
-    updateBestLine();
+    $('menuStardust').textContent = fmt(meta.stardust); fitMenuCard();
   }
 
   function updatePauseStats() {
@@ -2599,14 +2528,6 @@
     if (card.style.transform !== next) card.style.transform = next; // write only on change: no layout pop on open
   }
 
-  function updateBestLine() {
-    const has = best.time > 0;
-    const el = $('bestLine');
-    el.style.display = has ? 'inline-flex' : 'none';
-    if (has) el.textContent = '★ BEST ' + fmtTime(best.time) + ' · W' + (best.wave || 0) + ' · ' + fmt(best.kills) + ' BURNED';
-    $('menuStardust').textContent = fmt(meta.stardust);
-    fitMenuCard();
-  }
 
   // ================= dash =================
   function tryDash() {
@@ -4289,7 +4210,6 @@
   function tick(dt) {
     if (state === 'playing' || state === 'dying') {
       if (state === 'playing') {
-        if (mapBig) return; // expanded tactical map freezes the run (minimap still refreshes in frame())
         elapsed += dt;
         updateFirstRunHints(dt);
         updateBond(dt);
@@ -5638,9 +5558,6 @@
     ctx.globalAlpha = 1;
   }
 
-  function drawMinimap() {
-    window.EMBERFALL_MINIMAP({ mmctx, minimap, state, mapVisible, mapBig, player, remotes, enemies, gems, pickups, ponds, paths, braziers, lanterns, COVER, SHRINES, eventMark, pings, WORLD, WX, WY, cam, VIEW_W, VIEW_H, FLAME_COLORS, dist2, clamp }); // src/minimap.js
-  }
 
   function renderBuildBar() {
     const bar = $('buildBar');
@@ -5859,7 +5776,7 @@
     showOverlay('armoryOverlay');
   }
   $('armoryBack').addEventListener('click', () => {
-    updateBestLine();
+    $('menuStardust').textContent = fmt(meta.stardust); fitMenuCard();
     if (armoryReturn === 'over') showOverlay('overOverlay');
     else showOverlay('menuOverlay');
   });
@@ -6692,8 +6609,6 @@
   }
   if ($('mpCloseRoomBtn')) $('mpCloseRoomBtn').addEventListener('click', closeHostRoom);
   $('coopToggle').addEventListener('click', openCoopMenu);
-  if ($('mapToggleBtn')) $('mapToggleBtn').addEventListener('click', () => { ensureAudio(); toggleMap(); });
-  minimap.addEventListener('click', () => { ensureAudio(); if (!mapVisible) { mapVisible = true; syncMapToggle(); } setMapBig(!mapBig); });
   if ($('pingBtn')) $('pingBtn').addEventListener('click', () => { ensureAudio(); doPing(); });
   function leaveMultiplayer() {
     if (netRole === 'guest') {
@@ -6806,7 +6721,7 @@
   R = defaultRun();
   computeStats();
   player.hp = S.maxHp;
-  updateBestLine();
+  $('menuStardust').textContent = fmt(meta.stardust); fitMenuCard();
   updateHud(true);
 
   let lastNow = performance.now();
@@ -6884,7 +6799,6 @@
     musicTick();
     draw();
     frameCount++;
-    if (frameCount % 6 === 0) drawMinimap();
     } catch (err) {
       simAcc = 0;
       if (window.__errs) window.__errs.push('frame: ' + String(err && err.message || err));
