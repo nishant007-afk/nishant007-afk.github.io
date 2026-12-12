@@ -561,11 +561,13 @@
   @keyframes buyPulse{35%{transform:scale(1.02); border-color:var(--gold);}}
   .armory-total{margin-top:10px; font-size:11.5px; color:var(--muted); font-weight:900; letter-spacing:.1em;}
   .shop-tabs{display:flex; gap:24px; margin-top:18px; border-bottom:1px solid rgba(255,255,255,.1);}
-  .shop-tab{background:transparent; border:none; border-bottom:2px solid transparent; color:var(--muted); font-family:'Bungee',cursive; font-size:11px; letter-spacing:.12em; cursor:pointer; padding:4px 2px 9px; margin-bottom:-1px; transition:color .15s;}
+  .shop-tab{background:transparent; border:none; border-bottom:2px solid transparent; color:var(--muted); font-family:'Bungee',cursive; font-size:11px; letter-spacing:.12em; cursor:pointer; padding:4px 2px 9px; margin-bottom:-1px; transition:color .18s ease, border-bottom-color .18s ease;}
   .shop-tab:hover{color:var(--cream);}
   .shop-tab.on{color:var(--gold); border-bottom-color:var(--gold);}
-  .shop-pane{margin-top:6px;}
+  .shop-pane{margin-top:6px; animation:shopPaneIn .3s ease both;} /* display:none->block restarts this on every tab switch: smooth fade+rise */
   .shop-pane.hidden-pane{display:none;}
+  @keyframes shopPaneIn{from{opacity:0; transform:translateY(8px);}to{opacity:1; transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){ .shop-pane{animation:none;} }
   .boost-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:10px; width:100%; max-width:680px; margin:4px auto 0; text-align:left;}
   @media (min-width:621px){ #armoryOverlay .boost-grid{grid-template-columns:repeat(2, minmax(0,1fr));} }
   .color-grid{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; width:100%; max-width:680px; margin:12px auto 0;}
