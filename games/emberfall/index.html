@@ -877,11 +877,6 @@
     padding:2px 4px; outline:none;
   }
   .mp-name-input:focus{border-bottom-color:var(--cyan);}
-  .mp-rank-pill{
-    font-family:'Bungee',cursive; font-size:10px; letter-spacing:.08em; color:var(--gold);
-    background:transparent; border:none;
-    border-radius:0; padding:2px 0; white-space:nowrap;
-  }
   .mp-grid{display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:14px; text-align:left;}
   .mp-grid.hidden{display:none;}
   @media (max-width:560px){ .mp-grid{grid-template-columns:1fr;} }
@@ -1119,7 +1114,6 @@
       <div class="mp-name-bar">
         <span class="mp-name-lbl">FLAME NAME</span>
         <input id="mpNameInput" class="mp-name-input" maxlength="14" placeholder="Flame" autocomplete="off" spellcheck="false">
-        <span class="mp-rank-pill" id="mpRankBadge" title="Mastery rank from lifetime runs (kills + waves + time): Wick → Sparkbearer → Kindled → Emberwarden → Flamekeeper">RANK · Wick</span>
       </div>
 
       <div class="mp-ticket" id="mpTicket">
@@ -1387,15 +1381,6 @@
     if (b.wave !== a.wave) return b.wave - a.wave;
     if (b.time !== a.time) return b.time - a.time;
     return b.kills - a.kills;
-  }
-  function masteryRank() {
-    const L = meta.lifetime || {};
-    const pts = (L.kills || 0) + (L.waves || 0) * 25 + Math.floor((L.time || 0) / 60);
-    if (pts >= 6000) return 'Flamekeeper';
-    if (pts >= 2500) return 'Emberwarden';
-    if (pts >= 1000) return 'Kindled';
-    if (pts >= 300) return 'Sparkbearer';
-    return 'Wick';
   }
   function saveScoreToBoard(entry) {
     lbEntries.push(entry);
@@ -5954,7 +5939,7 @@
       const rows = [];
       const selfName = playerName || 'Flame';
       if (netRole === 'host') {
-        rows.push({ name: selfName, sub: masteryRank(), tag: 'HOST', col: FLAME_COLORS[0].inner, wait: false });
+        rows.push({ name: selfName, sub: 'Room host', tag: 'HOST', col: FLAME_COLORS[0].inner, wait: false });
         remotes.forEach(r => {
           const rc = FLAME_COLORS[r.netIndex === 0 ? 1 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[1];
           rows.push({ name: r.name || 'Flame', sub: 'Joined', tag: 'PARTNER', col: rc.inner, wait: false });
@@ -5962,7 +5947,7 @@
         if (!remotes.length) rows.push({ name: 'Waiting for a friend…', sub: 'Share room code or invite link', tag: '', col: '#5f7a68', wait: true });
       } else if (netRole === 'guest') {
         const myCol = (FLAME_COLORS[myIndex === 0 ? 0 : Math.min(myIndex || 1, 3)] || FLAME_COLORS[1]).inner;
-        rows.push({ name: selfName, sub: masteryRank(), tag: 'YOU', col: myCol, wait: false });
+        rows.push({ name: selfName, sub: 'Partner', tag: 'YOU', col: myCol, wait: false });
         if (myNetId) {
           remotes.forEach(r => {
             const rc = FLAME_COLORS[r.netIndex === 0 ? 0 : Math.min(r.netIndex || 1, 3)] || FLAME_COLORS[0];
@@ -6663,8 +6648,6 @@
     ensureAudio();
     const ni = $('mpNameInput');
     if (ni) ni.value = playerName || 'Flame';
-    const rk = $('mpRankBadge');
-    if (rk) { rk.textContent = 'RANK · ' + masteryRank(); rk.title = 'Mastery rank from lifetime runs (kills + waves + time): Wick → Sparkbearer → Kindled → Emberwarden → Flamekeeper'; }
     updateRoomUI();
     showOverlay('coopOverlay');
   }
