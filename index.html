@@ -138,7 +138,7 @@
 
   <main class="game-center">
     <div class="player-frame" id="playerFrame">
-      <iframe id="gameFrame" src="games/emberfall/index.html?v=0f3a039" title="Emberfall" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <iframe id="gameFrame" src="games/emberfall/index.html?v=a07ec60" title="Emberfall" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
     <div class="game-infobar">
       <div class="gamebar-badge" aria-hidden="true">
@@ -181,11 +181,8 @@
   try {
     var _q = new URLSearchParams(location.search), _r = _q.get('room');
     if (_r) {
-      var _s = _q.get('slot'), _m = _q.get('map');
-      document.getElementById('gameFrame').src = 'games/emberfall/index.html?room=' + encodeURIComponent(_r) + (_s ? '&slot=' + encodeURIComponent(_s) : '') + (_m ? '&map=' + encodeURIComponent(_m) : '');
-    } else if (_q.get('map')) {
-      var fr = document.getElementById('gameFrame');
-      fr.src = fr.getAttribute('src') + '&map=' + encodeURIComponent(_q.get('map'));
+      var _s = _q.get('slot');
+      document.getElementById('gameFrame').src = 'games/emberfall/index.html?room=' + encodeURIComponent(_r) + (_s ? '&slot=' + encodeURIComponent(_s) : '');
     }
   } catch (e) {}
   // Ad placements: right slot is filled; bottom/left stay hidden until their slot IDs are set here.
