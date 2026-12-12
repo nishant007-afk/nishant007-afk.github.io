@@ -4,8 +4,9 @@
 // Deploy: see README.md in this folder. No secrets, no database.
 
 export class SignalHub {
-  constructor(ctx) {
+  constructor(ctx, env) {
     this.ctx = ctx;
+    this.env = env;
   }
 
 
@@ -22,6 +23,7 @@ export class SignalHub {
 
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/turn') return this.handleTurn(request);
     if (url.pathname === '/api/scores') return this.handleScores(request, url);
     if (request.headers.get('Upgrade') !== 'websocket') {
       return new Response('Emberfall signaling server. Connect a PeerJS client here.', { status: 200 });
@@ -48,6 +50,32 @@ export class SignalHub {
     server.serializeAttachment({ id });
     try { server.send(JSON.stringify({ type: 'OPEN', payload: { id } })); } catch (e) {}
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // Ephemeral Cloudflare Calls TURN credentials for browsers (cached 6h).
+  // Inert until TURN_KEY_ID / TURN_API_TOKEN secrets are set (see README).
+  async handleTurn(request) {
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS' };
+    const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    const env = this.env || {};
+    if (!env.CF_ACCOUNT_ID || !env.TURN_KEY_ID || !env.TURN_API_TOKEN) return json({ iceServers: [] });
+    try {
+      const now = Date.now();
+      const cached = await this.ctx.storage.get('turnCreds');
+      if (cached && cached.expires > now + 60000) return json({ iceServers: cached.iceServers });
+      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/calls/turn/keys/${env.TURN_KEY_ID}/credentials`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + env.TURN_API_TOKEN, 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      const data = await r.json();
+      if (!data.success || !data.result || !data.result.iceServers) return json({ iceServers: [] });
+      await this.ctx.storage.put('turnCreds', { iceServers: data.result.iceServers, expires: now + 6 * 3600 * 1000 });
+      return json({ iceServers: data.result.iceServers });
+    } catch (e) {
+      return json({ iceServers: [] });
+    }
   }
 
   async handleScores(request, url) {

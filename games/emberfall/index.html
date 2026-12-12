@@ -1492,6 +1492,7 @@
   let myIndex = 0;
   let guestRunStarted = false; // true only after the host actually starts a run for us
   let guestRetried = false; // one auto-reconnect attempt per drop
+  let joinTimer = null; // join watchdog: starts at JOIN tap, covers hung signaling sockets too
   let roomCode = '', roomLabel = '';
   let snapT = 0, guestInputT = 0, netCounter = 0;
   // Signaling is pre-connected at page load so HOST/JOIN never wait on the broker
@@ -1507,11 +1508,28 @@
   ], sdpSemantics:'unified-plan' } };
   // Transport from data/config.js (multiplayer section): custom signaling host
   // when deployed, otherwise the PeerJS public broker; relay-only on join retry.
-  function peerOptions(relayOnly) {
+  let turnCache = null;
+  function signalBaseUrl() {
     const mp = (window.EMBERFALL_CONFIG && window.EMBERFALL_CONFIG.multiplayer) || {};
-    const opts = { config: { iceServers: (mp.iceServers && mp.iceServers.length) ? mp.iceServers : PEER_CONFIG.config.iceServers, sdpSemantics: 'unified-plan' } };
+    if (mp.leaderboardUrl) return mp.leaderboardUrl.replace(/\/api\/scores$/, '');
+    if (mp.signalHost) return 'https://' + mp.signalHost;
+    return '';
+  }
+  function fetchTurnServers() {
+    const base = signalBaseUrl();
+    if (!base) return;
+    try {
+      fetch(base + '/api/turn').then(r => (r.ok ? r.json() : null)).then(d => {
+        if (d && Array.isArray(d.iceServers) && d.iceServers.length) turnCache = d.iceServers;
+      }).catch(() => {});
+    } catch (e) {}
+  }
+  function peerOptions(relayOnly, forceCloud) {
+    const mp = (window.EMBERFALL_CONFIG && window.EMBERFALL_CONFIG.multiplayer) || {};
+    const cfgList = (mp.iceServers && mp.iceServers.length) ? mp.iceServers : PEER_CONFIG.config.iceServers;
+    const opts = { config: { iceServers: turnCache ? turnCache.concat(cfgList) : cfgList, sdpSemantics: 'unified-plan' } };
     if (relayOnly) opts.config.iceTransportPolicy = 'relay';
-    if (mp.signalHost) { opts.host = mp.signalHost; opts.path = mp.signalPath || '/'; opts.secure = true; }
+    if (mp.signalHost && !forceCloud) { opts.host = mp.signalHost; opts.path = mp.signalPath || '/'; opts.secure = true; }
     return opts;
   }
   let preGuestPeer = null, preGuestOpen = false;
@@ -4726,6 +4744,7 @@
     if (!msg || !msg.t) return;
     if (msg.t === 'welcome') {
       guestRetried = false;
+      clearTimeout(joinTimer);
       myNetId = msg.playerId;
       myIndex = msg.index;
       player.netId = myNetId;
@@ -4869,14 +4888,32 @@
       // Second attempt: fresh peer, TURN-relay only — the reliable path when
       // either phone sits behind symmetric carrier NAT.
       if (preGuestPeer) { try { preGuestPeer.destroy(); } catch(e) {} preGuestPeer = null; preGuestOpen = false; }
-      guestPeer = new Peer(genGuestId(), peerOptions(true));
+      guestPeer = new Peer(genGuestId(), peerOptions(true, true)); // cloud broker + relay-only: diversifies both failure modes
       taken = { peer: guestPeer, open: false };
     } else {
       taken = takeGuestPeer();
       guestPeer = taken.peer;
     }
     setMpStatus('Connecting to room ' + code + '...');
+    clearTimeout(joinTimer);
+    joinTimer = setTimeout(() => {
+      if (myNetId || netRole !== 'guest') return;
+      try { if (netConn) netConn.close(); } catch(e) {}
+      try { if (guestPeer) guestPeer.destroy(); } catch(e) {}
+      guestPeer = null; netConn = null;
+      netRole = 'solo'; roomLabel = '';
+      if (!isRetry) {
+        setMpStatus('Connection is slow — retrying via relay…');
+        prewarmGuestPeer();
+        setTimeout(() => joinRoom(true), 700);
+        return;
+      }
+      setMpStatus('Could not reach room ' + code + '. Check the code, make sure the host still has the room open, then tap JOIN again.');
+      updateRoomUI();
+      prewarmGuestPeer();
+    }, 20000);
     const beginConnect = () => {
+      setMpStatus('Signaling connected — contacting host…');
       netConn = guestPeer.connect('emberfall-' + code.toLowerCase(), { reliable: true });
       netConn.on('open', () => {
         setMpStatus('Connected. Waiting for the host to sync the world...');
@@ -4888,25 +4925,7 @@
       netConn.on('iceStateChanged', st => {
         if ((st === 'failed' || st === 'disconnected') && !myNetId) setMpStatus('Connection to room ' + code + ' failed (network). Tap JOIN to retry.');
       });
-      // Phones on carrier NAT can leave this hanging forever with no error
-      // event: if the host never welcomes us, retry once with a fresh peer,
-      // then fail loudly so JOIN can be tapped again.
-      setTimeout(() => {
-        if (myNetId || netRole !== 'guest') return;
-        try { netConn.close(); } catch(e) {}
-        try { guestPeer.destroy(); } catch(e) {}
-        guestPeer = null;
-        netRole = 'solo'; roomLabel = '';
-        if (!isRetry) {
-          setMpStatus('Connection is slow — retrying room ' + code + '…');
-          prewarmGuestPeer();
-          setTimeout(() => joinRoom(true), 700);
-          return;
-        }
-        setMpStatus('Could not reach room ' + code + '. Check the code, make sure the host still has the room open, then tap JOIN again.');
-        updateRoomUI();
-        prewarmGuestPeer();
-      }, 18000);
+      // (Join watchdog lives at joinRoom entry so a hung signaling socket also times out.)
     };
     if (taken.open) beginConnect();
     else guestPeer.on('open', beginConnect);
@@ -4971,10 +4990,21 @@
     // All six slots in parallel: the first to answer wins, so join time no longer
     // depends on which slot the host claimed.
     let settled = false, failures = 0;
+    const searchTimer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      netRole = 'solo'; roomLabel = '';
+      setMpStatus('Could not reach the relay. Check your connection, then tap JOIN PUBLIC again.');
+      updateRoomUI();
+      try { if (guestPeer) guestPeer.destroy(); } catch(e) {}
+      guestPeer = null;
+      prewarmGuestPeer();
+    }, 25000);
     const conns = [], timers = [];
     const finishNone = () => {
       if (settled) return;
       settled = true;
+      clearTimeout(searchTimer);
       netRole = 'solo'; roomLabel = '';
       setMpStatus('No public room is open right now. Host one yourself, or join with a private code.');
       updateRoomUI();
@@ -5012,6 +5042,7 @@
             if (msg && msg.t === 'welcome') {
               if (settled) return;
               settled = true;
+              clearTimeout(searchTimer);
               attempt.done = true;
               clearTimeout(attempt.timer);
               for (const c of conns) if (c !== conn) { try { c.close(); } catch(e) {} }
@@ -5177,6 +5208,7 @@
   // pre-connect signaling now so the first HOST/JOIN click is instant
   prewarmGuestPeer();
   prewarmHostPeer();
+  fetchTurnServers();
 
   // Portrait phones: the rotate prompt covers the screen (CSS) and the run
   // auto-pauses until the device is landscape again.
