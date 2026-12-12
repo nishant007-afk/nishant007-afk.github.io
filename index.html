@@ -90,8 +90,8 @@
   * { scrollbar-width: none; }
   *::-webkit-scrollbar { display: none; }
   .side-card {
-    background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px;
-    padding: 14px; box-shadow: var(--shadow);
+    background: transparent; border: none; border-top: 1.5px solid var(--line); border-radius: 0;
+    padding: 14px 2px; box-shadow: none;
   }
   .side-card h3 { font-family: 'Bungee', cursive; font-size: 12.5px; letter-spacing: .05em; color: var(--muted); margin-bottom: 10px; }
   .best-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--bg); }
@@ -145,7 +145,7 @@
 
   <main class="game-center">
     <div class="player-frame" id="playerFrame">
-      <iframe id="gameFrame" src="games/emberfall/index.html?v=8396000" title="Emberfall" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <iframe id="gameFrame" src="games/emberfall/index.html?v=231538c" title="Emberfall" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
     <div class="game-infobar">
       <div class="gamebar-badge" aria-hidden="true">
