@@ -6,6 +6,8 @@
 <title>Emberfall</title>
 <meta name="description" content="Keep the last flame alive. Burn back the dark, gather starlight, and see how long you last.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4c3 11 15 16 15 29a15 15 0 0 1-30 0c0-8 5-12 8-17 1 4 2 7 5 9-2-8-1-15 2-21Z' fill='%23ff8a2a'/%3E%3Cpath d='M32 39c-4-3-6-7-4-12 1-3 4-5 4-9 3 4 7 8 7 13a7 7 0 0 1-7 8Z' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #f6f1e9; --surface: #ffffff; --surface-alt: #efe7da;
@@ -143,7 +145,7 @@
 
   <main class="game-center">
     <div class="player-frame" id="playerFrame">
-      <iframe id="gameFrame" src="games/emberfall/index.html?v=49eef23" title="Emberfall" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <iframe id="gameFrame" src="games/emberfall/index.html?v=70f3c4a" title="Emberfall" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
     <div class="game-infobar">
       <div class="gamebar-badge" aria-hidden="true">
@@ -187,12 +189,14 @@
     var _q = new URLSearchParams(location.search), _r = _q.get('room');
     if (_r) {
       var _s = _q.get('slot');
-      document.getElementById('gameFrame').src = 'games/emberfall/index.html?room=' + encodeURIComponent(_r) + (_s ? '&slot=' + encodeURIComponent(_s) : '');
+      var _fr = document.getElementById('gameFrame');
+      var _vm = ((_fr && _fr.getAttribute('src')) || '').match(/[?&]v=([^&]+)/);
+      _fr.src = 'games/emberfall/index.html?room=' + encodeURIComponent(_r) + (_s ? '&slot=' + encodeURIComponent(_s) : '') + (_vm ? '&v=' + _vm[1] : ''); // keep the cache-bust version
     }
   } catch (e) {}
-  // Ad placements: right slot is filled; bottom/left stay hidden until their slot IDs are set here.
+  // Ad placements: all slots stay empty/disabled until the Safe Browsing review clears (matches game config).
   var AD_CONFIG = {
-    enabled: true,
+    enabled: false,
     client: 'ca-pub-3803025185556307',
     slots: { right: '', bottom: '', left: '' } // temporarily empty while Safe Browsing review is pending
   };
@@ -249,6 +253,8 @@
     } catch (e) {}
   }
 
+  window.addEventListener('storage', function (e) { if (e.key === 'emberfallSaveV1') renderBest(); }); // live best-card updates after runs
+  window.PlayHiveReportStats = function (slug, stats) { if (slug === 'emberfall' && stats) renderBest(); };
   window.addEventListener('load', function () { mountAds(); renderVotes(); renderBest(); });
   window.addEventListener('resize', mountAds);
 </script>
