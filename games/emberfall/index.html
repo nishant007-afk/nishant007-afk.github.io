@@ -246,14 +246,13 @@
   /* overlays */
   .overlay{
     position:absolute; inset:0; z-index:40; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; padding:22px; background:rgba(6,11,8,.62); backdrop-filter:blur(5px);
+    text-align:center; padding:22px; background:rgba(6,11,8,.62); /* no backdrop blur: re-rasterizing it over the live canvas made overlays stutter on open */
   }
   .overlay.hidden{display:none;}
   .screen-panel{
     width:min(680px, 96%);
     background:linear-gradient(180deg,#14231a,#0c1710); border:1.5px solid rgba(255,209,102,.16); border-radius:18px;
     padding:26px 28px 22px; box-shadow:0 18px 50px rgba(0,0,0,.45);
-    backdrop-filter:blur(10px);
   }
   .overlay.scroll .screen-panel{margin:auto;}
   .screen-panel.draft-panel{background:transparent; border:none; box-shadow:none; backdrop-filter:none; padding:0 0 14px; width:auto;}
@@ -992,6 +991,12 @@
   #armoryOverlay .aname{font-size:13px; gap:6px;}
   #armoryOverlay .adesc{font-size:11.5px; line-height:1.35; margin-top:2px; color:#c3d6c7;}
   #armoryOverlay .aeffect{font-size:11.5px; margin-top:3px;}
+  /* shop header: title left, currency right; evenly spaced flat rows */
+  #armoryOverlay .shop-head{display:flex; align-items:center; justify-content:space-between; gap:14px; text-align:left;}
+  #armoryOverlay .shop-head h2{margin:0;}
+  #armoryOverlay .balance{margin-top:0; padding:2px 0; background:transparent; border:none; border-radius:0; font-size:19px;}
+  #armoryOverlay .armory-grid{margin-top:16px;}
+  #armoryOverlay .acard{padding:12px 10px;}
   #armoryOverlay .alvl{margin-left:4px;}
   #armoryOverlay .apips{display:flex; gap:3px; margin-top:5px;}
   #armoryOverlay .apip{height:4px; flex:1; border-radius:999px; background:rgba(255,255,255,.12);}
@@ -1209,8 +1214,10 @@
     <!-- ARMORY -->
     <div class="overlay hidden scroll" id="armoryOverlay">
     <div class="screen-panel">
-      <h2>SHOP</h2>
-      <div class="balance"><span data-icon="gem"></span><span id="stardustVal">0</span></div>
+      <div class="shop-head">
+        <h2>SHOP</h2>
+        <div class="balance"><span data-icon="gem"></span><span id="stardustVal">0</span></div>
+      </div>
       <div class="armory-total" id="armoryTotal" style="display:none"></div>
       <div class="armory-grid" id="armoryCards"></div>
       <div class="btn-row"><button class="ghost-btn" id="armoryBack">← BACK</button></div>
@@ -2595,14 +2602,14 @@
     const card = $('menuCard');
     const overlay = $('menuOverlay');
     if (!card || !overlay || overlay.classList.contains('hidden')) return;
-    card.style.transform = '';
     const aw = overlay.clientWidth - 40;
     const ah = overlay.clientHeight - 40;
     if (!aw || !ah) return;
-    const w = card.offsetWidth, h = Math.max(card.offsetHeight, card.scrollHeight);
+    const w = card.offsetWidth, h = Math.max(card.offsetHeight, card.scrollHeight); // offset sizes ignore transforms: no reset needed
     if (!w || !h) return;
     const s = Math.min(aw / w, ah / h, 1.25);
-    if (s < 0.999) card.style.transform = 'scale(' + s.toFixed(3) + ')';
+    const next = s < 0.999 ? 'scale(' + s.toFixed(3) + ')' : '';
+    if (card.style.transform !== next) card.style.transform = next; // write only on change: no layout pop on open
   }
 
   function updateBestLine() {
