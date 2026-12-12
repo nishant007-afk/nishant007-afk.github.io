@@ -208,7 +208,7 @@
   .banner.clear{color:#a7f3a0; font-size:clamp(20px,4.2vw,38px); text-shadow:0 3px 0 rgba(0,0,0,.5), 0 0 28px rgba(125,216,125,.55);}
   .banner.clear.on{animation:bannerPop .5s ease both;}
   @keyframes bannerPop{0%{transform:translate(-50%,-50%) scale(.6);}60%{transform:translate(-50%,-50%) scale(1.12);}100%{transform:translate(-50%,-50%) scale(1);}}
-  #toasts{position:fixed; left:50%; bottom:84px; transform:translateX(-50%); z-index:999; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; width:max-content; max-width:92vw;}
+  #toasts{position:fixed; left:50%; bottom:104px; transform:translateX(-50%); z-index:999; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; width:max-content; max-width:92vw;}
   .toast{
     background:#16241b; color:#f5eedd; border:2px solid rgba(255,180,90,.35); font-weight:800; font-size:13.5px;
     padding:10px 19px; border-radius:999px; box-shadow:0 8px 22px rgba(0,0,0,.4);
@@ -1709,8 +1709,8 @@
 
   function genWorld() {
     decoys = []; trees = [];
-    // Trail network by design: one ring trail plus four straight spokes (N S E W)
-    // from the campfire clearing to the ring, meeting the grand lanterns at the junctions.
+    // Trail network: one faint ring trail only near spawn. No spokes radiating
+    // from the campfire — they read as ruler lines converging on spawn.
     paths = [];
     const ring = [];
     for (let i=0;i<40;i++) {
@@ -1719,26 +1719,19 @@
     }
     ring.closed = true;
     paths.push(ring);
-    for (const dir of [[0,-1],[0,1],[-1,0],[1,0]]) {
-      const len = dir[0] !== 0 ? WORLD.w * 0.36 : WORLD.h * 0.36;
-      const pts = [];
-      for (let i=0;i<=8;i++) {
-        const t = i/8;
-        const along = 95 + (len - 95) * t;
-        const sway = Math.sin(t * Math.PI) * 16;
-        pts.push({
-          x: WORLD.w/2 + dir[0] * along + (dir[0] !== 0 ? 0 : sway),
-          y: WORLD.h/2 + dir[1] * along + (dir[1] !== 0 ? 0 : sway)
-        });
-      }
-      paths.push(pts);
-    }
-    // diagonal game trails linking opposite ponds (shortcuts through the dark)
+    // diagonal game trails linking opposite ponds, curved AWAY from the campfire
+    // so the map reads as winding paths, not an X of straight lines through spawn
     for (const ends of [[[300, 320], [WORLD.w-340, WORLD.h-380]], [[WORLD.w-300, 320], [340, WORLD.h-380]]]) {
       const pts = [];
+      const dx = ends[1][0] - ends[0][0], dy = ends[1][1] - ends[0][1];
+      const dl = Math.hypot(dx, dy) || 1;
+      let nx = -dy / dl, ny = dx / dl;
+      const mx = (ends[0][0] + ends[1][0]) / 2 - WORLD.w / 2, my = (ends[0][1] + ends[1][1]) / 2 - WORLD.h / 2;
+      if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
       for (let i=0;i<=10;i++) {
         const t = i/10;
-        pts.push({ x: ends[0][0] + (ends[1][0]-ends[0][0])*t + Math.sin(t*9.4)*18, y: ends[0][1] + (ends[1][1]-ends[0][1])*t + Math.cos(t*7.7)*14 });
+        const bulge = Math.sin(t * Math.PI) * 150;
+        pts.push({ x: ends[0][0] + dx * t + Math.sin(t*9.4)*16 + nx * bulge, y: ends[0][1] + dy * t + Math.cos(t*7.7)*12 + ny * bulge });
       }
       paths.push(pts);
     }
@@ -1948,22 +1941,24 @@
       i === 0 ? g.moveTo(px, py) : g.lineTo(px, py);
     }
     g.closePath(); g.fill();
-    // trails: muddy edge, worn centre, speckle (static)
+    // trails: narrow, faint, worn with gaps so they read as old paths, not roads
     g.lineCap = 'round';
     g.lineJoin = 'round';
     for (const path of paths) {
-      g.strokeStyle = 'rgba(120,92,58,0.32)';
-      g.lineWidth = 30;
-      g.beginPath();
-      path.forEach((pt, i) => i === 0 ? g.moveTo(pt.x, pt.y) : g.lineTo(pt.x, pt.y));
-      if (path.closed) g.closePath();
-      g.stroke();
-      g.strokeStyle = 'rgba(158,126,82,0.30)';
-      g.lineWidth = 22;
-      g.stroke();
-      g.strokeStyle = 'rgba(190,158,104,0.26)';
-      g.lineWidth = 11;
-      g.stroke();
+      const segCount = path.closed ? path.length : path.length - 1;
+      const passes = [[13, 'rgba(120,92,58,0.13)'], [8, 'rgba(158,126,82,0.11)'], [4, 'rgba(190,158,104,0.10)']];
+      for (const [wdt, col] of passes) {
+        g.strokeStyle = col;
+        g.lineWidth = wdt;
+        for (let i = 0; i < segCount; i++) {
+          if (sr() < 0.26) continue; // worn gaps
+          const a = path[i], b = path[(i + 1) % path.length];
+          g.beginPath();
+          g.moveTo(a.x, a.y);
+          g.lineTo(b.x, b.y);
+          g.stroke();
+        }
+      }
     }
     // trail speckle + paired edge stones
     for (let i = 0; i < 900; i++) {
@@ -2480,7 +2475,7 @@
   }
   function addPopup(x, y, text, color, big) {
     if (popups.length > 24) popups.shift();
-    popups.push({ x, y, text, color, life: big ? 1.1 : 0.75, big: !!big });
+    popups.push({ x, y: y - 9, text, color, life: big ? 1.1 : 0.75, big: !!big });
   }
 
   function damageEnemy(e, dmg, kx, ky) {
